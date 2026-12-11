@@ -92,7 +92,7 @@ func (so *Service) command(ctx context.Context, u *user, line string) {
 	if u.flood >= floodWarningWeight {
 		so.serverPrivmsg(u, "Excess Flood: "+itoa(u.flood))
 	}
-	u.s.Log.Debug("peerchat command", "command", name)
+	u.s.Log.Debug("peerchat command", "command", name, "args", loggableArgs(name, f))
 	cmd.fn(ctx, so, u, f)
 }
 
@@ -365,4 +365,22 @@ func handleKill(_ context.Context, so *Service, u *user, f []string) {
 	reason := "KILLED by " + u.nick + ": " + peerchat.Trailing(f, 2)
 	u.s.Log.Info("peerchat kill", "target", t.nick)
 	so.disconnect(t, reason, "killed")
+}
+
+// loggableArgs are the arguments of commands that carry only names, masks and
+// modes; anything that can hold a password, key value or message text is "".
+func loggableArgs(name string, f []string) string {
+	switch name {
+	case "LIST", "LISTLIMIT", "NAMES", "WHO", "WHOIS", "MODE", "GETKEY", "GETCKEY", "GETCHANKEY", "USERHOST", "PART":
+	case "JOIN":
+		if len(f) > 2 {
+			f = f[:2] // the channel, never its password
+		}
+	default:
+		return ""
+	}
+	if name == "PART" && len(f) > 2 {
+		f = f[:2] // the channel, never the parting message
+	}
+	return strings.Join(f[1:], " ")
 }

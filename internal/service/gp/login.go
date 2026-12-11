@@ -126,7 +126,8 @@ func (g *Service) login(ctx context.Context, p *peer, m kv.Message) (service.Out
 	}
 	if err != nil {
 		code := loginError(kind, err)
-		p.s.Log.Info("gp login rejected", "method", kind, "user", m.Value("user"), "uniquenick", m.Value(loginUnique),
+		nick, _ := splitNickEmail(m.Value("user")) // the e-mail half is never logged
+		p.s.Log.Info("gp login rejected", "method", kind, "nick", nick, "uniquenick", m.Value(loginUnique),
 			"reason", err.Error(), "err", int(code))
 		return g.fail(p, code, id)
 	}

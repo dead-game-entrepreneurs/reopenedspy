@@ -208,6 +208,85 @@ func pings(a, b *client, ca, cb nn.Packet) bool {
 	return false
 }
 
+// negotiateTogether is negotiate with both clients reading at once, so each
+// answers its ERT probes while the other waits (as two consoles do).
+func negotiateTogether(t *testing.T, s *server, a, b *client) (nn.Packet, nn.Packet) {
+	t.Helper()
+	for _, c := range []*client{a, b} {
+		c.init(s.main, 2, nn.PortNN1)
+		c.init(s.main2, 2, nn.PortNN2)
+	}
+	type result struct {
+		p    nn.Packet
+		from netip.AddrPort
+		err  error
+	}
+	read := func(c *client, out chan<- result) {
+		deadline := time.Now().Add(wait)
+		for {
+			pkt, err := c.c.Receive(time.Until(deadline))
+			if err != nil {
+				out <- result{err: err}
+				return
+			}
+			p, err := nn.Parse(pkt.Data)
+			if err != nil {
+				continue
+			}
+			if p.Type == nn.ERTTest {
+				ack := p
+				ack.Type = nn.ERTAck
+				c.c.Send(pkt.From, ack.Marshal())
+			}
+			if p.Type == nn.Connect {
+				out <- result{p: p, from: pkt.From}
+				return
+			}
+		}
+	}
+	ra, rb := make(chan result, 1), make(chan result, 1)
+	go read(a, ra)
+	go read(b, rb)
+	var got [2]nn.Packet
+	for i, ch := range []chan result{ra, rb} {
+		r := <-ch
+		require.NoError(t, r.err)
+		c := []*client{a, b}[i]
+		c.send(r.from, nn.Packet{Version: 2, Type: nn.ConnectAck, Init: nn.InitBody{ClientIndex: c.index}})
+		require.Equal(t, nn.FinishedNoError, r.p.Connect.Finished)
+		got[i] = r.p
+	}
+	return got[0], got[1]
+}
+
+// pingsToSource models the SDK client (Black Hawk Down 0x28f98): a
+// CONNECT_PING from any source becomes the peer endpoint the next pings go to.
+func pingsToSource(a, b *client, ca, cb nn.Packet) bool {
+	to := map[*client]netip.AddrPort{a: ca.Connect.Remote, b: cb.Connect.Remote}
+	got := map[*client]bool{}
+	for range 8 {
+		for _, c := range []*client{a, b} {
+			c.send(to[c], nn.Packet{Version: 2, Type: nn.ConnectPing, Connect: nn.ConnectBody{Remote: to[c]}})
+		}
+		deadline := time.Now().Add(150 * time.Millisecond)
+		for !(got[a] && got[b]) && time.Now().Before(deadline) {
+			for _, c := range []*client{a, b} {
+				pkt, err := c.c.Receive(10 * time.Millisecond)
+				if err != nil {
+					continue
+				}
+				if p, err := nn.Parse(pkt.Data); err == nil && p.Type == nn.ConnectPing && p.Cookie == c.cookie {
+					to[c], got[c] = pkt.From, true
+				}
+			}
+		}
+		if got[a] && got[b] {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *server) isRelay(ap netip.AddrPort) bool {
 	return ap.Addr() == s.relay.Address && int(ap.Port()) >= s.relay.First && int(ap.Port()) <= s.relay.Last
 }
@@ -324,6 +403,25 @@ func TestAdaptiveRelaysSymmetricMapping(t *testing.T) {
 	d := newClient(t, nattest.New(t, "127.0.0.6", nattest.EndpointIndependent, nattest.Open), 1, 48)
 	cc, cd := negotiate(t, s, c, d)
 	require.False(t, s.isRelay(cc.Connect.Remote), "no signal: direct")
+	require.True(t, pings(c, d, cc, cd))
+}
+
+// TestAdaptivePredictsFromFiltering: with every probe and natneg2 on the
+// second address, a symmetric NAT goes direct to a peer admitting new ports of
+// a contacted address, and is relayed to a port-restricted one.
+func TestAdaptivePredictsFromFiltering(t *testing.T) {
+	s := start(t, config{mode: relay.ModeAdaptive, probes: true, secondMain: true})
+	a := newClient(t, nattest.New(t, "127.0.0.2", nattest.Symmetric, nattest.PortDependent), 0, 60)
+	b := newClient(t, nattest.New(t, "127.0.0.3", nattest.EndpointIndependent, nattest.AddressDependent), 1, 60)
+	ca, cb := negotiateTogether(t, s, a, b)
+	require.False(t, s.isRelay(ca.Connect.Remote), "predicted to work: direct")
+	require.False(t, pings(a, b, ca, cb), "the symmetric side's pings come from a new port")
+	require.True(t, pingsToSource(a, b, ca, cb), "and connect once each answers the ping's source")
+
+	c := newClient(t, nattest.New(t, "127.0.0.5", nattest.Symmetric, nattest.PortDependent), 0, 61)
+	d := newClient(t, nattest.New(t, "127.0.0.6", nattest.EndpointIndependent, nattest.PortDependent), 1, 61)
+	cc, cd := negotiateTogether(t, s, c, d)
+	require.True(t, s.isRelay(cc.Connect.Remote), "predicted to fail: relayed in the first CONNECT")
 	require.True(t, pings(c, d, cc, cd))
 }
 

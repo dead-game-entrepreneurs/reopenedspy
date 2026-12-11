@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/netip"
+	"strconv"
 	"testing"
 	"time"
 
@@ -227,6 +228,30 @@ func TestV2ServerList(t *testing.T) {
 	_, _, servers = c.list(t)
 	require.Len(t, servers, 1)
 	assert.Equal(t, []string{"alpha"}, servers[0].keys)
+}
+
+// A probed server that supports NAT negotiation is listed for it with
+// PreferNatNeg: a probe from the master's network says little (docs/services/sb.md).
+func TestV2PreferNatNeg(t *testing.T) {
+	for _, prefer := range []bool{false, true} {
+		f := start(t, sb.Options{PreferNatNeg: prefer})
+		for i, natneg := range []string{"1", "0"} {
+			srv := f.add(t, i+1, "192.0.2.2"+strconv.Itoa(i)+":6500", map[string]string{"hostname": "h", "natneg": natneg}, false)
+			f.rt.Mu.Lock()
+			srv.AllowUnsolicitedUDP = true
+			f.rt.Mu.Unlock()
+		}
+		c := dialV2(t, f.v2)
+		c.write(listRequest("gmtest", "gmtest", c.chal, "", `\hostname`, 0))
+		_, _, servers := c.list(t)
+		require.Len(t, servers, 2)
+		if prefer {
+			assert.Equal(t, byte(64|4), servers[0].flags, "negotiate, with keys")
+		} else {
+			assert.Equal(t, byte(1), servers[0].flags, "directly reachable, without keys")
+		}
+		assert.Equal(t, byte(1), servers[1].flags, "a server without natneg stays direct")
+	}
 }
 
 func TestV2PushUpdatesAndInfo(t *testing.T) {

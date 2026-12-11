@@ -98,6 +98,26 @@ IP verify (`FE FD 09 00000000`), retrying every 5 s up to 3 times. A reply of
 directly reachable (no NAT negotiation). Without `ServeProber` nothing is
 probed and every server is listed for NAT negotiation.
 
+**The probe must come from a second address.** A host behind an
+address-restricted NAT accepts datagrams from any port of an address it has
+sent to, and every host has sent its heartbeats to the master. A probe from
+the master's address therefore gets through, and the server is listed as
+directly reachable. Clients then query it cold, skip NAT negotiation, and
+cannot join. ReOpenedSpy binds the prober to `REOPENEDSPY_QR_PROBER_IP` (default
+`REOPENEDSPY_NATNEG_SECOND_IP`, else the bind address), and warns at startup
+when that is the master's address. With a single address, set
+`REOPENEDSPY_QR_PROBER_PORT=0`: every server is then listed for NAT
+negotiation, which games that support it complete directly, without a relay.
+
+Observed in a local test on 2026-12-11: Black Hawk Down (PS2) hosted in
+PCSX2's Sockets network mode, which puts the PS2 behind PCSX2's own
+address-restricted NAT, on the same PC as ReOpenedSpy. The probe from the
+master's address was answered, so a second console's direct queries were
+dropped. The joiner read 0 of 0 players ("THE SERVER IS FULL") and Find
+Games listed nothing. With the prober off, the game negotiated through natneg
+(`route: direct`) and joined. Upstream OpenSpy's qr.service probed from its
+own host as well.
+
 ### Country codes
 
 `Deps.Country` (`qr.CountryResolver`, optional) is asked for the country of

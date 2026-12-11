@@ -11,6 +11,7 @@
 | GP (presence) | TCP 29900 | presence | [gp.md](gp.md) |
 | Search | TCP 29901 | presence | [search.md](search.md) |
 | gstats (persistent storage) | TCP 29920 | gstats | [gstats.md](gstats.md) |
+| Snapshot stats | — | own goroutine | [snapstats.md](snapstats.md) |
 | CD key | UDP 29910 | cdkey | [cdkey.md](cdkey.md) |
 | Peerchat (IRC) | TCP 6667 | chat | [peerchat.md](peerchat.md) |
 | EA FESL | TCP 18300 (BF2142) | fesl-bf2142 | [fesl.md](fesl.md) |

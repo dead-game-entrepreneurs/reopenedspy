@@ -106,6 +106,55 @@ func symmetricMapping(c *client) bool {
 	return false
 }
 
+// filtering is what a client's NAT admits, read from the ERT probes.
+type filtering int
+
+const (
+	filterUnknown filtering = iota
+	// filterOpen admits an address the client never contacted (IP probes).
+	filterOpen
+	// filterAddress admits another port of a contacted address (port probe).
+	filterAddress
+	// filterPort admits only the exact endpoints the client contacted.
+	filterPort
+)
+
+func (f filtering) String() string {
+	return [...]string{"unknown", "open", "address", "port"}[f]
+}
+
+// filtering classifies c once its ERT is over; a probe that is not
+// configured leaves the answer unknown rather than restricted.
+func (s *Service) filtering(c *client) filtering {
+	if t, _, _ := detectNAT(c); t == nn.NoNAT || c.find(serverIPProbe) != nil || c.find(serverIPPortProbe) != nil {
+		return filterOpen
+	}
+	if c.find(serverPortProbe) != nil {
+		return filterAddress
+	}
+	if c.ertDone && s.opts.PortProbe != nil {
+		return filterPort
+	}
+	return filterUnknown
+}
+
+// directFails predicts that hole punching cannot open the pair: a NAT that
+// maps each destination to a new port reaches only a peer admitting new ports
+// of its address, since clients answer the ping's source (docs/services/natneg.md#adaptive-signals).
+func (s *Service) directFails(c0, c1 *client) bool {
+	sym0, sym1 := symmetricMapping(c0), symmetricMapping(c1)
+	switch {
+	case !sym0 && !sym1:
+		return false
+	case sym0 && sym1:
+		return true
+	case sym0:
+		c0, c1 = c1, c0
+	}
+	f := s.filtering(c0)
+	return f != filterOpen && f != filterAddress
+}
+
 // publicAddrs lists the addresses a client was seen from.
 func publicAddrs(c *client) []netip.Addr {
 	var out []netip.Addr
@@ -129,7 +178,7 @@ func (s *Service) chooseRoute(sess *session, now time.Time) bool {
 		sess.signal = signalForced
 	case relay.ModeAdaptive:
 		sess.signal = s.adaptive.signal(key)
-		if sess.signal == "" && (symmetricMapping(c0) || symmetricMapping(c1)) {
+		if sess.signal == "" && s.directFails(c0, c1) {
 			sess.signal = signalSymmetric
 		}
 		s.adaptive.attempt(now, key, sess.cookie)

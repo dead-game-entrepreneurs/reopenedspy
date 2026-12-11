@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/netip"
@@ -33,6 +34,7 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/relay"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/sb"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/search"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/snapstats"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web"
@@ -51,6 +53,8 @@ type wiring struct {
 	accounts *accounts.Service
 	master   *service.Runtime
 	registry *registry.Registry
+	// snapstats is the snapshot stats processor, nil when no game uses it.
+	snapstats *snapstats.Processor
 }
 
 // wire builds the enabled services' runtimes and binds their listeners, in
@@ -61,6 +65,7 @@ func (p *process) wire(ctx context.Context) error {
 	if err := p.wireAccounts(w); err != nil {
 		return err
 	}
+	p.wireSnapStats(w)
 	steps := []struct {
 		service string
 		fn      func(*wiring) error
@@ -157,7 +162,15 @@ func (p *process) wireMaster(w *wiring) error {
 			return err
 		}
 		if port := cfg.PortOf["REOPENEDSPY_QR_PROBER_PORT"]; port != 0 {
-			conn, err := p.listenUDP(rt.Log, "qr prober", cfg.BindIP, port)
+			// A probe from the master's own address passes address-restricted NATs,
+			// so only a second address tells reachable hosts apart (docs/services/qr.md#prober).
+			proberIP := w.set.ip("REOPENEDSPY_NATNEG_SECOND_IP", cfg.BindIP)
+			proberIP = w.set.ip("REOPENEDSPY_QR_PROBER_IP", proberIP)
+			if proberIP == cfg.BindIP || proberIP == cfg.AdvertiseIP || proberIP.IsUnspecified() {
+				rt.Log.Warn("qr prober shares the master's address; hosts behind address-restricted NATs are listed as directly reachable and skip NAT negotiation",
+					"address", proberIP.String(), "setting", "REOPENEDSPY_QR_PROBER_IP")
+			}
+			conn, err := p.listenUDP(rt.Log, "qr prober", proberIP, port)
 			if err != nil {
 				return err
 			}
@@ -165,7 +178,8 @@ func (p *process) wireMaster(w *wiring) error {
 		}
 	}
 	if cfg.Enabled[app.ServiceSB] {
-		s := sb.New(rt, reg, sb.Deps{Messages: q}, sb.Options{PushKeys: w.set.boolean("REOPENEDSPY_SB_PUSH_KEYS", false)})
+		s := sb.New(rt, reg, sb.Deps{Messages: q}, sb.Options{PushKeys: w.set.boolean("REOPENEDSPY_SB_PUSH_KEYS", false),
+			PreferNatNeg: w.set.boolean("REOPENEDSPY_SB_PREFER_NATNEG", true)})
 		if err := p.serveTCP(rt, s.V1(), cfg.PortOf["REOPENEDSPY_SB_V1_PORT"]); err != nil {
 			return err
 		}
@@ -297,7 +311,11 @@ func (p *process) wireGStats(w *wiring) error {
 		return nil
 	}
 	rt := p.newRuntime("gstats")
-	g := gstats.New(rt, gstats.Deps{Accounts: gstatsAccounts{w.accounts}, Store: p.o.Store}, gstats.Options{
+	deps := gstats.Deps{Accounts: gstatsAccounts{w.accounts}, Store: p.o.Store}
+	if w.snapstats != nil {
+		deps.Processor = w.snapstats
+	}
+	g := gstats.New(rt, deps, gstats.Options{
 		KeepAlive:            w.set.duration("REOPENEDSPY_GSTATS_KEEPALIVE", 0),
 		IdleTimeout:          w.set.duration("REOPENEDSPY_GSTATS_IDLE_TIMEOUT", 0),
 		CDKeyFallbackProfile: w.set.integer("REOPENEDSPY_GSTATS_CDKEY_FALLBACK_PROFILE", 0, 0, 1<<31-1),
@@ -398,6 +416,26 @@ func (p *process) wireUTMaster(w *wiring) error {
 	return p.serveTCP(rt, u.Protocol(), cfg.PortOf["REOPENEDSPY_UTMASTER_PORT"])
 }
 
+// wireSnapStats creates the processor that turns gstats snapshots into
+// player stats for every game with a ruleset (docs/services/snapstats.md).
+func (p *process) wireSnapStats(w *wiring) {
+	rules := map[int]snapstats.Ruleset{}
+	if w.set.boolean("REOPENEDSPY_BHD_STATS", true) {
+		maps.Copy(rules, blkhwkdnps2.Rulesets())
+	}
+	if len(rules) == 0 {
+		return
+	}
+	poll := w.set.duration("REOPENEDSPY_SNAPSTATS_POLL", 0)
+	if poll == 0 {
+		poll = w.set.duration("REOPENEDSPY_BHD_STATS_POLL", 0)
+	}
+	w.snapstats = snapstats.New(p.o.Log.With("service", "snapstats"),
+		snapstats.Deps{Snapshots: p.o.Store, Pages: p.o.Store, Profiles: p.o.Store, Persist: p.o.Store},
+		snapstats.Options{Rulesets: rules, PollInterval: poll})
+	p.task("snapshot stats", w.snapstats.Run)
+}
+
 // wireWeb serves the GameSpy web services on one loopback HTTP listener for
 // the reverse proxy, routed by Host header (docs/services/web.md).
 func (p *process) wireWeb(w *wiring) error {
@@ -420,13 +458,21 @@ func (p *process) wireWeb(w *wiring) error {
 	}
 	acct := webAccounts{w.accounts}
 	statsPages := map[string]http.Handler{}
+	var extra []web.Route
+	if w.set.boolean("REOPENEDSPY_BHD_NEWS", true) {
+		var msgs []blkhwkdnps2.Message
+		if dir := w.set.str("REOPENEDSPY_BHD_NEWS_DIR", ""); dir != "" {
+			if msgs, err = blkhwkdnps2.LoadNews(dir); err != nil {
+				return fmt.Errorf("REOPENEDSPY_BHD_NEWS_DIR: %w", err)
+			}
+		}
+		extra = append(extra, web.Route{Name: "blkhwkdnps2-news", Hosts: blkhwkdnps2.NewsHosts,
+			Handler: blkhwkdnps2.NewNews(rt.Log, msgs)})
+	}
 	if w.set.boolean("REOPENEDSPY_BHD_STATS", true) {
 		for _, site := range blkhwkdnps2.Sites {
 			statsPages[site.Path] = blkhwkdnps2.NewLeaderboard(rt.Log, p.o.Store, site)
 		}
-		proc := blkhwkdnps2.NewProcessor(rt.Log, blkhwkdnps2.ProcessorDeps{Snapshots: p.o.Store, Pages: p.o.Store, Profiles: p.o.Store},
-			blkhwkdnps2.ProcessorOptions{PollInterval: w.set.duration("REOPENEDSPY_BHD_STATS_POLL", 0)})
-		p.task("black hawk down stats", proc.Run)
 	}
 	authSvc := auth.New(rt, auth.Deps{Accounts: acct}, auth.Options{
 		SigningKey: signing, PeerKey: peer,
@@ -446,6 +492,7 @@ func (p *process) wireWeb(w *wiring) error {
 			StaticDir: w.set.str("REOPENEDSPY_WEB_GSA_STATIC_DIR", ""),
 		}),
 		GameStats: gamestats.New(rt, p.o.Store, gamestats.Options{Pages: statsPages}),
+		Extra:     extra,
 	}
 	if w.set.boolean("REOPENEDSPY_BF2142_STATS", true) {
 		h.Stella = bfstats.NewStella(rt, bfstats.StellaDeps{Profiles: acct, Sessions: acct, Store: p.o.Store},

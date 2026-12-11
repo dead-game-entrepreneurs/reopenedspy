@@ -23,6 +23,3 @@ var Sites = []Site{
 	{GameID: GameID, Path: "/blkhwkdnps2/bhd_score2.asp", Header: "BHDScore", Columns: 55},
 	{GameID: TeamSabreGameID, Path: "/blkhwkdntsps2/bhdts_score2.asp", Header: "BHDTSScore", Columns: 65},
 }
-
-// GameIDs are the games whose snapshots the processor reads.
-var GameIDs = []int{GameID, TeamSabreGameID}

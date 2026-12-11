@@ -59,7 +59,7 @@ type running struct {
 
 func (r running) addr(name string) string { return "127.0.0.1:" + r.env[name] }
 
-func start(t *testing.T) running {
+func start(t *testing.T, extra ...string) running {
 	t.Helper()
 	env := map[string]string{
 		"REOPENEDSPY_ADVERTISE_IP": "127.0.0.1", "REOPENEDSPY_BIND_IP": "127.0.0.1", "REOPENEDSPY_DATABASE_URL": "memory",
@@ -75,6 +75,9 @@ func start(t *testing.T) running {
 	}
 	env["REOPENEDSPY_RELAY_FIRST_PORT"] = strconv.Itoa(base + len(names))
 	env["REOPENEDSPY_RELAY_LAST_PORT"] = strconv.Itoa(base + len(names) + 1)
+	for i := 0; i+1 < len(extra); i += 2 {
+		env[extra[i]] = extra[i+1]
+	}
 	cfg, err := app.LoadConfig(func(k string) (string, bool) { v, ok := env[k]; return v, ok })
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -157,6 +160,19 @@ func TestServerServesEveryService(t *testing.T) {
 	for _, name := range []string{"REOPENEDSPY_SEARCH_PORT", "REOPENEDSPY_GSTATS_PORT", "REOPENEDSPY_SB_V1_PORT", "REOPENEDSPY_SB_V2_PORT"} {
 		servicetest.Dial(t, "tcp4", r.addr(name))
 	}
+}
+
+// The prober binds REOPENEDSPY_QR_PROBER_IP, so its probes come from an
+// address the game never contacted (docs/services/qr.md#prober).
+func TestProberBindsItsOwnAddress(t *testing.T) {
+	r := start(t, "REOPENEDSPY_QR_PROBER_IP", "127.0.0.2")
+	port, err := strconv.Atoi(r.env["REOPENEDSPY_QR_PROBER_PORT"])
+	require.NoError(t, err)
+	_, err = net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: port})
+	require.Error(t, err, "the prober holds the second address")
+	free, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port})
+	require.NoError(t, err, "and leaves the master's address alone")
+	free.Close()
 }
 
 func TestStatsDocumentMatchesSchema(t *testing.T) {

@@ -51,6 +51,7 @@ lock, `Runtime.Mu`.
 | `fesl-bf2142` | [FESL](services/fesl.md) | sessions |
 | `utmaster` | [UT master](services/utmaster.md) | UT servers, mirrored into the registry |
 | (HTTP) | [web services](services/web.md) | none (storage only) |
+| (goroutine) | [snapshot stats](services/snapstats.md) | a queue of completed snapshot IDs (pushed by gstats without its lock) |
 
 - **When the lock is held.** Handlers, UDP handlers, background loops and
   close hooks run with their runtime's lock held.

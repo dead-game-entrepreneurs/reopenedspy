@@ -1,8 +1,9 @@
 package blkhwkdnps2
 
 import (
-	"strconv"
 	"strings"
+
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/snapstats"
 )
 
 // Totals are a profile's summed round stats, stored as its stats page.
@@ -27,6 +28,10 @@ type Totals struct {
 	MedicSaves    int                `json:"msaves"`
 	MedicHeals    float64            `json:"mheals"`
 	Weapons       map[string]*Weapon `json:"weapons,omitempty"`
+	// Modes are the merit counters per game type ("tdm", ...), Medals the
+	// levels awarded so far (docs/games/blkhwkdnps2/leaderboards.md#rank-slot).
+	Modes  map[string]*Mode  `json:"modes,omitempty"`
+	Medals map[string]*Medal `json:"medals,omitempty"`
 }
 
 // Weapon is the per-weapon part of Totals (snapshot keys <weapon>_k/d/s/f/h/t).
@@ -37,12 +42,6 @@ type Weapon struct {
 	Fired     int     `json:"f"`
 	Hits      int     `json:"h"`
 	Time      float64 `json:"t"`
-}
-
-// Round is one player's stats from a snapshot.
-type Round struct {
-	ProfileID int64
-	Totals
 }
 
 // playerInt are the per-player counters; anything else ending in _k, _d,
@@ -73,93 +72,64 @@ var playerFloat = map[string]func(t *Totals) *float64{
 	"mheals": func(t *Totals) *float64 { return &t.MedicHeals },
 }
 
-// number reads a snapshot value; the game writes integers, and missing,
-// malformed or negative values count as 0.
-func number(s string) float64 {
-	v, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
-	if err != nil || v < 0 || v != v || v > 1e12 {
-		return 0
+// RoundTotals reads one player's round: keys are the snapshot's "<key>_<n>"
+// without the suffix (docs/games/blkhwkdnps2/leaderboards.md#data-source).
+func RoundTotals(r snapstats.Round, p snapstats.Player) Totals {
+	number := snapstats.Number
+	keys := p.Keys
+	var t Totals
+	t.Rounds = 1
+	t0, t1 := number(keys["t0time"]), number(keys["t1time"])
+	t.Connected = t0 + t1
+	score0, score1 := number(r.Game["score_t0"]), number(r.Game["score_t1"])
+	if score0 != score1 && t0 != t1 {
+		if (t0 > t1) == (score0 > score1) {
+			t.Won = 1
+		} else {
+			t.Lost = 1
+		}
 	}
-	return v
-}
-
-// ParseSnapshot reads one completed snapshot update: players are keyed
-// <key>_<n> and identified by pid_<n>; those without a positive pid are left out.
-func ParseSnapshot(data map[string]string) []Round {
-	players := map[int]map[string]string{}
-	for k, v := range data {
-		i := strings.LastIndexByte(k, '_')
-		if i <= 0 {
+	for key, v := range keys {
+		if f, ok := playerInt[key]; ok {
+			*f(&t) = int(number(v))
 			continue
 		}
-		n, err := strconv.Atoi(k[i+1:])
-		if err != nil || n < 0 || n > 255 {
+		if f, ok := playerFloat[key]; ok {
+			*f(&t) = number(v)
 			continue
 		}
-		if players[n] == nil {
-			players[n] = map[string]string{}
-		}
-		players[n][k[:i]] = v
-	}
-	score0, score1 := number(data["score_t0"]), number(data["score_t1"])
-	var out []Round
-	for _, keys := range players {
-		pid, err := strconv.ParseInt(strings.TrimSpace(keys["pid"]), 10, 64)
-		if err != nil || pid <= 0 || pid > 1<<31-1 {
+		weapon, stat, ok := strings.Cut(key, "_")
+		if !ok || weapon == "" || len(stat) != 1 || !strings.Contains("kdsfht", stat) {
 			continue
 		}
-		r := Round{ProfileID: pid}
-		t := &r.Totals
-		t.Rounds = 1
-		t0, t1 := number(keys["t0time"]), number(keys["t1time"])
-		t.Connected = t0 + t1
-		if score0 != score1 && t0 != t1 {
-			if (t0 > t1) == (score0 > score1) {
-				t.Won = 1
-			} else {
-				t.Lost = 1
-			}
+		if t.Weapons == nil {
+			t.Weapons = map[string]*Weapon{}
 		}
-		for key, v := range keys {
-			if f, ok := playerInt[key]; ok {
-				*f(t) = int(number(v))
-				continue
-			}
-			if f, ok := playerFloat[key]; ok {
-				*f(t) = number(v)
-				continue
-			}
-			weapon, stat, ok := strings.Cut(key, "_")
-			if !ok || weapon == "" || len(stat) != 1 || !strings.Contains("kdsfht", stat) {
-				continue
-			}
-			if t.Weapons == nil {
-				t.Weapons = map[string]*Weapon{}
-			}
-			w := t.Weapons[weapon]
-			if w == nil {
-				w = &Weapon{}
-				t.Weapons[weapon] = w
-			}
-			n := number(v)
-			switch stat {
-			case "k":
-				w.Kills = int(n)
-			case "d":
-				w.Deaths = int(n)
-			case "s":
-				w.Headshots = int(n)
-			case "f":
-				w.Fired = int(n)
-			case "h":
-				w.Hits = int(n)
-			case "t":
-				w.Time = n
-			}
+		w := t.Weapons[weapon]
+		if w == nil {
+			w = &Weapon{}
+			t.Weapons[weapon] = w
 		}
-		out = append(out, r)
+		n := number(v)
+		switch stat {
+		case "k":
+			w.Kills = int(n)
+		case "d":
+			w.Deaths = int(n)
+		case "s":
+			w.Headshots = int(n)
+		case "f":
+			w.Fired = int(n)
+		case "h":
+			w.Hits = int(n)
+		case "t":
+			w.Time = n
+		}
 	}
-	return out
+	if mode := strings.ToLower(strings.TrimSpace(r.Game["gametype"])); modeSlot(mode) {
+		t.Modes = map[string]*Mode{mode: t.mode()}
+	}
+	return t
 }
 
 // Add sums o into t.
@@ -184,6 +154,15 @@ func (t *Totals) Add(o Totals) {
 	t.ZoneDeaths += o.ZoneDeaths
 	t.MedicSaves += o.MedicSaves
 	t.MedicHeals += o.MedicHeals
+	for name, m := range o.Modes {
+		if t.Modes == nil {
+			t.Modes = map[string]*Mode{}
+		}
+		if t.Modes[name] == nil {
+			t.Modes[name] = &Mode{}
+		}
+		t.Modes[name].add(*m)
+	}
 	for name, w := range o.Weapons {
 		if t.Weapons == nil {
 			t.Weapons = map[string]*Weapon{}
@@ -218,23 +197,66 @@ func (t *Totals) weaponSum() Weapon {
 
 // Merit is the server's merit score; the game never sends one
 // (docs/games/blkhwkdnps2/leaderboards.md#merit-and-rank).
-func (t *Totals) Merit() int {
-	m := t.weaponSum().Kills + 3*t.FlagsCaptured + t.FlagsSaved + 2*t.PSPCaptures + t.MedicSaves +
-		t.ZoneKills + 5*t.Won - 2*t.Teamkills - t.Suicides
-	return max(m, 0)
-}
+func (t *Totals) Merit() int { return t.mode().Merit() }
 
-// RankMerit is the merit each rank needs, from Recruit (0) to General (19).
-var RankMerit = [20]int{0, 25, 75, 150, 250, 400, 600, 850, 1150, 1500,
-	2000, 2600, 3300, 4100, 5000, 6000, 7500, 9500, 12000, 15000}
+// RankMerit is the merit each rank needs, from Recruit (0) to General (19):
+// the Xbox version's points ladder, extended one step (leaderboards.md#merit-and-rank).
+var RankMerit = [20]int{0, 1, 101, 351, 851, 1751, 3001, 5751, 9401, 14551,
+	21701, 31351, 44001, 61201, 83801, 114001, 153001, 205001, 270001, 355001}
+
+// MeritScale is the points one kill is worth, sizing merit to that ladder.
+const MeritScale = 10
 
 // Rank is the rank index of the profile's merit (the game shows it plus one).
-func (t *Totals) Rank() int {
-	m, r := t.Merit(), 0
+func (t *Totals) Rank() int { return rankOf(t.Merit()) }
+
+func rankOf(merit int) int {
+	r := 0
 	for i, need := range RankMerit {
-		if m >= need {
+		if merit >= need {
 			r = i
 		}
 	}
 	return r
+}
+
+// Mode holds the counters merit is computed from, for one game type.
+type Mode struct {
+	Rounds        int `json:"rounds"`
+	Won           int `json:"won"`
+	Kills         int `json:"kills"`
+	Teamkills     int `json:"tks"`
+	Suicides      int `json:"suicides"`
+	FlagsCaptured int `json:"flag_c"`
+	FlagsSaved    int `json:"flag_s"`
+	PSPCaptures   int `json:"psp_c"`
+	MedicSaves    int `json:"msaves"`
+	ZoneKills     int `json:"zone_k"`
+}
+
+// mode is t's merit counters over every game type.
+func (t *Totals) mode() *Mode {
+	return &Mode{Rounds: t.Rounds, Won: t.Won, Kills: t.weaponSum().Kills, Teamkills: t.Teamkills,
+		Suicides: t.Suicides, FlagsCaptured: t.FlagsCaptured, FlagsSaved: t.FlagsSaved,
+		PSPCaptures: t.PSPCaptures, MedicSaves: t.MedicSaves, ZoneKills: t.ZoneKills}
+}
+
+func (m *Mode) add(o Mode) {
+	m.Rounds += o.Rounds
+	m.Won += o.Won
+	m.Kills += o.Kills
+	m.Teamkills += o.Teamkills
+	m.Suicides += o.Suicides
+	m.FlagsCaptured += o.FlagsCaptured
+	m.FlagsSaved += o.FlagsSaved
+	m.PSPCaptures += o.PSPCaptures
+	m.MedicSaves += o.MedicSaves
+	m.ZoneKills += o.ZoneKills
+}
+
+// Merit is ReOpenedSpy's candidate formula (leaderboards.md#merit-and-rank).
+func (m *Mode) Merit() int {
+	v := m.Kills + 3*m.FlagsCaptured + m.FlagsSaved + 2*m.PSPCaptures + m.MedicSaves +
+		m.ZoneKills + 5*m.Won - 2*m.Teamkills - m.Suicides
+	return MeritScale * max(v, 0)
 }

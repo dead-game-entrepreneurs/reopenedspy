@@ -48,7 +48,7 @@ Client to server unless noted. `lid` is the client's operation ID, echoed.
 | `\authp\` by token | `authtoken`, `resp`, `lid` (no `pid`, `keyhash`) | `Accounts.AuthToken(token, challenge, resp)` |
 | `\authp\` reply | | Success `\pauthr\<pid>\lid\<lid>`; failure `\pauthr\-1\errmsg\<text>\lid\<lid>`. No `resp`, or none of the three forms: error 1 |
 | `\getpid\` | `nick`, `keyhash`, `lid` | Profile of a CD key hash and nick (below). `\getpidr\<pid>\lid\<lid>` or `\getpidr\-1\errmsg\<text>\lid\<lid>`. The found profile becomes current (not proved). Any field missing: error 1 |
-| `\getpd\` | `pid`, `ptype`, `dindex`, `lid`, optional `mod`, optional `keys` | Reads a slot. Private types need `pid` proved on this connection and current, else error 2. Types other than 0-3 are ignored (no reply). Reply `\getpdr\<1/0>\lid\<lid>\pid\<pid>[\mod\<unix>]\length\<n>\data\<n bytes>` |
+| `\getpd\` | `pid`, `ptype`, `dindex`, `lid`, optional `mod`, optional `keys` (the SDK always sends it, empty for a blob read) | Reads a slot. Private types need `pid` proved on this connection and current, else error 2. Types other than 0-3 are ignored (no reply). Reply `\getpdr\<1/0>\lid\<lid>\pid\<pid>[\mod\<unix>]\length\<n>\data\<n bytes>` |
 | `\setpd\` | `pid`, `ptype`, `dindex`, `kv`, `lid`, `length`, `data` | Writes a slot. Ignored (no reply) until a profile is current. `pid` must be proved and `ptype` writable (1 or 3), else error 2. Reply `\setpdr\<1/0>\lid\<lid>\pid\<pid>\mod\<unix>` |
 | `\newgame\` | `sesskey` | Starts a snapshot for the client's session key. No reply |
 | `\updgame\` | `sesskey`, `done`, `gamedata` | Appends an update; `done` non-zero completes it. No reply. More than 10 updates waiting for one unknown key, or more than 10 unknown keys waiting: error 3 |
@@ -75,10 +75,12 @@ A slot holds either one binary blob (`kv` 0) or keyed values (`kv` 1):
 - **Keyed write:** `data` is `\key\value...` text (the SDK appends a NUL,
   counted in `length`); each value is cut at its first NUL and each key is
   created or replaced. A write with no pairs fails (`\setpdr\0`, `\mod\0`).
-- **Blob read:** the data, or `\length\0\data\` with success 1 when none.
-- **Keyed read (`keys` present):** `keys` is `\x01`-separated names; empty
-  means every key. Reply data is `\x01key\x01value` per key found, in the
-  requested order (key order when all), and `\mod\` is the latest key's time.
+- **Blob read (`keys` absent or empty):** the data, or `\length\0\data\`
+  with success 1 when none. When there is no blob and `keys` was sent empty,
+  every keyed value is returned as below.
+- **Keyed read (`keys` names at least one key):** `keys` is `\x01`-separated
+  names. Reply data is `\x01key\x01value` per key found, in the requested
+  order (key order when all), and `\mod\` is the latest key's time.
 - **`mod`:** when positive, only data modified at or after that Unix time is
   returned; otherwise the slot reads as empty.
 - A read for a profile the accounts service does not know answers `\getpdr\0`.
@@ -138,6 +140,40 @@ Snapshots are stored in PostgreSQL table `game_snapshots` with updates as a
 JSON array; `storage.Persist` also lists them and marks them processed for
 processors.
 
+## Client evidence
+
+Read from client code: the gstats SDK linked into Black Hawk Down's and Team
+Sabre's online overlay (`MISC/ONLINE.ASR`, an SNR2 module; addresses are
+Black Hawk Down's, from `gstats.c`). The SDK keeps its request formats
+XORed with `ProjectAphex` and decodes them before each `sprintf`.
+
+- Connect: `gamename.gamestats.gamespy.com` (or `StatsServerHostname` when it is
+  an address), TCP 29920 (`InitStatsAsync` 0x252b8). The challenge message is
+  read only once at least 38 bytes have arrived (`InitStatsThink` 0x254b8).
+  `\lc\1\challenge\<10>\id\1\final\` is exactly 38.
+- `\auth\\gamename\%s\response\%s\port\%d\id\1`, with response = MD5 of
+  `"%d%s"` (the challenge's `gs_chresp_num`, the secret key) (0x26a58). The
+  reply is searched only for `sesskey` (0x26bd0).
+- Every message is XORed with `GameSpy3D` from its first byte, with a plain
+  `\final\` appended (0x26cc8). Received data is split at plain `\final\`
+  and each message is decoded from the key's start (0x27ab0).
+- `\newgame\\connid\%d\sesskey\%d`: `connid` is the server's session key,
+  `sesskey` a per-game counter. `\updgame\\sesskey\%d\done\%d\gamedata\%s`
+  carries that counter, with every `\` in the snapshot turned into `\x01`
+  (`NewGame` 0x258e0, `SendGameSnapShotA` 0x25b50).
+- `\authp\\pid\%d\resp\%s\lid\%d`, `\authp\\authtoken\..`, `\authp\\nick\..\keyhash\..`,
+  `\getpid\\nick\%s\keyhash\%s\lid\%d`.
+- `\getpd\\pid\%d\ptype\%d\dindex\%d\keys\%s\lid\%d` with an optional `\mod\%d`.
+  `GetPersistData` passes keys `""` and mod 0 (0x26520), so a blob read
+  always carries an empty `\keys\`.
+- `\setpd\\pid\%d\ptype\%d\dindex\%d\kv\%d\lid\%d\length\%d\data\` and the bytes.
+  `SetPersistData` sends `kv` 0. Types 0 and 2 are refused locally, with no
+  message sent (0x27258).
+- Replies are dispatched by prefix (`\pauthr\`, `\getpidr\`, `\getpdr\`,
+  `\setpdr\`). Values are found by searching for `\key\` anywhere in the
+  message, and `getpdr` data is everything after `\data\`, handed to the
+  game unchanged (0x277b8).
+
 ## State
 
 Per connection, under `Runtime.Mu`: challenge, session key, authenticated
@@ -186,6 +222,9 @@ Intentional differences:
 
 - Requests are handled in order on the connection, so replies are in request
   order without upstream's wait buffers.
+- `\getpd\` with an empty `keys` reads the blob (client code above).
+  Upstream made any `keys` field a keyed read, so every SDK `GetPersistData`
+  read an empty keyed slot instead of the blob the game had stored.
 - Receive and send XOR state are separate; upstream shared one index, which
   could garble a reply sent while a partial message was buffered.
 - `\getpdr\` for a blob includes `\mod\` when the slot exists; upstream read
@@ -204,15 +243,14 @@ Intentional differences:
 - `\newgame\` before `\auth\` creates no snapshot (upstream looked up game 0).
 - Snapshot updates store `completed` and read it back; upstream wrote
   `completed` but read `complete`.
-- Completed snapshots go to `Deps.Processor` instead of RabbitMQ; the
-  BF2142 and Black Hawk Down processors poll stored snapshots instead.
+- Completed snapshots go to `Deps.Processor` (the [snapshot stats
+  processor](snapstats.md)) instead of RabbitMQ; the BF2142 processor polls
+  stored snapshots.
 - Connections idle for `IdleTimeout` are closed; upstream kept them forever.
 - Authentication proofs are rate limited per IP (access policy).
 
 ## Retail tests
 
-- The client sends `\final\` unencoded and restarts the key per message
-  (inferred from upstream's decoder; not checked against the SDK).
 - `\mod\` in blob `\getpdr\` replies is accepted, and `\mod\`-filtered reads
   returning `\length\0` are handled as "not modified".
 - Clients format `gs_sesskey` with eight hex digits for keys below
@@ -220,3 +258,5 @@ Intentional differences:
 - Keyed reads in request order are accepted by clients.
 - The one-hour idle timeout does not cut off long game sessions.
 - CD key `authp` proof: hex MD5 of the plaintext key and `gs_sesskey`.
+- A game that stored a blob reads it back through `GetPersistData`
+  (empty `\keys\`), e.g. Black Hawk Down's settings slot `0x0c50e7fe`.

@@ -324,7 +324,11 @@ func (svc *Service) serverData(st *v2State, e entry, push, full bool) []byte {
 	if int(e.port) != e.queryPort {
 		flags |= nonstandardPortFlag
 	}
-	if e.unsolicited {
+	unsolicited := e.unsolicited
+	if v, ok := e.kv["natneg"]; ok && kvreader.Atoi(v) == 1 && svc.opts.PreferNatNeg {
+		unsolicited = false
+	}
+	if unsolicited {
 		flags |= unsolicitedUDPFlag
 	}
 	if v, ok := e.kv["natneg"]; ok && kvreader.Atoi(v) == 1 && flags&unsolicitedUDPFlag == 0 {
@@ -332,7 +336,7 @@ func (svc *Service) serverData(st *v2State, e entry, push, full bool) []byte {
 	}
 	// Games without NAT negotiation (Dead Heat 2005, MOH Pacific Assault)
 	// need directly reachable servers listed without keys.
-	noKeys := e.unsolicited && !st.last.has(sendFieldsForAll) && !st.last.has(sendGroups) && !push && !full
+	noKeys := unsolicited && !st.last.has(sendFieldsForAll) && !st.last.has(sendGroups) && !push && !full
 	if e.icmp != [4]byte{} {
 		flags |= icmpIPFlag
 	}

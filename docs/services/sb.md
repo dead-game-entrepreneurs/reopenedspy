@@ -93,7 +93,7 @@ Each entry (upstream `sendServerData`):
 
 | Field | When |
 | --- | --- |
-| flags (1) | always: 1 unsolicited UDP (the prober got a reply), 2 private IP (`localip0` key), 4 connect negotiate (`natneg` = 1 and not 1), 8 ICMP IP (prober address), 16 non-standard port, 32 non-standard private port (`localport` differs), 64 keys, 128 full rules |
+| flags (1) | always: 1 unsolicited UDP (the prober got a reply, unless [preferring NAT negotiation](#reachability)), 2 private IP (`localip0` key), 4 connect negotiate (`natneg` = 1 and not 1), 8 ICMP IP (prober address), 16 non-standard port, 32 non-standard private port (`localport` differs), 64 keys, 128 full rules |
 | IPv4 (4) | always (a group's is its group ID, BE) |
 | port u16 BE | flag 16 (port differs from the game's query port) |
 | private IPv4 (4) | flag 2 |
@@ -111,6 +111,27 @@ Keys a list sees: the requested fields, the filter's variables, `localport`,
 `localip0`, `natneg`, the assigned `country` (a server's own `country` key
 wins when requested) and `backend_id` (the registry key). Info requests and
 pushes see every key.
+
+### Reachability
+
+Flag 1 tells the client it may query and join the server directly; without
+it, a server reporting `natneg` = 1 gets flag 4 and the client negotiates
+through [natneg](natneg.md). Upstream set flag 1 whenever the [QR
+prober](qr.md#prober) got a reply. **ReOpenedSpy deviates**: with
+`Options.PreferNatNeg` (`REOPENEDSPY_SB_PREFER_NATNEG`, default on) a server
+reporting `natneg` = 1 never gets flag 1, so every pair of a game that can
+negotiate does, and natneg chooses the direct path or the
+[relay](relay.md) for them. Servers without `natneg` keep upstream's
+behavior, since flag 1 is the only way their clients connect.
+
+Why: a reply to the prober shows only that the host admits the prober's
+address. A host behind an address-restricted NAT (PCSX2's Sockets mode, some
+routers) admits the master's address, so the probe says "reachable" while
+other players are dropped. Observed 2026-12-11 with Black Hawk Down (PS2):
+the joiner queried the host directly, got no answer, read 0 of 0 players
+("THE SERVER IS FULL") and Find Games listed nothing. Listed for negotiation,
+the same pair joined directly (natneg `route: direct`). Negotiating with a
+host that is in fact open still connects directly and costs about a second.
 
 ### Push updates
 
@@ -178,6 +199,9 @@ GetGameInfo*, HandleServerEventMsg) and `filter/*`. Intentional differences:
   read are ignored, as upstream queued them behind a lookup that never ran.
 
 ## Retail tests
+
+- With `PreferNatNeg`, games other than Black Hawk Down negotiate with hosts
+  that are directly reachable (a behavior upstream never asked of them).
 
 - Version 2 list, push, info and send-message with a retail SDK game,
   including decryption of the header and stream.

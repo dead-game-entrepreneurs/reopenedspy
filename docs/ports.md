@@ -7,7 +7,7 @@ in the host firewall (and any provider firewall) for the services you run.
 | Port | Proto | Service | Setting |
 | --- | --- | --- | --- |
 | 27900 | UDP | QR | `REOPENEDSPY_QR_PORT` |
-| 16500 | UDP | QR prober (outbound queries; replies return here) | `REOPENEDSPY_QR_PROBER_PORT` (0 off) |
+| 16500 | UDP | QR prober (outbound queries; replies return here), on `REOPENEDSPY_QR_PROBER_IP` | `REOPENEDSPY_QR_PROBER_PORT` (0 off) |
 | 28900 | TCP | server browsing v1 | `REOPENEDSPY_SB_V1_PORT` |
 | 28910 | TCP | server browsing v2 | `REOPENEDSPY_SB_V2_PORT` |
 | 27901 | UDP | NAT negotiation | `REOPENEDSPY_NATNEG_PORT` |

@@ -37,8 +37,10 @@ func (g *Service) getpd(ctx context.Context, s *service.Session, p *peer, m kv.M
 	if mod > 0 {
 		since = time.Unix(int64(mod), 0)
 	}
-	keyed := m.Has("keys")
+	// GetPersistData sends an empty \keys\ for blob reads, so only named keys
+	// make a keyed read; an empty list falls back to every key when no blob.
 	keys := gstats.KeyList(m.Value("keys"))
+	keyed, allKeys := len(keys) > 0, m.Has("keys")
 	var data []byte
 	var modified time.Time
 	err := s.Unlocked(ctx, func(ctx context.Context) error {
@@ -58,7 +60,12 @@ func (g *Service) getpd(ctx context.Context, s *service.Session, p *peer, m kv.M
 		}
 		d, err := g.deps.Store.PersistData(ctx, key, since)
 		if errors.Is(err, storage.ErrNotFound) {
-			return nil
+			if !allKeys {
+				return nil
+			}
+			values, err := g.deps.Store.PersistValues(ctx, key, nil, since)
+			data, modified = keyedData(values, nil)
+			return err
 		}
 		data, modified = d.Data, d.Modified
 		return err

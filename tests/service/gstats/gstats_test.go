@@ -249,6 +249,12 @@ func TestPersistData(t *testing.T) {
 	require.Equal(t, strconv.Itoa(len(blob)), m.Value("length"))
 	require.Equal(t, blob, m.Value("data"))
 
+	// GetPersistData's own frame: an empty \keys\ still reads the blob.
+	c.send(`\getpd\\pid\100\ptype\1\dindex\2\keys\\lid\20`)
+	m = c.recv()
+	require.Equal(t, "20", m.Value("lid"))
+	require.Equal(t, blob, m.Value("data"), "an empty key list reads a blob slot")
+
 	// Modified since a later time: no data.
 	c.send(`\getpd\\pid\100\ptype\1\dindex\2\lid\11\mod\` + strconv.FormatInt(time.Now().Add(time.Hour).Unix(), 10))
 	m = c.recv()
@@ -351,6 +357,22 @@ func TestGameSnapshots(t *testing.T) {
 	stored, err := h.store.GameSnapshot(ctx, snap.ID)
 	require.NoError(t, err)
 	require.Equal(t, snap.Updates, stored.Updates)
+}
+
+// The SDK's frames (Black Hawk Down, gstats.c NewGame/SendGameSnapShot):
+// connid is the server's session key for every game, sesskey a per-game counter.
+func TestSDKGameSnapshotFrames(t *testing.T) {
+	h := setup(t, gstats.Options{})
+	c := h.dial(t)
+	c.login()
+	for i, score := range []string{"7", "9"} {
+		sk := strconv.Itoa(1765000000 + i)
+		c.send(`\newgame\\connid\123456\sesskey\` + sk)
+		c.send("\\updgame\\\\sesskey\\" + sk + "\\done\\1\\gamedata\\\x01gametype\x01CTF\x01pid_0\x01100\x01m16_k_0\x01" + score)
+		snap := <-h.proc
+		require.Len(t, snap.Updates, 1, "round %d", i)
+		require.Equal(t, map[string]string{"gametype": "CTF", "pid_0": "100", "m16_k_0": score}, snap.Updates[0].Data)
+	}
 }
 
 func hostOf(addr string) string {

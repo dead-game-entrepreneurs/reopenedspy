@@ -9,7 +9,7 @@ cp .env.example .env
 chmod 600 .env
 # Set REOPENEDSPY_ADVERTISE_IP (the IPv4 players reach) and POSTGRES_PASSWORD.
 docker compose up -d --build
-curl --noproxy '*' 'http://127.0.0.1:18110/healthz'
+curl --noproxy '*' 'http://127.0.0.1:18120/healthz'
 python3 tools/smoke.py 127.0.0.1
 ```
 

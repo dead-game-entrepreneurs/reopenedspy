@@ -60,5 +60,5 @@ jobs:
           compose=(docker compose -f compose.yaml --project-name reopenedspy-ci --env-file .env.example)
           trap '"${compose[@]}" logs --no-color game-service | tail -50; "${compose[@]}" down --volumes' EXIT
           "${compose[@]}" up -d --wait
-          test "$(curl -fsS http://127.0.0.1:18110/healthz)" = ok
+          test "$(curl -fsS http://127.0.0.1:18120/healthz)" = ok
           python3 tools/smoke.py 127.0.0.1

@@ -52,7 +52,7 @@ cp .env.example .env
 chmod 600 .env
 # Set REOPENEDSPY_ADVERTISE_IP (the IPv4 players reach) and POSTGRES_PASSWORD.
 docker compose up -d --build
-curl --noproxy '*' 'http://127.0.0.1:18110/healthz'
+curl --noproxy '*' 'http://127.0.0.1:18120/healthz'
 ```
 
 Compose starts PostgreSQL and the game service. The game service uses host
@@ -71,7 +71,7 @@ Point GameSpy's names at the server: the simplest rule is `gamespy.com`,
 that come before GameSpy, such as the PS2's DNAS, are not part of this
 repository.
 
-The web services listen on `127.0.0.1:18111` so an existing web server can own
+The web services listen on `127.0.0.1:18121` so an existing web server can own
 port 80: add [docs/services/web-nginx.conf](docs/services/web-nginx.conf) to it.
 
 ### Ports to open

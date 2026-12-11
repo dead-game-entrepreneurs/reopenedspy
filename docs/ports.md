@@ -20,8 +20,8 @@ in the host firewall (and any provider firewall) for the services you run.
 | 6667 | TCP | peerchat | `REOPENEDSPY_PEERCHAT_PORT` |
 | 18300 | TCP | FESL (Battlefield 2142) | `REOPENEDSPY_FESL_BF2142_PORT` |
 | 28902 | TCP | UT2003/UT2004 master | `REOPENEDSPY_UTMASTER_PORT` |
-| 80 | TCP | web services, through a reverse proxy to `REOPENEDSPY_WEB_PORT` (18111, loopback) | [web](services/web.md) |
-| 18110 | TCP | health and stats, loopback only | `REOPENEDSPY_HTTP_PORT` |
+| 80 | TCP | web services, through a reverse proxy to `REOPENEDSPY_WEB_PORT` (18121, loopback) | [web](services/web.md) |
+| 18120 | TCP | health and stats, loopback only | `REOPENEDSPY_HTTP_PORT` |
 | 55443 | TCP | bundled PostgreSQL, loopback only | `REOPENEDSPY_PG_PORT` |
 
 With `REOPENEDSPY_NATNEG_SECOND_IP`, NAT negotiation also listens on UDP 27901

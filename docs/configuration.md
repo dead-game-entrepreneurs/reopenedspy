@@ -15,8 +15,8 @@ default.
 | `REOPENEDSPY_MAX_CONNECTIONS`, `REOPENEDSPY_CONNECTIONS_PER_IP` | 8192, 64 | TCP connection limits |
 | `REOPENEDSPY_SERVICES` | all (FESL only with a certificate) | Comma-separated: `qr`, `sb`, `natneg`, `gp`, `search`, `gstats`, `cdkey`, `peerchat`, `fesl`, `utmaster`, `web` |
 | `REOPENEDSPY_DATABASE_URL` | required (Compose sets the bundled one) | PostgreSQL URL; password in `PGPASSWORD` |
-| `REOPENEDSPY_HTTP_BIND`, `REOPENEDSPY_HTTP_PORT` | `127.0.0.1`, 18110 | Health and stats listener |
-| `REOPENEDSPY_WEB_BIND`, `REOPENEDSPY_WEB_PORT` | `127.0.0.1`, 18111 | Web services listener |
+| `REOPENEDSPY_HTTP_BIND`, `REOPENEDSPY_HTTP_PORT` | `127.0.0.1`, 18120 | Health and stats listener |
+| `REOPENEDSPY_WEB_BIND`, `REOPENEDSPY_WEB_PORT` | `127.0.0.1`, 18121 | Web services listener |
 | `REOPENEDSPY_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` ([logging](logging.md)) |
 
 ## Accounts

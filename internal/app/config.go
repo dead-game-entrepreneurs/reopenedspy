@@ -120,7 +120,7 @@ func LoadConfig(getenv func(string) (string, bool)) (Config, error) {
 	if c.WebBind, err = ParseIPv4("REOPENEDSPY_WEB_BIND", lookup("REOPENEDSPY_WEB_BIND", "127.0.0.1")); err != nil {
 		return c, err
 	}
-	if c.WebPort, err = ParsePort(lookup, "REOPENEDSPY_WEB_PORT", 18111); err != nil {
+	if c.WebPort, err = ParsePort(lookup, "REOPENEDSPY_WEB_PORT", 18121); err != nil {
 		return c, err
 	}
 	if err := c.services(lookup); err != nil {
@@ -189,7 +189,7 @@ func HTTPEndpoint(getenv func(string) (string, bool)) (netip.Addr, int, error) {
 	if err != nil {
 		return netip.Addr{}, 0, err
 	}
-	port, err := ParsePort(lookup, "REOPENEDSPY_HTTP_PORT", 18110)
+	port, err := ParsePort(lookup, "REOPENEDSPY_HTTP_PORT", 18120)
 	if err != nil {
 		return netip.Addr{}, 0, err
 	}

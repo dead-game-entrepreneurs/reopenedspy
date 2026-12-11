@@ -1,5 +1,5 @@
 // Package gamestats serves the stats text and XML files of Tony Hawk's and
-// Mortal Kombat titles, ported from OpenSpy os-gamestats-web.
+// Mortal Kombat titles, ported from OpenSpy os-gamestats-web, and games' own pages.
 package gamestats
 
 import (
@@ -58,6 +58,8 @@ type Options struct {
 	MK   []MKSite
 	// NewsIndex and NewsFile are the MK news (news.html, news_file_1.txt).
 	NewsIndex, NewsFile string
+	// Pages are games' own GET pages by exact path (internal/games).
+	Pages map[string]http.Handler
 }
 
 // Service is the stats site handler; it implements web.Prefixed.
@@ -97,6 +99,9 @@ func New(rt *service.Runtime, store Store, opts Options) *Service {
 		s.routes[p+"news/news.html"] = s.text(opts.NewsIndex)
 		s.routes[p+"news/news_file_1.txt"] = s.text(opts.NewsFile)
 	}
+	for path, h := range opts.Pages {
+		s.routes[path] = h.ServeHTTP
+	}
 	return s
 }
 
@@ -108,6 +113,9 @@ func (s *Service) Prefixes() []string {
 	}
 	for _, site := range s.opts.MK {
 		out = append(out, "/"+site.Prefix+"/")
+	}
+	for path := range s.opts.Pages {
+		out = append(out, path)
 	}
 	slices.Sort(out)
 	return slices.Compact(out)

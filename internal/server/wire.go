@@ -14,6 +14,7 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/app"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142"
 	bfstats "github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/blkhwkdnps2"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/srow2pc"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2003"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2004"
@@ -418,6 +419,15 @@ func (p *process) wireWeb(w *wiring) error {
 		return fmt.Errorf("REOPENEDSPY_WEB_PEER_KEY_FILE: %w", err)
 	}
 	acct := webAccounts{w.accounts}
+	statsPages := map[string]http.Handler{}
+	if w.set.boolean("REOPENEDSPY_BHD_STATS", true) {
+		for _, site := range blkhwkdnps2.Sites {
+			statsPages[site.Path] = blkhwkdnps2.NewLeaderboard(rt.Log, p.o.Store, site)
+		}
+		proc := blkhwkdnps2.NewProcessor(rt.Log, blkhwkdnps2.ProcessorDeps{Snapshots: p.o.Store, Pages: p.o.Store, Profiles: p.o.Store},
+			blkhwkdnps2.ProcessorOptions{PollInterval: w.set.duration("REOPENEDSPY_BHD_STATS_POLL", 0)})
+		p.task("black hawk down stats", proc.Run)
+	}
 	authSvc := auth.New(rt, auth.Deps{Accounts: acct}, auth.Options{
 		SigningKey: signing, PeerKey: peer,
 		AuthTokenExpiry: w.set.duration("REOPENEDSPY_WEB_AUTH_TOKEN_EXPIRY", 0),
@@ -435,7 +445,7 @@ func (p *process) wireWeb(w *wiring) error {
 			ProductID: w.set.integer("REOPENEDSPY_WEB_GSA_PRODUCT_ID", 0, 0, 1<<31-1),
 			StaticDir: w.set.str("REOPENEDSPY_WEB_GSA_STATIC_DIR", ""),
 		}),
-		GameStats: gamestats.New(rt, p.o.Store, gamestats.Options{}),
+		GameStats: gamestats.New(rt, p.o.Store, gamestats.Options{Pages: statsPages}),
 	}
 	if w.set.boolean("REOPENEDSPY_BF2142_STATS", true) {
 		h.Stella = bfstats.NewStella(rt, bfstats.StellaDeps{Profiles: acct, Sessions: acct, Store: p.o.Store},

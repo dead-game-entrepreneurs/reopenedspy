@@ -5,7 +5,8 @@ Packages `internal/service/web` (mux) and `internal/service/web/<name>`:
 `soapxml` (ElementTree-compatible XML), `gscert` (login certificates) and
 `jsvalue` (ordered JSON and JavaScript string conversions). Battlefield
 2142's stats site and snapshot processor live in `internal/games/bf2142/stats`
-([stats.md](../games/bf2142/stats.md)). Storage domain: `sake`
+([stats.md](../games/bf2142/stats.md)), Black Hawk Down's leaderboards in
+`internal/games/blkhwkdnps2` ([leaderboards.md](../games/blkhwkdnps2/leaderboards.md)). Storage domain: `sake`
 (`internal/storage/sake.go`, migration `0006_sake.sql`).
 
 ## Role
@@ -22,7 +23,7 @@ it unchanged and the mux routes by `Host` and path.
 | CommerceService (Direct2Game) | `commerce` | SOAP: `GetStoreAvailability`, `GetPurchaseHistory` (fixed stubs) |
 | CompetitionService (ATLAS) | `competition` | SOAP: `CreateSession`, `CreateMatchlessSession`, `SetReportIntention`, `SubmitReport` (DIME), `CheckProfileOnBanList` |
 | StorageService (SAKE) | `sake` | SOAP records, ratings, search; `SakeFileServer` upload and download |
-| Stats files | `gamestats` | Text and XML stats of Tony Hawk's and Mortal Kombat titles (os-gamestats-web) |
+| Stats files | `gamestats` | Text and XML stats of Tony Hawk's and Mortal Kombat titles (os-gamestats-web); games' own pages (Black Hawk Down leaderboards) |
 | GameSpy Arcade | `gsa` | MOTD, version check, software catalog, portraits, user files, chat clubs (gsa-motd-web) |
 | BF2142 stella | `games/bf2142/stats` | Stats site (`*.aspx`) and news XML |
 
@@ -40,7 +41,8 @@ comments in gsa-motd-web `index.js`). A `*.` pattern matches any subdomain
 | `*.comp.pubsvs.gamespy.com` | all (`/ATLAS/...`) | `competition` |
 | `*.sake.gamespy.com` | `/SakeFileServer/upload.aspx`, `/SakeFileServer/download.aspx`, any other path for SOAP (`/SakeStorageServer/StorageServer.asmx`) | `sake` |
 | `motd.gamespy.com`, `*.motd.gamespy.com`, `gamespyarcade.com`, `www.gamespyarcade.com`, `www.gamespyid.com`, `webservices.gamespyid.com` | `/thug/`, `/thug2/`, `/thps7ps2/web/thaw_`, `/thugpc/`, `/thug2pc/`, `/thawpc/web/thaw_`, `/mkdeceptionps2/`, `/mkarmps2/`, `/mkdeceppalps2/`, `/mkarmpalps2/` | `gamestats` |
-| same hosts | everything else (`/motd/`, `/software/`, `/users/`, `/aunit1.asp`, `/bundle.asp`, `/`) | `gsa` |
+| `gamestats.gamespy.com`, `*.gamestats.gamespy.com` | the same prefixes, `/blkhwkdnps2/bhd_score2.asp`, `/blkhwkdntsps2/bhdts_score2.asp` (on the MOTD hosts too) | `gamestats` |
+| MOTD hosts | everything else (`/motd/`, `/software/`, `/users/`, `/aunit1.asp`, `/bundle.asp`, `/`) | `gsa` |
 | `stella.prod.gamespy.com` | all | BF2142 stella |
 
 Anything else answers 404. DNS for these names must point at the proxy.
@@ -219,6 +221,10 @@ age limits 13; `GetPlayerStats.asp` upstream's fixed stub player;
 `news/news.html` and `news/news_file_1.txt` the news options. No upstream
 code fills these documents; operators or another processor must.
 
+`Options.Pages` adds games' own pages by exact path; the web wiring adds
+Black Hawk Down's two leaderboards there
+([leaderboards.md](../games/blkhwkdnps2/leaderboards.md)).
+
 ## GameSpy Arcade (gsa-motd-web)
 
 | Path | Behavior |
@@ -260,6 +266,7 @@ Portrait paths are GSA's: `pid/1000000 / (pid%1000000)/1000 / pid%1000 /
 | `sake` | `MaxBody`, `MaxFile` | 1 MiB, 16 MiB | Body limits |
 | `gamestats` | `THPS`, `MK` | upstream tables | Sites |
 | `gamestats` | `NewsIndex`, `NewsFile` | upstream index, a neutral welcome | MK news |
+| `gamestats` | `Pages` | none | Games' pages by path |
 | `gsa` | `ProductID` | 60 | Product of catalog queries without `productid` |
 | `gsa` | `StaticDir` | none | `/software/` files and hash sources |
 | `gsa` | `CatalogTTL` | 1m | Catalog cache |

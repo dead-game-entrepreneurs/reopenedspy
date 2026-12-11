@@ -16,3 +16,5 @@ candidate). Record results there, with the game, disc or build, and date.
 - [FESL](services/fesl.md#retail-tests): which certificate unpatched BF2142 accepts
 - [UT master](services/utmaster.md#retail-tests)
 - [Web services](services/web.md#retail-tests)
+- [Black Hawk Down leaderboards](games/blkhwkdnps2/leaderboards.md#retail-tests):
+  the reply format and the server's merit and rank

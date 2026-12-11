@@ -52,6 +52,10 @@ var Ports = []Port{
 	{"RESPY_CDKEY_PORT", ServiceCDKey, "udp", 29910},
 	{"RESPY_PEERCHAT_PORT", ServicePeerchat, "tcp", 6667},
 	{"RESPY_UTMASTER_PORT", ServiceUTMaster, "tcp", 28902},
+	{"RESPY_FESL_BF2142_PORT", ServiceFESL, "tcp", 18300},
+	// Optional helper sockets: 0 turns them off.
+	{"RESPY_QR_PROBER_PORT", ServiceQR, "udp", 16500},
+	{"RESPY_NATNEG_PORT_PROBE_PORT", ServiceNatNeg, "udp", 27902},
 }
 
 // Config is the validated service configuration.
@@ -123,7 +127,11 @@ func LoadConfig(getenv func(string) (string, bool)) (Config, error) {
 		return c, err
 	}
 	for _, p := range Ports {
-		if c.PortOf[p.Env], err = ParsePort(lookup, p.Env, p.Default); err != nil {
+		lo := 1
+		if p.Env == "RESPY_QR_PROBER_PORT" || p.Env == "RESPY_NATNEG_PORT_PROBE_PORT" {
+			lo = 0
+		}
+		if c.PortOf[p.Env], err = parseInt(lookup, p.Env, p.Default, lo, 65535); err != nil {
 			return c, err
 		}
 	}
@@ -153,6 +161,10 @@ func (c *Config) services(lookup func(name, def string) string) error {
 	if selected == "" {
 		for _, s := range Services {
 			c.Enabled[s] = true
+		}
+		// FESL needs a certificate; by default it runs only once one is set.
+		if lookup("RESPY_FESL_SSL_CERT", "") == "" {
+			c.Enabled[ServiceFESL] = false
 		}
 		return nil
 	}
@@ -212,7 +224,7 @@ func (c *Config) checkPorts() error {
 		}
 	}
 	for _, p := range Ports {
-		if !c.Enabled[p.Service] {
+		if !c.Enabled[p.Service] || c.PortOf[p.Env] == 0 {
 			continue
 		}
 		if err := claim(p.Proto, c.PortOf[p.Env], p.Env); err != nil {

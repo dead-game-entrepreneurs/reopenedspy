@@ -280,11 +280,16 @@ func (s *Service) TestPreAuth(ctx context.Context, token, challenge, app string)
 // PersistPreAuth is gstats' \authp\ with an authtoken: the response is
 // MD5(signature + PersistChallenge(sesskey)) (upstream Persist PreAuth).
 func (s *Service) PersistPreAuth(ctx context.Context, token string, sesskey int32, response string) (storage.User, storage.Profile, error) {
+	return s.PersistPreAuthChallenge(ctx, token, gp.PersistChallenge(sesskey), response)
+}
+
+// PersistPreAuthChallenge is PersistPreAuth given the challenge string.
+func (s *Service) PersistPreAuthChallenge(ctx context.Context, token, challenge, response string) (storage.User, storage.Profile, error) {
 	u, p, sig, err := s.preAuth(ctx, token)
 	if err != nil {
 		return storage.User{}, storage.Profile{}, err
 	}
-	if gp.MD5Hex(sig+gp.PersistChallenge(sesskey)) != strings.ToLower(response) {
+	if gp.MD5Hex(sig+challenge) != strings.ToLower(response) {
 		return storage.User{}, storage.Profile{}, ErrInvalidCredentials
 	}
 	return u, p, nil
@@ -294,11 +299,16 @@ func (s *Service) PersistPreAuth(ctx context.Context, token string, sesskey int3
 // MD5(plain password + PersistChallenge(sesskey)); only the password's MD5 is
 // stored, so this accepts MD5(hex MD5 + challenge) (docs/services/accounts.md).
 func (s *Service) PersistProfileAuth(ctx context.Context, profileID int64, sesskey int32, response string) (storage.User, storage.Profile, error) {
+	return s.PersistProfileAuthChallenge(ctx, profileID, gp.PersistChallenge(sesskey), response)
+}
+
+// PersistProfileAuthChallenge is PersistProfileAuth given the challenge string.
+func (s *Service) PersistProfileAuthChallenge(ctx context.Context, profileID int64, challenge, response string) (storage.User, storage.Profile, error) {
 	u, p, err := s.ProfileWithUser(ctx, profileID)
 	if err != nil {
 		return storage.User{}, storage.Profile{}, err
 	}
-	if gp.MD5Hex(u.PasswordMD5+gp.PersistChallenge(sesskey)) != strings.ToLower(response) {
+	if gp.MD5Hex(u.PasswordMD5+challenge) != strings.ToLower(response) {
 		return storage.User{}, storage.Profile{}, ErrInvalidCredentials
 	}
 	return u, p, nil

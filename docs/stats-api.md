@@ -1,6 +1,6 @@
 # Revival stats API, version 1
 
-Every game service (Tubisoft, Quetzal, AngelWare, Rei Nation, Sol, Y2K) serves
+Every game service (Tubisoft, Quetzal, AngelWare, Rei Nation, Sol, Y2K, re-spy) serves
 the same read-only document so one website can show who is online across all
 of them. `stats-v1.schema.json` is the machine-readable contract; copy both
 files verbatim into each repo (`docs/stats-api.md`, and the schema wherever the
@@ -49,7 +49,7 @@ repo keeps test fixtures) and validate responses against it in a test.
 | Field | Meaning |
 | --- | --- |
 | `schema` | Always `revival-stats/v1`. |
-| `service` | The service's lowercase name: `tubisoft`, `quetzal`, `angelware`, `rei-nation`, `sol`, `y2k`. |
+| `service` | The service's lowercase name: `tubisoft`, `quetzal`, `angelware`, `rei-nation`, `sol`, `y2k`, `re-spy`. |
 | `generated_at` | UTC RFC 3339 time the snapshot was taken. |
 | `games[]` | One entry per **enabled** title, in registration order, even with nobody online. |
 | `slug`, `name`, `platform` | The title's slug, display name and platform as the README lists them. |

@@ -124,6 +124,7 @@ func (s *Service) Register(ctx context.Context, r Registration) (storage.User, s
 			if user.PasswordMD5 != pw {
 				return user, storage.Profile{}, ErrUserExists
 			}
+			s.rememberPassword(ctx, user, r.Password)
 			return user, storage.Profile{}, &InUseError{ProfileID: owner.ID, UserID: owner.UserID}
 		}
 	}

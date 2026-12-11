@@ -89,3 +89,25 @@ func TestLoadPasswordVault(t *testing.T) {
 	_, err = accounts.LoadPasswordVault(short)
 	require.Error(t, err)
 }
+
+// Re-registering with the same email and password stores the encrypted
+// password even when the uniquenick is taken (how players of uniquenick
+// games such as Black Hawk Down recover).
+func TestReRegisterRemembersPassword(t *testing.T) {
+	ctx := context.Background()
+	store := storage.NewMemory()
+	old, err := accounts.New(store, servicetest.Logger(), accounts.Options{})
+	require.NoError(t, err)
+	_, p, err := old.Register(ctx, accounts.Registration{Email: "aria@mail", Password: "secret1", Nick: "aria",
+		Uniquenick: "AriaU", NamespaceID: 1})
+	require.NoError(t, err)
+
+	a, err := accounts.New(store, servicetest.Logger(), accounts.Options{Passwords: vault(t)})
+	require.NoError(t, err)
+	_, _, err = a.Register(ctx, accounts.Registration{Email: "aria@mail", Password: "secret1", Nick: "aria",
+		Uniquenick: "AriaU", NamespaceID: 1})
+	var inUse *accounts.InUseError
+	require.ErrorAs(t, err, &inUse)
+	_, _, err = a.PersistProfileAuthChallenge(ctx, p.ID, "XY", gp.MD5Hex("secret1XY"))
+	require.NoError(t, err)
+}

@@ -61,4 +61,16 @@ default.
 | `RESPY_FESL_BF2142_MESSAGING_HOST`/`_PORT`, `RESPY_FESL_BF2142_THEATER_HOST`/`_PORT` | unset | Hello reply fields |
 | `RESPY_UTMASTER_MOTD`, `RESPY_UTMASTER_COMMUNITY_MOTD` | built-in | UT news text |
 
+## Web services
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `RESPY_WEB_AUTH_KEY_FILE` | generated per run | RSA key signing AuthService certificates and decrypting passwords |
+| `RESPY_WEB_PEER_KEY_FILE` | generated per run | Peer key pair given to clients in certificates |
+| `RESPY_WEB_AUTH_TOKEN_EXPIRY` | `1h` | `LoginPs3Cert` token lifetime |
+| `RESPY_WEB_PS3_PROFILE_ID` | 0 (refuse) | Profile `LoginPs3Cert` signs in |
+| `RESPY_WEB_SAKE_MAX_FILE` | 16 MiB | SAKE upload limit |
+| `RESPY_WEB_GSA_PRODUCT_ID`, `RESPY_WEB_GSA_STATIC_DIR` | 60, unset | GameSpy Arcade product and download files |
+| `RESPY_BF2142_STATS`, `RESPY_BF2142_STATS_POLL` | `true`, `30s` | BF2142 stats site and snapshot processing |
+
 Ports are listed in [ports.md](ports.md).

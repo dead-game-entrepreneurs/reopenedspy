@@ -152,17 +152,23 @@ type Profile struct {
 // ProfileQuery selects profiles. Text fields match exactly, ignoring case;
 // zero values match everything.
 type ProfileQuery struct {
-	UserID       int64
-	Nick         string
-	Uniquenick   string
-	NamespaceIDs []int
+	UserID     int64
+	Nick       string
+	Uniquenick string
+	// UniquenickContains matches unique nicks containing it, ignoring case;
+	// with Limit set, an empty one lists every profile with a unique nick.
+	UniquenickContains string
+	SearchUniquenicks  bool
+	NamespaceIDs       []int
 	// PartnerCode is AnyPartner or a partner code to match.
 	PartnerCode int
 	// Limit caps the result (0: no cap).
 	Limit int
 }
 
-func (q ProfileQuery) narrow() bool { return q.UserID != 0 || q.Nick != "" || q.Uniquenick != "" }
+func (q ProfileQuery) narrow() bool {
+	return q.UserID != 0 || q.Nick != "" || q.Uniquenick != "" || q.SearchUniquenicks && q.Limit > 0
+}
 
 // BuddyRequest is From asking to put To on From's list; To authorizes it.
 type BuddyRequest struct {

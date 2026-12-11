@@ -140,6 +140,19 @@ func TestServerServesEveryService(t *testing.T) {
 	require.NoError(t, err)
 	assert.Positive(t, n)
 
+	// The web listener routes by Host header; an unknown host is not served.
+	req, _ := http.NewRequest("GET", "http://"+r.addr("RESPY_WEB_PORT")+"/", nil)
+	req.Host = "nowhere.example"
+	resp, err = http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	resp.Body.Close()
+	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	req.Host = "motd.gamespy.com"
+	resp, err = http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	resp.Body.Close()
+	assert.Less(t, resp.StatusCode, 500)
+
 	// Search, gstats and both server-browsing ports accept connections.
 	for _, name := range []string{"RESPY_SEARCH_PORT", "RESPY_GSTATS_PORT", "RESPY_SB_V1_PORT", "RESPY_SB_V2_PORT"} {
 		servicetest.Dial(t, "tcp4", r.addr(name))

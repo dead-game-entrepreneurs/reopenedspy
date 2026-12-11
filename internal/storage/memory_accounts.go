@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -209,7 +210,9 @@ func (m *memAccounts) FindProfiles(_ context.Context, q ProfileQuery) ([]Profile
 			(q.Nick != "" && foldName(p.Nick) != foldName(q.Nick)) ||
 			(q.Uniquenick != "" && foldName(p.Uniquenick) != foldName(q.Uniquenick)) ||
 			(q.NamespaceIDs != nil && !slices.Contains(q.NamespaceIDs, p.NamespaceID)) ||
-			(q.PartnerCode != AnyPartner && p.PartnerCode != q.PartnerCode) {
+			(q.PartnerCode != AnyPartner && p.PartnerCode != q.PartnerCode) ||
+			(q.SearchUniquenicks && (p.Uniquenick == "" ||
+				!strings.Contains(foldName(p.Uniquenick), foldName(q.UniquenickContains)))) {
 			continue
 		}
 		out = append(out, *p)

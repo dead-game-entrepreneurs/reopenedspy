@@ -215,8 +215,9 @@ func (p *Postgres) FindProfiles(ctx context.Context, q ProfileQuery) ([]Profile,
 	rows, err := p.pool.Query(ctx, `SELECT `+acctProfileColumns+` FROM profiles p WHERE `+acctLiveProfile+`
 		AND ($1 = 0 OR p.userid = $1) AND ($2 = '' OR lower(p.nick) = lower($2))
 		AND ($3 = '' OR lower(p.uniquenick) = lower($3)) AND ($4::integer[] IS NULL OR p.namespaceid = ANY($4))
-		AND ($5 = -1 OR p.partnercode = $5) ORDER BY p.id LIMIT $6`,
-		q.UserID, q.Nick, q.Uniquenick, q.NamespaceIDs, q.PartnerCode, limit)
+		AND ($5 = -1 OR p.partnercode = $5)
+		AND (NOT $7 OR (p.uniquenick <> '' AND strpos(lower(p.uniquenick), lower($8)) > 0)) ORDER BY p.id LIMIT $6`,
+		q.UserID, q.Nick, q.Uniquenick, q.NamespaceIDs, q.PartnerCode, limit, q.SearchUniquenicks, q.UniquenickContains)
 	if err != nil {
 		return nil, err
 	}

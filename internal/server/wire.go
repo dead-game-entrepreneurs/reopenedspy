@@ -6,11 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"net/netip"
 	"strconv"
+	"time"
 
 	"github.com/dead-game-entrepreneurs/re-spy/internal/app"
 	"github.com/dead-game-entrepreneurs/re-spy/internal/games/bf2142"
+	bfstats "github.com/dead-game-entrepreneurs/re-spy/internal/games/bf2142/stats"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/games/srow2pc"
 	"github.com/dead-game-entrepreneurs/re-spy/internal/games/ut2003"
 	"github.com/dead-game-entrepreneurs/re-spy/internal/games/ut2004"
 	feslwire "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/fesl"
@@ -30,6 +34,14 @@ import (
 	"github.com/dead-game-entrepreneurs/re-spy/internal/service/search"
 	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
 	"github.com/dead-game-entrepreneurs/re-spy/internal/service/utmaster"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/auth"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/commerce"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/competition"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gamestats"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gsa"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gscert"
+	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/sake"
 )
 
 // wiring holds what one service group hands the next.
@@ -60,6 +72,7 @@ func (p *process) wire(ctx context.Context) error {
 		{app.ServicePeerchat, p.wireChat},
 		{app.ServiceFESL, p.wireFESL},
 		{app.ServiceUTMaster, p.wireUTMaster},
+		{app.ServiceWeb, p.wireWeb},
 	}
 	for _, step := range steps {
 		if err := step.fn(w); err != nil {
@@ -371,4 +384,68 @@ func (p *process) wireUTMaster(w *wiring) error {
 	}
 	p.task("utmaster sweep", u.Run)
 	return p.serveTCP(rt, u.Protocol(), cfg.PortOf["RESPY_UTMASTER_PORT"])
+}
+
+// wireWeb serves the GameSpy web services on one loopback HTTP listener for
+// the reverse proxy, routed by Host header (docs/services/web.md).
+func (p *process) wireWeb(w *wiring) error {
+	cfg := p.o.Config
+	if !cfg.Enabled[app.ServiceWeb] {
+		return nil
+	}
+	rt := p.newRuntime("web")
+	signing, generated, err := gscert.LoadOrGenerate(w.set.str("RESPY_WEB_AUTH_KEY_FILE", ""))
+	if err != nil {
+		return fmt.Errorf("RESPY_WEB_AUTH_KEY_FILE: %w", err)
+	}
+	if generated {
+		rt.Log.Warn("web services signing key generated for this run; certificates will not survive a restart",
+			"setting", "RESPY_WEB_AUTH_KEY_FILE")
+	}
+	peer, _, err := gscert.LoadOrGenerate(w.set.str("RESPY_WEB_PEER_KEY_FILE", ""))
+	if err != nil {
+		return fmt.Errorf("RESPY_WEB_PEER_KEY_FILE: %w", err)
+	}
+	acct := webAccounts{w.accounts}
+	authSvc := auth.New(rt, auth.Deps{Accounts: acct}, auth.Options{
+		SigningKey: signing, PeerKey: peer,
+		AuthTokenExpiry: w.set.duration("RESPY_WEB_AUTH_TOKEN_EXPIRY", 0),
+		PS3ProfileID:    int64(w.set.integer("RESPY_WEB_PS3_PROFILE_ID", 0, 0, 1<<31-1)),
+	})
+	h := web.Handlers{
+		Auth:        authSvc,
+		Commerce:    commerce.New(rt, commerce.Options{}),
+		Competition: competition.New(rt, competition.Deps{Store: p.o.Store}, competition.Options{CertificateKey: authSvc.PublicKey()}),
+		Sake: sake.New(rt, sake.Deps{Sessions: acct, Store: p.o.Store}, sake.Options{
+			FileRecords: map[int]sake.FileRecord{srow2pc.GameID: srow2pc.FileRecord},
+			MaxFile:     int64(w.set.integer("RESPY_WEB_SAKE_MAX_FILE", 16<<20, 1, 1<<30)),
+		}),
+		GSA: gsa.New(rt, gsa.Deps{Store: p.o.Store, Passwords: acct, ChatClubs: chatClubs{p.o.Store}}, gsa.Options{
+			ProductID: w.set.integer("RESPY_WEB_GSA_PRODUCT_ID", 0, 0, 1<<31-1),
+			StaticDir: w.set.str("RESPY_WEB_GSA_STATIC_DIR", ""),
+		}),
+		GameStats: gamestats.New(rt, p.o.Store, gamestats.Options{}),
+	}
+	if w.set.boolean("RESPY_BF2142_STATS", true) {
+		h.Stella = bfstats.NewStella(rt, bfstats.StellaDeps{Profiles: acct, Sessions: acct, Store: p.o.Store},
+			bfstats.StellaOptions{})
+		proc := bfstats.NewProcessor(rt.Log, bfstats.ProcessorDeps{Snapshots: snapshotSource{p.o.Store}, Pages: p.o.Store},
+			bfstats.ProcessorOptions{PollInterval: w.set.duration("RESPY_BF2142_STATS_POLL", 0)})
+		p.task("bf2142 stats", proc.Run)
+	}
+	ln, err := p.listenTCP(rt.Log, "web", cfg.WebBind, cfg.WebPort)
+	if err != nil {
+		return err
+	}
+	srv := &http.Server{Handler: web.NewMux(rt.Log, web.DefaultRoutes(h)...), ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout: time.Minute, WriteTimeout: time.Minute}
+	p.task("web", func(ctx context.Context) error {
+		stop := context.AfterFunc(ctx, func() { srv.Close() })
+		defer stop()
+		if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+		return ctx.Err()
+	})
+	return nil
 }

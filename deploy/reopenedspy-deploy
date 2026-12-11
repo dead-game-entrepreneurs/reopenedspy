@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# GitHub Actions deployment entrypoint for ReOpenedSpy (.github/workflows/deploy.yml): the forced command of the
+# reopenedspy-github-deploy key. Reads `git archive` of <revision> on stdin.
+set -euo pipefail
+
+base="$(getent passwd "$(id -un)" | cut -d: -f6)/reopenedspy-service"
+command=${SSH_ORIGINAL_COMMAND:-}
+revision=${command#deploy }
+if [[ $command != "deploy $revision" || ! $revision =~ ^[0-9a-f]{40}$ ]]; then
+  echo 'Unsupported deployment command' >&2
+  exit 1
+fi
+
+umask 077
+exec 9>"$base/shared/deployment.lock"
+flock 9
+# An env file without COMPOSE_PROFILES predates the postgres profile: keep the bundled database
+# (docs/deployment.md#using-an-external-postgresql). Read under the lock, after any move.
+if ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?COMPOSE_PROFILES[[:space:]]*[=:]' "$base/shared/.env"; then
+  export COMPOSE_PROFILES=${COMPOSE_PROFILES-postgres}
+fi
+# A failed deployment that may have migrated the database leaves this marker naming its
+# pre-deploy dump; nothing deploys until an operator restores it and removes the marker
+# (docs/deployment.md#automatic-deployment).
+if [[ -e $base/shared/recovery-required ]]; then
+  echo "Recovery pending; not deploying: $(cat "$base/shared/recovery-required")" >&2
+  exit 1
+fi
+archive=$(mktemp "$base/.archive.XXXXXX")
+stage=$(mktemp -d "$base/.release.XXXXXX")
+partial=
+trap 'rm -f "$archive"; rm -rf "$stage" ${partial:+"$partial"}' EXIT
+cat > "$archive"
+if tar -tf "$archive" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+  echo 'Unsafe archive path' >&2
+  exit 1
+fi
+tar -xf "$archive" -C "$stage" --no-same-owner --no-same-permissions
+test -f "$stage/Dockerfile" && test -f "$stage/compose.yaml"
+
+release="$base/releases/$revision"
+if [[ ! -d $release ]]; then
+  mv "$stage" "$release"
+  stage=$(mktemp -d "$base/.release.XXXXXX")
+fi
+previous=$(readlink -f "$base/current")
+
+compose() {
+  local dir=$1
+  shift
+  docker compose --project-name reopenedspy --env-file "$base/shared/.env" \
+    -f "$dir/compose.yaml" -f "$base/shared/compose.local.yaml" "$@"
+}
+
+compose "$release" config --quiet
+docker build -t "reopenedspy-game-service:$revision" "$release"
+# Migrations run at startup and cannot be undone by an older image, so dump the database the
+# deployed release uses first. Only a bundled first deployment (no release, no volume) skips it.
+predeploy=
+# A release whose Compose project lists the postgres service uses the bundled database.
+dbrelease=$release
+[[ -L $base/current ]] && dbrelease=$previous
+services=$(compose "$dbrelease" config --services)
+external=
+grep -qx postgres <<< "$services" || external=1
+target=$(compose "$release" config --services)
+target_external=
+grep -qx postgres <<< "$target" || target_external=1
+# The dump protects only the database the deployed release uses, so a deploy never switches it.
+if [[ $external != "$target_external" ]]; then
+  echo "$revision would switch between the bundled and an external database; switch with bin/reopenedspy first (docs/deployment.md#using-an-external-postgresql)" >&2
+  exit 1
+fi
+# The dump (the deployed release's pg-client) and later backups (the candidate's) must cover the
+# database the candidate migrates, even with host overrides. Prints a digest, never the password.
+dbtarget() {
+  compose "$1" --profile pg-client config --format json | python3 -c '
+import hashlib, json, sys
+env = json.load(sys.stdin)["services"][sys.argv[1]].get("environment", {})
+print(hashlib.sha256(json.dumps([env.get("REOPENEDSPY_DATABASE_URL"), env.get("PGPASSWORD")]).encode()).hexdigest())' "$2"
+}
+if [[ -n $external ]]; then
+  migrated=$(dbtarget "$release" game-service)
+  if [[ $(dbtarget "$dbrelease" pg-client) != "$migrated" || $(dbtarget "$release" pg-client) != "$migrated" ]]; then
+    echo "The pre-deploy dump would not cover the database $revision migrates; align REOPENEDSPY_DATABASE_URL and PGPASSWORD" >&2
+    exit 1
+  fi
+fi
+if [[ -n $external || -L $base/current ]] || docker volume inspect reopenedspy_reopenedspy-postgres >/dev/null 2>&1; then
+  [[ -n $external ]] || compose "$dbrelease" up -d --no-build --wait --wait-timeout 120 postgres
+  install -d -m 0700 "$base/backups"
+  predeploy="$base/backups/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ)-${revision:0:12}"
+  partial="$predeploy.partial"
+  install -d -m 0700 "$partial"
+  if [[ -n $external ]]; then
+    compose "$dbrelease" run --rm --no-deps -T pg-client sh -c 'exec pg_dump -d "$REOPENEDSPY_DATABASE_URL" -Fc' \
+      > "$partial/reopenedspy.dump"
+    compose "$dbrelease" run --rm --no-deps -T pg-client pg_restore --list < "$partial/reopenedspy.dump" > /dev/null
+  else
+    compose "$dbrelease" exec -T postgres pg_dump -U reopenedspy -d reopenedspy -Fc > "$partial/reopenedspy.dump"
+    compose "$dbrelease" exec -T postgres pg_restore --list < "$partial/reopenedspy.dump" > /dev/null
+  fi
+  mv -- "$partial" "$predeploy"
+  partial=
+  echo "Pre-deploy backup: $predeploy/reopenedspy.dump"
+fi
+if running=$(docker inspect --format '{{.Image}}' reopenedspy-game-service-1 2>/dev/null); then
+  docker tag "$running" reopenedspy-game-service:rollback
+fi
+docker tag "reopenedspy-game-service:$revision" reopenedspy-game-service:local
+if ! compose "$release" up -d --no-build --wait --wait-timeout 120; then
+  echo "Deployment of $revision failed; restoring $(basename "$previous")" >&2
+  restored=
+  if docker image inspect reopenedspy-game-service:rollback >/dev/null 2>&1; then
+    docker tag reopenedspy-game-service:rollback reopenedspy-game-service:local
+    compose "$previous" up -d --no-build --wait --wait-timeout 120 && restored=1
+  fi
+  # Without a healthy rollback (or an image to roll back to), a migration may have run.
+  if [[ -z $restored ]]; then
+    echo "Rollback did not become healthy; if a migration ran, restore ${predeploy:-the pre-deploy dump}/reopenedspy.dump" >&2
+    if [[ -n $predeploy ]]; then
+      printf '%s/reopenedspy.dump (deploying %s over %s)\n' "$predeploy" "$revision" "$(basename "$previous")" \
+        > "$base/shared/recovery-required"
+    fi
+  fi
+  exit 1
+fi
+ln -sfn "releases/$revision" "$base/current"
+# After a successful deployment, keep the ten newest pre-deploy dumps (bin/backup's daily
+# archives are separate); a failed one keeps them all for recovery.
+{ ls -d "$base"/backups/pre-deploy-*Z-* 2>/dev/null || true; } | sort | head -n -10 | xargs -r rm -rf --
+echo "Deployed $revision"

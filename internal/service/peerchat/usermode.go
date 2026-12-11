@@ -361,7 +361,7 @@ func handleSetUsermode(ctx context.Context, so *Service, u *user, f []string) {
 			return
 		}
 		if err != nil {
-			u.s.Log.Warn("peerchat usermode not stored", "error", err)
+			u.s.Log.Warn("peerchat usermode not stored", "err", err)
 			so.serverPrivmsg(u, "Failed to set usermode")
 			return
 		}
@@ -435,7 +435,7 @@ func handleDelUsermode(ctx context.Context, so *Service, u *user, f []string) {
 				}
 			}
 		} else if !errors.Is(err, storage.ErrNotFound) {
-			u.s.Log.Warn("peerchat usermode not deleted", "error", err)
+			u.s.Log.Warn("peerchat usermode not deleted", "err", err)
 		}
 	}
 	if len(gone) == 0 {
@@ -476,7 +476,7 @@ func handleSetChanprops(ctx context.Context, so *Service, u *user, f []string) {
 		return
 	}
 	if err != nil {
-		u.s.Log.Warn("peerchat chanprops not stored", "error", err)
+		u.s.Log.Warn("peerchat chanprops not stored", "err", err)
 		so.serverPrivmsg(u, "Failed to set chanprops")
 		return
 	}
@@ -566,7 +566,7 @@ func handleDelChanprops(ctx context.Context, so *Service, u *user, f []string) {
 		u.s.Log.Info("peerchat chanprops deleted", "chanmask", mask)
 	case errors.Is(err, storage.ErrNotFound):
 	default:
-		u.s.Log.Warn("peerchat chanprops not deleted", "error", err)
+		u.s.Log.Warn("peerchat chanprops not deleted", "err", err)
 		so.serverPrivmsg(u, "Failed to delete chanprops")
 	}
 }

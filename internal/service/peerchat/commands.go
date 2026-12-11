@@ -110,7 +110,7 @@ func handleCrypt(_ context.Context, so *Service, u *user, f []string) {
 	u.out = peerchat.NewCipher([]byte(server), []byte(game.SecretKey))
 	u.gameID, u.gamename = game.ID, game.Name
 	u.applyKeys()
-	u.s.Log.Info("peerchat crypt", "gamename", game.Name)
+	u.s.Log.Info("peerchat crypt", "game", game.Name)
 }
 
 func handleNick(_ context.Context, so *Service, u *user, f []string) {
@@ -181,7 +181,7 @@ func (so *Service) maybeRegistered(u *user) {
 	}
 	u.applyKeys()
 	u.s.Identify(u.nick)
-	u.s.Log.Info("peerchat registered", "nick", u.nick, "gamename", u.gamename, "backend_id", u.id)
+	u.s.Log.Info("peerchat registered", "nick", u.nick, "game", u.gamename, "backend_id", u.id)
 	so.numeric(u, 1, "", "Welcome to the "+so.opts.ServerName+" "+u.nick, true)
 	so.numeric(u, 2, "", "Your host is "+so.opts.ServerName+", running version 1.0", true)
 	so.numeric(u, 3, "", "This server was created Fri Oct 19 1979 at 21:50:00 PDT", true)
@@ -219,7 +219,7 @@ func (so *Service) authenticate(ctx context.Context, u *user, check func(context
 		return Profile{}, false
 	}
 	if err != nil {
-		u.s.Log.Info("peerchat login failed", "error", err)
+		u.s.Log.Info("peerchat login failed", "err", err)
 		return Profile{}, false
 	}
 	return p, true
@@ -280,7 +280,7 @@ func (so *Service) finishLogin(ctx context.Context, u *user, check func(context.
 
 func (so *Service) loggedIn(u *user, p Profile) {
 	u.profileID, u.userID, u.uniquenick, u.namespaceID = p.ProfileID, p.UserID, p.Uniquenick, p.NamespaceID
-	u.s.Log.Info("peerchat login", "profileid", p.ProfileID, "uniquenick", p.Uniquenick)
+	u.s.Log.Info("peerchat login", "profile_id", p.ProfileID, "uniquenick", p.Uniquenick)
 }
 
 // operCheck loads the profile's global operator flags (Perform_OperCheck).
@@ -295,7 +295,7 @@ func (so *Service) operCheck(ctx context.Context, u *user) {
 		return
 	}
 	if err != nil {
-		u.s.Log.Warn("peerchat operator check failed", "error", err)
+		u.s.Log.Warn("peerchat operator check failed", "err", err)
 		flags = 0
 	}
 	u.oper = flags

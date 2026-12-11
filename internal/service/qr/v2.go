@@ -28,7 +28,7 @@ func (s *Service) handleV2(d service.Datagram) error {
 		if g, ok := s.rt.Catalog.ByName(gamename); ok {
 			status = uint32(g.Availability)
 		}
-		log.Debug("qr2 available", "gamename", gamename, "status", status)
+		log.Debug("qr2 available", "game", gamename, "status", status)
 		d.Reply(qr2.AvailablePacket(status))
 	case qr2.Heartbeat:
 		hb := qr2.ParseHeartbeat(r.Rest())

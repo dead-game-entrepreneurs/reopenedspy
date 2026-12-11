@@ -116,7 +116,7 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
-		s.rt.Log.Info("competition request failed", "ip", web.ClientIP(r), "action", action[0], "error", err.Error())
+		s.rt.Log.Info("competition request failed", "ip", web.ClientIP(r), "action", action[0], "err", err.Error())
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -298,7 +298,7 @@ func (s *Service) createSession(ctx context.Context, r *http.Request, root *soap
 		}
 		res.result.AddText(NS, "ccid", ccid)
 		s.rt.Log.Info("competition session created", "ip", web.ClientIP(r), "user", cert.UniqueNick,
-			"profileid", cert.ProfileID, "gameid", gameID, "csid", csid, "matchless", matchless)
+			"profile_id", cert.ProfileID, "game_id", gameID, "csid", csid, "matchless", matchless)
 		return nil
 	}()
 	return res.finish(err)
@@ -336,7 +336,7 @@ func (s *Service) setReportIntention(ctx context.Context, r *http.Request, root 
 			return err
 		}
 		res.result.AddText(NS, "ccid", ccid)
-		s.rt.Log.Debug("competition report intention", "ip", web.ClientIP(r), "profileid", cert.ProfileID, "csid", csidNode.Text)
+		s.rt.Log.Debug("competition report intention", "ip", web.ClientIP(r), "profile_id", cert.ProfileID, "csid", csidNode.Text)
 		return nil
 	}()
 	return res.finish(err)
@@ -418,7 +418,7 @@ func (s *Service) submitReport(ctx context.Context, r *http.Request, body []byte
 			return err
 		}
 		s.rt.Log.Info("competition report submitted", "ip", web.ClientIP(r), "user", cert.UniqueNick,
-			"profileid", cert.ProfileID, "gameid", gameID, "csid", csidNode.Text, "authoritative", authoritative)
+			"profile_id", cert.ProfileID, "game_id", gameID, "csid", csidNode.Text, "authoritative", authoritative)
 		return nil
 	}()
 	return res.finish(err)

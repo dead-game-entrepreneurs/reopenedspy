@@ -213,7 +213,7 @@ func (g *Service) updateUI(ctx context.Context, p *peer, m kv.Message) (service.
 		p.s.Log.Info("gp updateui refused", "reason", err.Error())
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp user updated", "userid", uid, "password_changed", pw != "")
+	p.s.Log.Info("gp user updated", "user_id", uid, "password_changed", pw != "")
 	for _, q := range g.peers {
 		if q.loggedIn && q.user.ID == uid {
 			q.user = u
@@ -263,7 +263,7 @@ func (g *Service) newProfile(ctx context.Context, p *peer, m kv.Message) (servic
 		p.s.Log.Info("gp newprofile refused", "nick", nick, "reason", err.Error())
 		return g.fail(p, code, id)
 	}
-	p.s.Log.Info("gp profile created", "profileid", pr.ID, "nick", pr.Nick, "replace", replace)
+	p.s.Log.Info("gp profile created", "profile_id", pr.ID, "nick", pr.Nick, "replace", replace)
 	g.send(p, `\npr\1\profileid\`+strconv.FormatInt(pr.ID, 10)+id)
 	return service.Keep, nil
 }
@@ -280,7 +280,7 @@ func (g *Service) delProfile(ctx context.Context, p *peer, m kv.Message) (servic
 		p.s.Log.Info("gp delprofile refused", "reason", err.Error())
 		return g.fail(p, gp.ErrDelProfile, "")
 	}
-	p.s.Log.Info("gp profile deleted", "profileid", pid)
+	p.s.Log.Info("gp profile deleted", "profile_id", pid)
 	if !ok {
 		return service.Keep, nil
 	}
@@ -321,7 +321,7 @@ func (g *Service) registerNick(ctx context.Context, p *peer, m kv.Message) (serv
 	for _, q := range g.online(pid) {
 		q.profile = pr
 	}
-	p.s.Log.Info("gp uniquenick registered", "profileid", pid, "uniquenick", nick)
+	p.s.Log.Info("gp uniquenick registered", "profile_id", pid, "uniquenick", nick)
 	g.send(p, `\rn\1`+id)
 	return service.Keep, nil
 }
@@ -353,10 +353,10 @@ func (g *Service) registerCDKey(ctx context.Context, p *peer, m kv.Message) (ser
 	case errors.Is(err, ErrCDKeyInvalid):
 		return g.fail(p, gp.ErrRegisterCDKeyBadKey, "")
 	default:
-		p.s.Log.Info("gp registercdkey refused", "gameid", gameID, "reason", err.Error())
+		p.s.Log.Info("gp registercdkey refused", "game_id", gameID, "reason", err.Error())
 		return g.fail(p, gp.ErrRegisterCDKey, "")
 	}
-	p.s.Log.Info("gp cd key registered", "profileid", pid, "gameid", gameID)
+	p.s.Log.Info("gp cd key registered", "profile_id", pid, "game_id", gameID)
 	g.send(p, `\rc\1`+gp.ID(gp.Value(m, "id")))
 	return service.Keep, nil
 }

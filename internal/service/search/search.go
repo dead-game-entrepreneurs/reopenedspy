@@ -244,7 +244,7 @@ func (sv *Service) search(ctx context.Context, s *service.Session, m kv.Message,
 			`\namespaceid\` + strconv.Itoa(p.NamespaceID))
 	}
 	b.WriteString(`\bsrdone\`)
-	s.Log.Info("search", "unique", unique, "nick", q.Nick, "uniquenick", q.Uniquenick, "email", mail, "results", len(ps))
+	s.Log.Info("search", "unique", unique, "nick", q.Nick, "uniquenick", q.Uniquenick, "results", len(ps))
 	return reply(s, b.String(), true)
 }
 
@@ -267,7 +267,7 @@ func (sv *Service) valid(ctx context.Context, s *service.Session, m kv.Message) 
 		}
 		return nil
 	})
-	s.Log.Info("search valid", "email", mail, "userid", id, "found", found)
+	s.Log.Info("search valid", "user_id", id, "found", found)
 	if found {
 		return reply(s, `\vr\1`, true)
 	}
@@ -320,7 +320,7 @@ func (sv *Service) nicks(ctx context.Context, s *service.Session, m kv.Message) 
 		err = aerr
 	}
 	if err != nil {
-		s.Log.Info("search nicks rejected", "email", l.Email, "userid", l.ID, "reason", err.Error())
+		s.Log.Info("search nicks rejected", "user_id", l.ID, "reason", err.Error())
 		return reply(s, `\nr\`+strconv.Itoa(int(loginCode(err)))+`\ndone\`, false)
 	}
 	var b strings.Builder
@@ -329,7 +329,7 @@ func (sv *Service) nicks(ctx context.Context, s *service.Session, m kv.Message) 
 		b.WriteString(`\nick\` + p.Nick + `\uniquenick\` + p.Uniquenick)
 	}
 	b.WriteString(`\ndone\`)
-	s.Log.Info("search nicks", "email", l.Email, "userid", l.ID, "profiles", len(ps))
+	s.Log.Info("search nicks", "user_id", l.ID, "profiles", len(ps))
 	return reply(s, b.String(), false)
 }
 
@@ -371,10 +371,10 @@ func (sv *Service) check(ctx context.Context, s *service.Session, m kv.Message) 
 		case errors.Is(err, accounts.ErrNickInvalid), errors.Is(err, accounts.ErrUniquenickInvalid):
 			code = gp.ErrCheckBadNick
 		}
-		s.Log.Info("search check rejected", "email", l.Email, "nick", l.Nick, "reason", err.Error())
+		s.Log.Info("search check rejected", "nick", l.Nick, "reason", err.Error())
 		return reply(s, `\cur\`+strconv.Itoa(int(code)), true)
 	}
-	s.Log.Info("search check accepted", "email", l.Email, "nick", l.Nick, "profileid", p.ID)
+	s.Log.Info("search check accepted", "nick", l.Nick, "profile_id", p.ID)
 	return reply(s, `\cur\0\pid\`+strconv.FormatInt(p.ID, 10), true)
 }
 
@@ -422,11 +422,11 @@ func (sv *Service) newUser(ctx context.Context, s *service.Session, m kv.Message
 		default:
 			code = int(gp.ErrNewUser)
 		}
-		s.Log.Info("search newuser rejected", "email", r.Email, "nick", r.Nick, "uniquenick", r.Uniquenick,
+		s.Log.Info("search newuser rejected", "nick", r.Nick, "uniquenick", r.Uniquenick,
 			"reason", err.Error())
 	} else {
-		s.Log.Info("search user registered", "email", r.Email, "nick", p.Nick, "uniquenick", p.Uniquenick,
-			"profileid", p.ID, "userid", p.UserID)
+		s.Log.Info("search user registered", "nick", p.Nick, "uniquenick", p.Uniquenick,
+			"profile_id", p.ID, "user_id", p.UserID)
 	}
 	return reply(s, `\nur\`+strconv.Itoa(code)+`\pid\`+strconv.FormatInt(pid, 10), true)
 }
@@ -473,7 +473,7 @@ func (sv *Service) others(ctx context.Context, s *service.Session, m kv.Message,
 		return err
 	})
 	if err != nil {
-		s.Log.Warn("search others failed", "profileid", pid, "err", err)
+		s.Log.Warn("search others failed", "profile_id", pid, "err", err)
 		ps = nil
 	}
 	head, done := `\others\`, `\odone\`
@@ -494,7 +494,7 @@ func (sv *Service) others(ctx context.Context, s *service.Session, m kv.Message,
 			strconv.Itoa(p.NamespaceID))
 	}
 	b.WriteString(done)
-	s.Log.Info("search others", "reverse", reverse, "profileid", pid, "results", n)
+	s.Log.Info("search others", "reverse", reverse, "profile_id", pid, "results", n)
 	return reply(s, b.String(), true)
 }
 

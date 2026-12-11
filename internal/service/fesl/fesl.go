@@ -104,7 +104,7 @@ func (f *Service) Read(_ *service.Session, r *bufio.Reader) (any, error) {
 
 func (f *Service) Close(s *service.Session) {
 	if p := f.peers[s]; p != nil && p.loggedIn {
-		s.Log.Info("fesl user left", "userid", p.user.ID)
+		s.Log.Info("fesl user left", "user_id", p.user.ID)
 	}
 	delete(f.peers, s)
 }

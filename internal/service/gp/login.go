@@ -183,8 +183,8 @@ func (g *Service) enter(p *peer, res accounts.GPLogin, l lists, m kv.Message, ns
 		name = res.Profile.Nick
 	}
 	p.s.Identify(name)
-	p.s.Log.Info("gp login accepted", "profileid", res.Profile.ID, "userid", res.User.ID, "nick", res.Profile.Nick,
-		"uniquenick", res.Profile.Uniquenick, "namespaceid", ns, "gamename", p.gamename)
+	p.s.Log.Info("gp login accepted", "profile_id", res.Profile.ID, "user_id", res.User.ID, "nick", res.Profile.Nick,
+		"uniquenick", res.Profile.Uniquenick, "namespaceid", ns, "game", p.gamename)
 
 	var b strings.Builder
 	b.WriteString(`\lc\2\sesskey\1\userid\` + strconv.FormatInt(res.User.ID, 10) + `\profileid\` +
@@ -320,7 +320,7 @@ func (g *Service) newUser(ctx context.Context, p *peer, m kv.Message) (service.O
 		return nil
 	})
 	if kerr != nil {
-		p.s.Log.Info("gp newuser cd key not registered", "profileid", pr.ID, "reason", kerr.Error())
+		p.s.Log.Info("gp newuser cd key not registered", "profile_id", pr.ID, "reason", kerr.Error())
 	}
 	if err == nil {
 		err = rerr
@@ -332,11 +332,11 @@ func (g *Service) newUser(ctx context.Context, p *peer, m kv.Message) (service.O
 		if errors.As(err, &inUse) && inUse.ProfileID != 0 {
 			extra = `\pid\` + strconv.FormatInt(inUse.ProfileID, 10)
 		}
-		p.s.Log.Info("gp newuser rejected", "email", r.Email, "nick", r.Nick, "uniquenick", r.Uniquenick,
+		p.s.Log.Info("gp newuser rejected", "nick", r.Nick, "uniquenick", r.Uniquenick,
 			"reason", err.Error(), "err", int(code))
 		return g.fail(p, code, extra+id)
 	}
-	p.s.Log.Info("gp user registered", "userid", u.ID, "profileid", pr.ID, "email", u.Email, "nick", pr.Nick,
+	p.s.Log.Info("gp user registered", "user_id", u.ID, "profile_id", pr.ID, "nick", pr.Nick,
 		"uniquenick", pr.Uniquenick, "namespaceid", pr.NamespaceID)
 	g.send(p, `\nur\\userid\`+strconv.FormatInt(u.ID, 10)+`\profileid\`+strconv.FormatInt(pr.ID, 10)+id)
 	if key != "" && !gameKnown {

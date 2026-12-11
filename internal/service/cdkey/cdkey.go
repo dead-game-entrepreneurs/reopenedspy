@@ -97,7 +97,7 @@ func (c *Service) auth(ctx context.Context, d service.Datagram, m kv.Message, lo
 	if !ok {
 		reply = `\unok\\cd\` + hash + `\skey\` + skey + `\errmsg\` + RejectMessage
 	}
-	log.Info("cd key checked", "listener", c.Name(), "gameid", pid, "accepted", ok)
+	log.Info("cd key checked", "listener", c.Name(), "game_id", pid, "accepted", ok)
 	return d.Reply(gsxor.Encode(reply, gsxor.GameSpy))
 }
 

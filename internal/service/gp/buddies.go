@@ -75,7 +75,7 @@ func (g *Service) addBuddy(ctx context.Context, p *peer, m kv.Message) (service.
 		}
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp buddy request", "profileid", from, "to", to)
+	p.s.Log.Info("gp buddy request", "profile_id", from, "to", to)
 	if !blocked {
 		g.deliver(to, requestMessage(from, reason))
 	}
@@ -105,7 +105,7 @@ func (g *Service) authAdd(ctx context.Context, p *peer, m kv.Message) (service.O
 		p.s.Log.Info("gp authorize without request", "from", requester)
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp buddy authorized", "profileid", me, "from", requester)
+	p.s.Log.Info("gp buddy authorized", "profile_id", me, "from", requester)
 	st := g.currentStatus(me)
 	for _, q := range g.online(requester) {
 		q.buddies[me] = gp.OfflineStatus
@@ -136,7 +136,7 @@ func (g *Service) delBuddy(ctx context.Context, p *peer, m kv.Message) (service.
 		p.s.Log.Warn("gp delete buddy failed", "buddy", other, "err", err)
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp buddy deleted", "profileid", me, "buddy", other)
+	p.s.Log.Info("gp buddy deleted", "profile_id", me, "buddy", other)
 	return service.Keep, nil
 }
 
@@ -162,7 +162,7 @@ func (g *Service) revoke(ctx context.Context, p *peer, m kv.Message) (service.Ou
 	if !removed {
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp buddy revoked", "profileid", me, "from", other)
+	p.s.Log.Info("gp buddy revoked", "profile_id", me, "from", other)
 	for _, q := range g.online(other) {
 		delete(q.buddies, me)
 		g.send(q, gp.BuddyMessage(gp.BMRevoke, me, 0, "I have revoked you from my list.|signed|"+gp.UnsignedSignature))
@@ -188,7 +188,7 @@ func (g *Service) addBlock(ctx context.Context, p *peer, m kv.Message) (service.
 		p.s.Log.Info("gp block not stored", "blocked", other, "reason", err.Error())
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp block added", "profileid", me, "blocked", other)
+	p.s.Log.Info("gp block added", "profile_id", me, "blocked", other)
 	for _, q := range g.online(other) {
 		q.blockedBy[me] = true
 		if st, ok := q.buddies[me]; ok {
@@ -218,7 +218,7 @@ func (g *Service) removeBlock(ctx context.Context, p *peer, m kv.Message) (servi
 	}); err != nil || !removed {
 		return service.Keep, nil
 	}
-	p.s.Log.Info("gp block removed", "profileid", me, "blocked", other)
+	p.s.Log.Info("gp block removed", "profile_id", me, "blocked", other)
 	for _, q := range g.online(other) {
 		delete(q.blockedBy, me)
 		if st, ok := q.buddies[me]; ok {

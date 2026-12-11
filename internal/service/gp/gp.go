@@ -296,7 +296,7 @@ func (g *Service) leave(p *peer, reason string) {
 	pid := p.profile.ID
 	p.loggedIn = false
 	g.deps.Accounts.DeleteSession(p.key)
-	p.s.Log.Info("gp logout", "profileid", pid, "reason", reason)
+	p.s.Log.Info("gp logout", "profile_id", pid, "reason", reason)
 	g.broadcast(pid, g.currentStatus(pid))
 }
 

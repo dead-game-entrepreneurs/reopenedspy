@@ -98,7 +98,7 @@ func (p *Processor) Run(ctx context.Context) error {
 	defer t.Stop()
 	for {
 		if _, err := p.ProcessPending(ctx); err != nil && ctx.Err() == nil {
-			p.log.Warn("snapshot processing failed", "error", err.Error())
+			p.log.Warn("snapshot processing failed", "err", err.Error())
 		}
 		select {
 		case <-ctx.Done():
@@ -139,7 +139,7 @@ func (p *Processor) ProcessSnapshot(ctx context.Context, s Snapshot) error {
 			if err := p.applyPlayer(ctx, game, pl, day); err != nil {
 				return err
 			}
-			p.log.Info("bf2142 stats updated", "snapshot", s.ID, "profileid", pl.ProfileID(), "user", pl.Nick())
+			p.log.Info("bf2142 stats updated", "snapshot", s.ID, "profile_id", pl.ProfileID(), "user", pl.Nick())
 		}
 	}
 	return nil

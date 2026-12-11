@@ -152,7 +152,7 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	out, err := h(r.Context(), r, root)
 	if err != nil {
-		s.rt.Log.Info("sake request failed", "ip", web.ClientIP(r), "action", action[0], "error", err.Error())
+		s.rt.Log.Info("sake request failed", "ip", web.ClientIP(r), "action", action[0], "err", err.Error())
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -304,7 +304,7 @@ func (s *Service) createRecord(ctx context.Context, r *http.Request, root *soapx
 		}
 		res.result.SetText(ResultSuccess)
 		res.resp.AddText(NSRequest, "recordid", strconv.FormatInt(id, 10))
-		s.rt.Log.Info("sake record created", "ip", web.ClientIP(r), "profileid", a.profileID, "gameid", a.gameID, "table", table, "recordid", id)
+		s.rt.Log.Info("sake record created", "ip", web.ClientIP(r), "profile_id", a.profileID, "game_id", a.gameID, "table", table, "recordid", id)
 		return nil
 	}())
 }
@@ -351,7 +351,7 @@ func (s *Service) updateRecord(ctx context.Context, r *http.Request, root *soapx
 			return err
 		}
 		res.result.SetText(ResultSuccess)
-		s.rt.Log.Info("sake record updated", "ip", web.ClientIP(r), "profileid", a.profileID, "gameid", a.gameID, "table", table, "recordid", id)
+		s.rt.Log.Info("sake record updated", "ip", web.ClientIP(r), "profile_id", a.profileID, "game_id", a.gameID, "table", table, "recordid", id)
 		return nil
 	}())
 }
@@ -386,7 +386,7 @@ func (s *Service) deleteRecord(ctx context.Context, r *http.Request, root *soapx
 			return err
 		}
 		res.result.SetText(ResultSuccess)
-		s.rt.Log.Info("sake record deleted", "ip", web.ClientIP(r), "profileid", a.profileID, "gameid", a.gameID, "table", table, "recordid", id)
+		s.rt.Log.Info("sake record deleted", "ip", web.ClientIP(r), "profile_id", a.profileID, "game_id", a.gameID, "table", table, "recordid", id)
 		return nil
 	}())
 }
@@ -435,7 +435,7 @@ func (s *Service) rateRecord(ctx context.Context, r *http.Request, root *soapxml
 		res.result.SetText(ResultSuccess)
 		res.resp.AddText(NSResponse, "numRatings", strconv.Itoa(rec.NumRatings))
 		res.resp.AddText(NSResponse, "averageRating", PyFloat(rec.AverageRating))
-		s.rt.Log.Debug("sake record rated", "ip", web.ClientIP(r), "profileid", a.profileID, "gameid", a.gameID, "table", table, "recordid", id)
+		s.rt.Log.Debug("sake record rated", "ip", web.ClientIP(r), "profile_id", a.profileID, "game_id", a.gameID, "table", table, "recordid", id)
 		return nil
 	}())
 }
@@ -791,14 +791,14 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := s.deps.Store.SakePutFile(ctx, int(game), pid, name, data)
 	if err != nil {
-		s.rt.Log.Warn("sake upload failed", "ip", web.ClientIP(r), "error", err.Error())
+		s.rt.Log.Warn("sake upload failed", "ip", web.ClientIP(r), "err", err.Error())
 		fail(http.StatusInternalServerError)
 		return
 	}
-	s.rt.Log.Info("sake file uploaded", "ip", web.ClientIP(r), "profileid", pid, "gameid", game, "fileid", id, "bytes", len(data))
+	s.rt.Log.Info("sake file uploaded", "ip", web.ClientIP(r), "profile_id", pid, "game_id", game, "fileid", id, "bytes", len(data))
 	if hook, ok := s.opts.FileRecords[int(game)]; ok {
 		if err := s.fileRecord(ctx, hook, int(game), pid, id); err != nil {
-			s.rt.Log.Warn("sake upload hook failed", "gameid", game, "profileid", pid, "error", err.Error())
+			s.rt.Log.Warn("sake upload hook failed", "game_id", game, "profile_id", pid, "err", err.Error())
 		}
 	}
 	w.Header().Set("Sake-File-Id", strconv.FormatInt(id, 10))
@@ -845,7 +845,7 @@ func (s *Service) download(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	s.rt.Log.Debug("sake file downloaded", "ip", web.ClientIP(r), "profileid", pid, "gameid", game, "fileid", fid)
+	s.rt.Log.Debug("sake file downloaded", "ip", web.ClientIP(r), "profile_id", pid, "game_id", game, "fileid", fid)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+f.Name+`"`)
 	w.Header().Set("Content-Length", strconv.Itoa(len(f.Data)))

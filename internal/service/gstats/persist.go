@@ -69,7 +69,7 @@ func (g *Service) getpd(ctx context.Context, s *service.Session, p *peer, m kv.M
 	ok := 1
 	if err != nil {
 		ok, data, modified = 0, nil, time.Time{}
-		s.Log.Debug("getpd failed", "profileid", pid, "reason", reason(err))
+		s.Log.Debug("getpd failed", "profile_id", pid, "reason", reason(err))
 	}
 	var b bytes.Buffer
 	b.WriteString(`\getpdr\` + strconv.Itoa(ok) + `\lid\` + strconv.Itoa(lid) + `\pid\` + strconv.Itoa(pid))
@@ -159,9 +159,9 @@ func (g *Service) setpd(ctx context.Context, s *service.Session, p *peer, m kv.M
 	ok, mod := 1, modified.Unix()
 	if err != nil {
 		ok, mod = 0, 0
-		s.Log.Debug("setpd failed", "profileid", pid, "reason", reason(err))
+		s.Log.Debug("setpd failed", "profile_id", pid, "reason", reason(err))
 	} else {
-		s.Log.Debug("persistent data stored", "profileid", pid, "ptype", ptype, "dindex", index, "keyed", keyed)
+		s.Log.Debug("persistent data stored", "profile_id", pid, "ptype", ptype, "dindex", index, "keyed", keyed)
 	}
 	g.send(s, `\setpdr\`+strconv.Itoa(ok)+`\lid\`+strconv.Itoa(lid)+`\pid\`+strconv.Itoa(pid)+
 		`\mod\`+strconv.FormatInt(mod, 10))
@@ -189,7 +189,7 @@ func (g *Service) newgame(ctx context.Context, s *service.Session, p *peer, m kv
 			s.Log.Warn("game snapshot not created", "reason", err.Error())
 			id = 0
 		} else {
-			s.Log.Info("game snapshot started", "gamename", p.game.Name, "snapshot", id, "profileid", profileID)
+			s.Log.Info("game snapshot started", "game", p.game.Name, "snapshot", id, "profile_id", profileID)
 		}
 	}
 	p.games[sk] = id
@@ -240,7 +240,7 @@ func (g *Service) updgame(ctx context.Context, s *service.Session, p *peer, m kv
 	case err != nil:
 		s.Log.Warn("game snapshot update not stored", "snapshot", id, "reason", err.Error())
 	case done:
-		s.Log.Info("game snapshot completed", "gamename", p.game.Name, "snapshot", id)
+		s.Log.Info("game snapshot completed", "game", p.game.Name, "snapshot", id)
 	default:
 		s.Log.Debug("game snapshot updated", "snapshot", id)
 	}

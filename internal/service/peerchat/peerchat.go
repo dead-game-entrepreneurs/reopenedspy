@@ -293,13 +293,13 @@ func (so *Service) refresh(ctx context.Context) {
 	modes, err := so.deps.Store.PeerchatUsermodes(ctx, so.rt.Now())
 	if err != nil {
 		if !errors.Is(err, context.Canceled) {
-			so.rt.Log.Warn("peerchat usermodes not loaded", "error", err)
+			so.rt.Log.Warn("peerchat usermodes not loaded", "err", err)
 		}
 		return
 	}
 	props, err := so.deps.Store.PeerchatChanprops(ctx)
 	if err != nil {
-		so.rt.Log.Warn("peerchat chanprops not loaded", "error", err)
+		so.rt.Log.Warn("peerchat chanprops not loaded", "err", err)
 		return
 	}
 	so.rt.Mu.Lock()

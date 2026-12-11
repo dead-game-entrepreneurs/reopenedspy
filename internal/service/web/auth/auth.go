@@ -325,7 +325,7 @@ func (s *Service) finishLogin(r *http.Request, res *result, action string, login
 		s.rt.Log.Info("auth login failed", "action", action, "ip", ip, "code", code)
 		return res.finish(code)
 	}
-	s.rt.Log.Info("auth login", "action", action, "ip", ip, "user", login.UniqueNick, "nick", login.Nick, "profileid", login.ProfileID)
+	s.rt.Log.Info("auth login", "action", action, "ip", ip, "user", login.UniqueNick, "nick", login.Nick, "profile_id", login.ProfileID)
 	return res.finish(CodeSuccess)
 }
 
@@ -398,6 +398,6 @@ func (s *Service) loginPs3Cert(ctx context.Context, r *http.Request, root *soapx
 	}
 	res.node.AddText(NS, "authToken", token)
 	res.node.AddText(NS, "partnerChallenge", challenge)
-	s.rt.Log.Info("auth ps3 login", "ip", ip, "profileid", s.opts.PS3ProfileID)
+	s.rt.Log.Info("auth ps3 login", "ip", ip, "profile_id", s.opts.PS3ProfileID)
 	return res.finish(CodeSuccess)
 }

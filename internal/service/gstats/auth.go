@@ -23,15 +23,15 @@ func (g *Service) auth(s *service.Session, p *peer, m kv.Message) (service.Outco
 	name := m.Value("gamename")
 	game, ok := g.rt.Catalog.ByName(name)
 	if !ok || game.SecretKey == "" {
-		s.Log.Info("game authentication rejected", "gamename", name, "reason", "unknown game")
+		s.Log.Info("game authentication rejected", "game", name, "reason", "unknown game")
 		return g.fail(s, errConnectionClosed, "unknown game")
 	}
 	if m.Value("response") != gstats.Response(p.challenge, game.SecretKey) {
-		s.Log.Info("game authentication rejected", "gamename", game.Name, "reason", "bad response")
+		s.Log.Info("game authentication rejected", "game", game.Name, "reason", "bad response")
 		return g.fail(s, errConnectionClosed, "bad game response")
 	}
 	p.game = game
-	s.Log.Info("game authenticated", "gamename", game.Name)
+	s.Log.Info("game authenticated", "game", game.Name)
 	g.send(s, `\lc\2\sesskey\`+strconv.Itoa(int(p.sesskey))+`\proof\0\id\`+strconv.Itoa(lid))
 	return service.Keep, nil
 }
@@ -93,14 +93,14 @@ func (g *Service) authp(ctx context.Context, s *service.Session, p *peer, m kv.M
 		if lid >= p.lastLID {
 			p.profile = Profile{}
 		}
-		s.Log.Info("profile authentication failed", "method", method, "profileid", pid, "reason", reason(err))
+		s.Log.Info("profile authentication failed", "method", method, "profile_id", pid, "reason", reason(err))
 		g.send(s, `\pauthr\-1\errmsg\`+errorTable[codeFor(err)]+`\lid\`+strconv.Itoa(lid))
 		return service.Keep, nil
 	}
 	p.authed[prof.ID] = true
 	p.profile = prof
 	s.Identify(prof.Nick)
-	s.Log.Info("profile authenticated", "method", method, "profileid", prof.ID)
+	s.Log.Info("profile authenticated", "method", method, "profile_id", prof.ID)
 	g.send(s, `\pauthr\`+strconv.Itoa(prof.ID)+`\lid\`+strconv.Itoa(lid))
 	return service.Keep, nil
 }
@@ -178,7 +178,7 @@ func (g *Service) getpid(ctx context.Context, s *service.Session, p *peer, m kv.
 	}
 	// Upstream makes the found profile current without proving it.
 	p.profile = prof
-	s.Log.Debug("profile found by cd key", "profileid", prof.ID)
+	s.Log.Debug("profile found by cd key", "profile_id", prof.ID)
 	g.send(s, `\getpidr\`+strconv.Itoa(prof.ID)+`\lid\`+lid)
 	return service.Keep, nil
 }

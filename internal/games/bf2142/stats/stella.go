@@ -150,7 +150,7 @@ func (s *Stella) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		var se stellaError
 		if !errors.As(err, &se) {
-			s.rt.Log.Warn("stella request failed", "ip", web.ClientIP(r), "path", r.URL.Path, "error", err.Error())
+			s.rt.Log.Warn("stella request failed", "ip", web.ClientIP(r), "path", r.URL.Path, "err", err.Error())
 			se = errSystem
 		}
 		code := strconv.Itoa(int(se))

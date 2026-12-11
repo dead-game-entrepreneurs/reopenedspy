@@ -313,7 +313,7 @@ func (p *v1) finish(s *service.Session, st *v1State) {
 	}
 	out, err := enctype1.Encode(st.challenge, st.enc1, crand.Reader)
 	if err != nil {
-		s.Log.Warn("enctype1 failed", "error", err.Error())
+		s.Log.Warn("enctype1 failed", "err", err.Error())
 		return
 	}
 	s.Send(out)

@@ -131,7 +131,7 @@ func (s *Service) text(body string) http.HandlerFunc {
 }
 
 func (s *Service) fail(w http.ResponseWriter, r *http.Request, err error) {
-	s.rt.Log.Warn("gamestats request failed", "ip", web.ClientIP(r), "path", r.URL.Path, "error", err.Error())
+	s.rt.Log.Warn("gamestats request failed", "ip", web.ClientIP(r), "path", r.URL.Path, "err", err.Error())
 	w.WriteHeader(http.StatusInternalServerError)
 }
 

@@ -110,7 +110,7 @@ func (s *Service) services(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	cat, err := s.loadCatalog(r.Context())
 	if err != nil {
-		s.rt.Log.Warn("gsa catalog failed", "error", err.Error())
+		s.rt.Log.Warn("gsa catalog failed", "err", err.Error())
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -329,11 +329,11 @@ func (s *Service) chatClub(w http.ResponseWriter, r *http.Request) {
 		}
 		club := ChatClub{Channel: channel, Topic: title, Password: q["privpw"], OwnerProfileID: int64(pid)}
 		if err := s.deps.ChatClubs.SaveChatClub(r.Context(), club); err != nil {
-			s.rt.Log.Warn("gsa chat club failed", "ip", ip, "channel", channel, "error", err.Error())
+			s.rt.Log.Warn("gsa chat club failed", "ip", ip, "channel", channel, "err", err.Error())
 			send(`ERR_FAILURE\Internal error`)
 			return
 		}
-		s.rt.Log.Info("gsa chat club saved", "ip", ip, "channel", channel, "profileid", int64(pid))
+		s.rt.Log.Info("gsa chat club saved", "ip", ip, "channel", channel, "profile_id", int64(pid))
 		out := verb + `\` + channel + `\` + title
 		if q["privpw"] != "" {
 			out += `\` + q["privpw"]
@@ -391,12 +391,12 @@ func (s *Service) picturePost(w http.ResponseWriter, r *http.Request, icon bool)
 		var err error
 		ok, err = s.deps.Passwords.CheckProfilePassword(r.Context(), int64(pid), q.Get("ppass"))
 		if err != nil {
-			s.rt.Log.Warn("gsa password check failed", "ip", ip, "error", err.Error())
+			s.rt.Log.Warn("gsa password check failed", "ip", ip, "err", err.Error())
 			ok = false
 		}
 	}
 	if !ok {
-		s.rt.Log.Info("gsa portrait refused", "ip", ip, "profileid", int64(pid))
+		s.rt.Log.Info("gsa portrait refused", "ip", ip, "profile_id", int64(pid))
 		sendText(w, "GSIERR: Credentials invalid")
 		return
 	}
@@ -423,7 +423,7 @@ func (s *Service) picturePost(w http.ResponseWriter, r *http.Request, icon bool)
 		sendText(w, "GSIERR: Failed to save existing image")
 		return
 	}
-	s.rt.Log.Info("gsa portrait stored", "ip", ip, "profileid", img.ProfileID, "picnum", img.PicNum, "icon", icon)
+	s.rt.Log.Info("gsa portrait stored", "ip", ip, "profile_id", img.ProfileID, "picnum", img.PicNum, "icon", icon)
 	sendText(w, "GSIOK")
 }
 
@@ -483,7 +483,7 @@ func (s *Service) userFileStore(w http.ResponseWriter, r *http.Request) {
 		sendText(w, "GSIERR: Error occured")
 		return
 	}
-	s.rt.Log.Info("gsa user file stored", "ip", web.ClientIP(r), "profileid", f.ProfileID, "file", f.Name, "bytes", len(f.Data))
+	s.rt.Log.Info("gsa user file stored", "ip", web.ClientIP(r), "profile_id", f.ProfileID, "file", f.Name, "bytes", len(f.Data))
 	sendText(w, "GSIOK")
 }
 

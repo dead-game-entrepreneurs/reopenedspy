@@ -209,7 +209,7 @@ func (f *Service) authenticate(ctx context.Context, p *peer, txn string, t int, 
 	}
 	p.loggedIn, p.sessionKey, p.user, p.account = true, login.SessionKey, login.User, login.Profile
 	p.s.Identify(req.UniqueNick + req.Email)
-	p.s.Log.Info("fesl login accepted", "userid", login.User.ID, "profileid", login.Profile.ID, "txn", txn)
+	p.s.Log.Info("fesl login accepted", "user_id", login.User.ID, "profile_id", login.Profile.ID, "txn", txn)
 	return login, true
 }
 
@@ -385,7 +385,7 @@ func (f *Service) loginPersona(_ context.Context, p *peer, in wire.Fields) servi
 	}
 	p.persona = p.profiles[i]
 	p.s.Identify(p.persona.UniqueNick)
-	p.s.Log.Info("fesl persona selected", "userid", p.user.ID, "profileid", p.persona.ID)
+	p.s.Log.Info("fesl persona selected", "user_id", p.user.ID, "profile_id", p.persona.ID)
 	b := reply(txn, t)
 	b.Add("lkey", p.sessionKey).Add("profileId", p.persona.ID).Add("userId", p.user.ID)
 	f.send(p, wire.TypeAcct, b.String(), -1)
@@ -411,7 +411,7 @@ func (f *Service) addPersona(ctx context.Context, p *peer, in wire.Fields) servi
 		return service.Keep
 	}
 	p.profiles = append(p.profiles, created)
-	p.s.Log.Info("fesl persona created", "name", name, "profileid", created.ID)
+	p.s.Log.Info("fesl persona created", "name", name, "profile_id", created.ID)
 	f.sendError(p, wire.TypeAcct, ErrorNone, txn, t)
 	return service.Keep
 }
@@ -429,12 +429,12 @@ func (f *Service) disableSubAccount(ctx context.Context, p *peer, in wire.Fields
 		return service.Keep
 	}
 	if err != nil {
-		p.s.Log.Info("fesl persona not deleted", "profileid", id, "reason", err.Error())
+		p.s.Log.Info("fesl persona not deleted", "profile_id", id, "reason", err.Error())
 		f.sendError(p, wire.TypeAcct, ErrorSystem, "DisableSubAccount", t)
 		return service.Keep
 	}
 	p.profiles = slices.DeleteFunc(p.profiles, func(pr Profile) bool { return pr.ID == id })
-	p.s.Log.Info("fesl persona deleted", "profileid", id)
+	p.s.Log.Info("fesl persona deleted", "profile_id", id)
 	f.send(p, wire.TypeAcct, reply("DisableSubAccount", t).String(), -1)
 	return service.Keep
 }
@@ -463,7 +463,7 @@ func (f *Service) addAccount(ctx context.Context, p *peer, in wire.Fields) servi
 	}
 	switch {
 	case err == nil:
-		p.s.Log.Info("fesl account created", "name", name, "userid", user.ID, "profileid", profile.ID)
+		p.s.Log.Info("fesl account created", "name", name, "user_id", user.ID, "profile_id", profile.ID)
 		b := reply("AddAccount", t)
 		b.Add("userId", user.ID).Add("profileId", profile.ID)
 		f.send(p, wire.TypeAcct, b.String(), -1)
@@ -553,11 +553,11 @@ func (f *Service) preAuth(ctx context.Context, p *peer, in wire.Fields) service.
 		return service.Keep
 	}
 	if err != nil || ticket == "" {
-		p.s.Log.Info("fesl preauth refused", "profileid", profileID)
+		p.s.Log.Info("fesl preauth refused", "profile_id", profileID)
 		f.sendError(p, wire.TypeAcct, ErrorAuthFailure, "GameSpyPreAuth", t)
 		return service.Keep
 	}
-	p.s.Log.Info("fesl preauth ticket issued", "profileid", profileID)
+	p.s.Log.Info("fesl preauth ticket issued", "profile_id", profileID)
 	b := reply("GameSpyPreAuth", t)
 	if challenge != "" {
 		b.Add("challenge", wire.URLEncode(challenge))

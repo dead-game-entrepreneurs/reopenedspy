@@ -35,6 +35,13 @@ type CDKeys interface {
 	// CDKeyValid is TestCDKeyValid: any key passes unless the game's rule
 	// fails unknown keys; then the key (plaintext or MD5) must be known.
 	CDKeyValid(ctx context.Context, gameID int, keyOrHash string) (bool, error)
+
+	// ImportCDKey inserts k with its ID, InsertedByUser and Hash (empty: the
+	// key's MD5); false when the ID exists. ErrConflict: the game has the hash.
+	ImportCDKey(ctx context.Context, k CDKey) (bool, error)
+	// ImportProfileCDKey inserts a registration with its ID (the lowest is the
+	// owner); false when the ID exists, ErrNotFound without the key.
+	ImportProfileCDKey(ctx context.Context, id, cdkeyID int64, profileID int) (bool, error)
 }
 
 var (

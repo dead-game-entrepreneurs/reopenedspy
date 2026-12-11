@@ -407,3 +407,58 @@ func (m *memAccounts) TakeOfflineMessages(_ context.Context, to int64) ([]Offlin
 	m.messages = keep
 	return out, nil
 }
+
+func (m *memAccounts) AnyUsers(context.Context) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.users) > 0, nil
+}
+
+func (m *memAccounts) ImportUser(_ context.Context, u User) (bool, error) {
+	if u.ID <= 0 {
+		return false, ErrInvalid
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.users[u.ID] != nil {
+		return false, nil
+	}
+	u.Email = foldName(u.Email)
+	if !u.Deleted && m.emailTaken(u.Email, u.PartnerCode, 0) {
+		return false, ErrConflict
+	}
+	if u.CreatedAt.IsZero() {
+		u.CreatedAt = time.Now().UTC()
+	}
+	m.nextUser = max(m.nextUser, u.ID)
+	m.users[u.ID] = &u
+	return true, nil
+}
+
+func (m *memAccounts) ImportProfile(_ context.Context, p Profile) (bool, error) {
+	if p.ID <= 0 {
+		return false, ErrInvalid
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	u := m.users[p.UserID]
+	if u == nil {
+		return false, ErrNotFound
+	}
+	if m.profiles[p.ID] != nil {
+		return false, nil
+	}
+	p.PartnerCode = u.PartnerCode
+	if !p.Deleted && m.uniquenickTaken(p) {
+		return false, ErrConflict
+	}
+	if !p.Birthday.Valid() {
+		p.Birthday = Date{}
+	}
+	if p.CreatedAt.IsZero() {
+		p.CreatedAt = time.Now().UTC()
+	}
+	m.nextProf = max(m.nextProf, p.ID)
+	m.profiles[p.ID] = &p
+	return true, nil
+}

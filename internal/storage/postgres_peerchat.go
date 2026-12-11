@@ -155,3 +155,49 @@ func (p *Postgres) DeletePeerchatOper(ctx context.Context, profileID int) error 
 	}
 	return err
 }
+
+func (p *Postgres) ImportPeerchatUsermode(ctx context.Context, m PeerchatUsermode) (bool, error) {
+	m, err := normalizeUsermode(m)
+	if err != nil || m.ID <= 0 {
+		return false, ErrInvalid
+	}
+	var inserted bool
+	err = pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO peerchat_usermodes (id, channel_mask, host_mask, machine_id,
+			comment, profile_id, mode_flags, game_id, expires_at, set_by_nick, set_by_host, set_by_pid, set_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) ON CONFLICT (id) DO NOTHING`,
+			m.ID, m.ChannelMask, m.HostMask, m.MachineID, m.Comment, m.ProfileID, m.ModeFlags, m.GameID,
+			nullTime(m.ExpiresAt), m.SetByNick, m.SetByHost, m.SetByPID, m.SetAt)
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		inserted = true
+		return acctBumpIdentity(ctx, tx, "peerchat_usermodes")
+	})
+	return inserted && err == nil, err
+}
+
+func (p *Postgres) ImportPeerchatChanprops(ctx context.Context, c PeerchatChanprops) (bool, error) {
+	c, err := normalizeChanprops(c)
+	if err != nil || c.ID <= 0 {
+		return false, ErrInvalid
+	}
+	var inserted bool
+	err = pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO peerchat_chanprops (id, channel_mask, password, entry_msg, comment,
+			topic, group_name, user_limit, mode_flags, only_owner, expires_at, set_by_nick, set_by_host,
+			set_by_pid, set_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+			ON CONFLICT (id) DO NOTHING`,
+			c.ID, c.ChannelMask, c.Password, c.EntryMsg, c.Comment, c.Topic, c.GroupName, c.Limit, c.ModeFlags,
+			c.OnlyOwner, nullTime(c.ExpiresAt), c.SetByNick, c.SetByHost, c.SetByPID, c.SetAt)
+		if _, ok := uniqueViolation(err); ok {
+			return ErrConflict
+		}
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		inserted = true
+		return acctBumpIdentity(ctx, tx, "peerchat_chanprops")
+	})
+	return inserted && err == nil, err
+}

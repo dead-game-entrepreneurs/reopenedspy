@@ -1,21 +1,25 @@
 package storage
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"slices"
 	"sync"
 )
 
-// memCDKeys is Memory's cdkeys domain.
+// memCDKeys is Memory's cdkeys domain; keys and links are kept in ID order.
 type memCDKeys struct {
-	mu     sync.Mutex
-	keys   []CDKey
-	links  []memCDKeyLink
-	rules  map[int]bool
-	nextID int64
+	mu       sync.Mutex
+	keys     []CDKey
+	links    []memCDKeyLink
+	rules    map[int]bool
+	nextID   int64
+	nextLink int64
 }
 
 type memCDKeyLink struct {
+	id        int64
 	cdkeyID   int64
 	profileID int
 }
@@ -137,7 +141,8 @@ func (m *memCDKeys) AssociateCDKey(_ context.Context, gameID int, key string, pr
 	if err != nil {
 		return err
 	}
-	m.links = append(m.links, memCDKeyLink{cdkeyID: k.ID, profileID: profileID})
+	m.nextLink++
+	m.links = append(m.links, memCDKeyLink{id: m.nextLink, cdkeyID: k.ID, profileID: profileID})
 	return nil
 }
 
@@ -162,4 +167,47 @@ func (m *memCDKeys) CDKeyValid(_ context.Context, gameID int, keyOrHash string) 
 	}
 	_, err := m.findKey(gameID, keyOrHash)
 	return err == nil, nil
+}
+
+func (m *memCDKeys) ImportCDKey(_ context.Context, k CDKey) (bool, error) {
+	if k.ID <= 0 {
+		return false, ErrInvalid
+	}
+	if err := cdkeyValidate(k.GameID, k.Key); err != nil {
+		return false, err
+	}
+	if k.Hash == "" {
+		k.Hash = CDKeyHash(k.Key)
+	}
+	k.Hash = cdkeyNormalHash(k.Hash)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	i, found := slices.BinarySearchFunc(m.keys, k.ID, func(o CDKey, id int64) int { return cmp.Compare(o.ID, id) })
+	if found {
+		return false, nil
+	}
+	if _, err := m.find(func(o CDKey) bool { return o.GameID == k.GameID && o.Hash == k.Hash }); err == nil {
+		return false, ErrConflict
+	}
+	m.keys = slices.Insert(m.keys, i, k)
+	m.nextID = max(m.nextID, k.ID)
+	return true, nil
+}
+
+func (m *memCDKeys) ImportProfileCDKey(_ context.Context, id, cdkeyID int64, profileID int) (bool, error) {
+	if id <= 0 {
+		return false, ErrInvalid
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	i, found := slices.BinarySearchFunc(m.links, id, func(l memCDKeyLink, id int64) int { return cmp.Compare(l.id, id) })
+	if found {
+		return false, nil
+	}
+	if _, err := m.find(func(k CDKey) bool { return k.ID == cdkeyID }); err != nil {
+		return false, ErrNotFound
+	}
+	m.links = slices.Insert(m.links, i, memCDKeyLink{id: id, cdkeyID: cdkeyID, profileID: profileID})
+	m.nextLink = max(m.nextLink, id)
+	return true, nil
 }

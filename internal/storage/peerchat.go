@@ -76,6 +76,13 @@ type Peerchat interface {
 	// DeletePeerchatOper removes a profile's operator flags, or returns
 	// ErrNotFound.
 	DeletePeerchatOper(ctx context.Context, profileID int) error
+
+	// ImportPeerchatUsermode stores m keeping its ID and SetAt; false when
+	// the ID exists.
+	ImportPeerchatUsermode(ctx context.Context, m PeerchatUsermode) (bool, error)
+	// ImportPeerchatChanprops stores p keeping its ID and SetAt; false when
+	// the ID exists, ErrConflict when its mask already has chanprops.
+	ImportPeerchatChanprops(ctx context.Context, p PeerchatChanprops) (bool, error)
 }
 
 func normalizeUsermode(m PeerchatUsermode) (PeerchatUsermode, error) {

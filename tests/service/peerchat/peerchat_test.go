@@ -95,7 +95,12 @@ type client struct {
 
 func (s *server) dial(t *testing.T) *client {
 	c := servicetest.Dial(t, "tcp", s.addr)
-	return &client{t: t, conn: c, r: bufio.NewReader(c)}
+	cl := &client{t: t, conn: c, r: bufio.NewReader(c)}
+	// A reply proves the server opened this session, so connection numbers
+	// (and member order) follow dial order.
+	cl.send("USRIP")
+	cl.until(" 302 ")
+	return cl
 }
 
 func (c *client) send(line string) {

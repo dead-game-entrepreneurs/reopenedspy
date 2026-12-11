@@ -462,3 +462,14 @@ func (m *memAccounts) ImportProfile(_ context.Context, p Profile) (bool, error) 
 	m.profiles[p.ID] = &p
 	return true, nil
 }
+
+func (m *memAccounts) SetUserPasswordEnc(_ context.Context, id int64, enc []byte) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	cur := m.liveUser(id)
+	if cur == nil {
+		return ErrNotFound
+	}
+	cur.PasswordEnc = append([]byte(nil), enc...)
+	return nil
+}

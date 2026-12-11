@@ -23,7 +23,11 @@ mounted read-only at `/secrets`), readable by the container's user (UID
 tickets are signed with a key generated at each start), the FESL certificate
 and key, and the web services' signing key. Generate the pre-auth key with
 `openssl genrsa -traditional -out secrets/preauth_key.pem 512` (512 bits:
-Battlefield 2142 cannot carry longer tickets).
+Battlefield 2142 cannot carry longer tickets), and the password key
+(`REOPENEDSPY_PASSWORD_KEY_FILE`, needed by games such as Black Hawk Down:
+Team Sabre to save stats) with `openssl rand -hex 32 > secrets/password_key`.
+Keep the password key out of database backups: together they reveal every
+password.
 
 ## Configuration
 

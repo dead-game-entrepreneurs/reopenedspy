@@ -9,7 +9,7 @@ why it ended. Packet-level detail is one setting away.
 
 Logs contain client IP addresses and account names (nicks, unique nicks,
 profile IDs). Treat them like the database: keep them private. Passwords,
-password hashes and login proofs, e-mail addresses, message text, CD keys,
+password hashes, encrypted passwords and login proofs, e-mail addresses, message text, CD keys,
 keys, auth tokens and tickets are never logged at any level.
 
 ## Levels

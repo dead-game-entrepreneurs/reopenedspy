@@ -52,6 +52,9 @@ type Options struct {
 	Now time.Time
 	// Report, when set, receives each table's summary as it finishes.
 	Report io.Writer
+	// Seal, when set, encrypts each imported password for proofs that need
+	// it (the server's REOPENEDSPY_PASSWORD_KEY_FILE vault).
+	Seal func(password string) []byte
 }
 
 // ErrNotEmpty refuses an import into a store that already has users.

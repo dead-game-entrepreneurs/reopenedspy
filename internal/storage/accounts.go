@@ -23,6 +23,8 @@ type Accounts interface {
 	// UpdateUser stores u's mutable fields (email, publicmask, hardware
 	// fields, email_verified, and password_md5 when not empty).
 	UpdateUser(ctx context.Context, u User) error
+	// SetUserPasswordEnc stores the encrypted password (nil clears it).
+	SetUserPasswordEnc(ctx context.Context, id int64, enc []byte) error
 	// DeleteUser soft-deletes a user and its profiles.
 	DeleteUser(ctx context.Context, id int64) error
 
@@ -92,7 +94,10 @@ type User struct {
 	// Email is stored lowercase.
 	Email string
 	// PasswordMD5 is the lowercase hex MD5 of the password. Never log it.
-	PasswordMD5     string
+	PasswordMD5 string
+	// PasswordEnc is the password encrypted with the server's key, or nil
+	// when it has not been seen yet. Never log it.
+	PasswordEnc     []byte
 	PartnerCode     int
 	PublicMask      int
 	VideoCard1RAM   int

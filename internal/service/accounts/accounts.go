@@ -58,6 +58,9 @@ type Options struct {
 	// Signer signs pre-auth tokens; nil generates an ephemeral 512-bit key
 	// (tokens then die with the process).
 	Signer *Signer
+	// Passwords keeps passwords encrypted for proofs that need them; nil
+	// stores only the MD5, and those proofs fail.
+	Passwords *PasswordVault
 	// Now defaults to time.Now.
 	Now func() time.Time
 }

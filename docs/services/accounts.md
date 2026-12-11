@@ -30,7 +30,7 @@ every minute.
 
 | Table | Holds |
 | --- | --- |
-| `users` | lowercase email, `password_md5`, partner code, public mask, hardware fields, email verified, soft delete |
+| `users` | lowercase email, `password_md5`, `password_enc` ([passwords](#passwords)), partner code, public mask, hardware fields, email verified, soft delete |
 | `profiles` | nick, uniquenick, namespace, the GP profile fields, the user's partner code (copied; partner codes never change), soft delete |
 | `buddies` | `from` sees `to`'s status (`to` authorized `from`) |
 | `blocks` | `from` blocks `to` |
@@ -82,6 +82,29 @@ Read from upstream `UserRepository.cs`, `ProfileRepository.cs`,
 - **Uniquenick suggestions** (`GetNameSuggestions`): the preferred name if
   free, then `preferred_N` with random N in 0-999, five names, partner
   ignored.
+
+## Passwords
+
+GameSpy's proofs need more than a salted hash, so passwords are kept two ways:
+
+- **`password_md5`**, the hex MD5: GP's login proof, peerchat and most
+  checks use it (read from upstream code: `GPShared.cpp`, the web backend's
+  `AuthController`).
+- **`password_enc`**, the password encrypted with AES-256-GCM under the
+  server's key (`REOPENEDSPY_PASSWORD_KEY_FILE`). gstats' `\authp\` by
+  profile ID proves `MD5(password + challenge)` (upstream
+  `Persist/AuthController.cs` `ProfileIDAuth`); observed from Black Hawk
+  Down: Team Sabre (PS2) in production, which could not save stats until
+  this was added. Upstream stored passwords in plain text instead.
+
+The encrypted copy is written when the plain password is seen: at
+registration, at any check that receives it (search `\check\`, `\nicks\`,
+peerchat and web logins sending it in plain), on a password change, and by
+the OpenSpy importer. GP's own login never sends it, so an account created
+before the key was set gains it only through one of those paths. Without a
+key, only the MD5 is stored and `\authp\` accepts a proof made from the MD5,
+which retail clients do not send. Never log either column; a database dump
+plus the key file reveals every password, so keep the key out of backups.
 
 ## API
 

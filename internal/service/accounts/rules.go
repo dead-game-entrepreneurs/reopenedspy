@@ -131,8 +131,10 @@ func (s *Service) Register(ctx context.Context, r Registration) (storage.User, s
 		if user.PasswordMD5 != pw {
 			return user, storage.Profile{}, ErrUserExists
 		}
+		s.rememberPassword(ctx, user, r.Password)
 	} else {
-		user, err = s.store.CreateUser(ctx, storage.User{Email: r.Email, PasswordMD5: pw, PartnerCode: r.PartnerCode})
+		user, err = s.store.CreateUser(ctx, storage.User{Email: r.Email, PasswordMD5: pw, PartnerCode: r.PartnerCode,
+			PasswordEnc: s.sealFor(r.Password)})
 		if errors.Is(err, storage.ErrConflict) {
 			return storage.User{}, storage.Profile{}, ErrUserExists
 		}
@@ -282,6 +284,10 @@ func (s *Service) UpdateUser(ctx context.Context, u storage.User, password strin
 	err = s.store.UpdateUser(ctx, u)
 	if errors.Is(err, storage.ErrConflict) {
 		return ErrUserExists
+	}
+	if err == nil && password != "" {
+		// A new password replaces (or, without a vault, drops) the encrypted copy.
+		err = s.store.SetUserPasswordEnc(ctx, u.ID, s.sealFor(password))
 	}
 	return notFound(err, ErrNoSuchUser)
 }

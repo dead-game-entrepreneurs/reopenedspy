@@ -19,6 +19,7 @@ import (
 	"syscall"
 
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/openspyimport"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/accounts"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
@@ -58,6 +59,15 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	if opts.DryRun {
 		_, err := openspyimport.Import(ctx, nil, opts)
 		return err
+	}
+	if path := getenv("REOPENEDSPY_PASSWORD_KEY_FILE"); path != "" {
+		vault, err := accounts.LoadPasswordVault(path)
+		if err != nil {
+			return fmt.Errorf("REOPENEDSPY_PASSWORD_KEY_FILE: %w", err)
+		}
+		opts.Seal = vault.Seal
+	} else {
+		fmt.Fprintln(out, "REOPENEDSPY_PASSWORD_KEY_FILE is not set: passwords are imported as MD5 only")
 	}
 	url := getenv("REOPENEDSPY_DATABASE_URL")
 	if url == "" {

@@ -24,6 +24,7 @@ default.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `REOPENEDSPY_PREAUTH_KEY_FILE` | generated per run | RSA key signing pre-auth tickets (PEM PKCS#1/PKCS#8, or base64 DER as upstream) |
+| `REOPENEDSPY_PASSWORD_KEY_FILE` | unset (MD5 only) | 32-byte key (raw, hex or base64) encrypting passwords for proofs that need them ([accounts](services/accounts.md#passwords)) |
 | `REOPENEDSPY_SESSION_TTL` | `6h` | Auth session lifetime |
 
 ## Master server, NAT negotiation and relay

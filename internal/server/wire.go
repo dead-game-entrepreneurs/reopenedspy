@@ -117,6 +117,16 @@ func (p *process) wireAccounts(w *wiring) error {
 		p.o.Log.Warn("pre-auth key generated for this run; tickets will not survive a restart",
 			"setting", "REOPENEDSPY_PREAUTH_KEY_FILE")
 	}
+	if path, ok := w.set.raw("REOPENEDSPY_PASSWORD_KEY_FILE"); ok {
+		vault, err := accounts.LoadPasswordVault(path)
+		if err != nil {
+			return fmt.Errorf("REOPENEDSPY_PASSWORD_KEY_FILE: %w", err)
+		}
+		opts.Passwords = vault
+	} else {
+		p.o.Log.Warn("passwords kept as MD5 only; games that prove the password itself to gstats cannot sign in",
+			"setting", "REOPENEDSPY_PASSWORD_KEY_FILE")
+	}
 	a, err := accounts.New(p.o.Store, p.o.Log.With("runtime", "accounts"), opts)
 	if err != nil {
 		return err

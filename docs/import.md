@@ -53,7 +53,7 @@ registrations, rules, peerchat), whatever their order in the dump.
 
 | Upstream table | ReOpenedSpy | Notes |
 | --- | --- | --- |
-| `users` | `users` | `password` (plaintext upstream) becomes its hex MD5 in `password_md5`; emails are lowercased; `created_at` is the import time unless the dump has the column |
+| `users` | `users` | `password` (plaintext upstream) becomes its hex MD5 in `password_md5`, and its encrypted copy in `password_enc` when `REOPENEDSPY_PASSWORD_KEY_FILE` is set (set it, or Black Hawk Down and similar games cannot save stats); emails are lowercased; `created_at` is the import time unless the dump has the column |
 | `profiles` | `profiles` | All GP fields, `admin`, `deleted`; also `videocard1string`, `videocard2string`, `osstring` if the dump has them |
 | `buddies`, `blocks` | `buddies`, `blocks` | Upstream row IDs are not kept (ReOpenedSpy keys them by the profile pair) |
 | `persist_data` | `persist_data` | `base64Data` is the raw blob (the name comes from its JSON form); `modified` kept |

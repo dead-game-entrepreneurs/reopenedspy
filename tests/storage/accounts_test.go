@@ -237,3 +237,23 @@ func TestAccountsRequestsAndMessages(t *testing.T) {
 		})
 	}
 }
+
+func TestAccountsPasswordEnc(t *testing.T) {
+	ctx := context.Background()
+	for name, s := range accountStores(t) {
+		t.Run(name, func(t *testing.T) {
+			u, err := s.CreateUser(ctx, storage.User{Email: "enc@mail", PasswordMD5: "x", PasswordEnc: []byte{1, 2, 3}})
+			require.NoError(t, err)
+			got, err := s.UserByID(ctx, u.ID)
+			require.NoError(t, err)
+			require.Equal(t, []byte{1, 2, 3}, got.PasswordEnc)
+			require.NoError(t, s.SetUserPasswordEnc(ctx, u.ID, []byte{9}))
+			got, _ = s.UserByID(ctx, u.ID)
+			require.Equal(t, []byte{9}, got.PasswordEnc)
+			require.NoError(t, s.SetUserPasswordEnc(ctx, u.ID, nil))
+			got, _ = s.UserByID(ctx, u.ID)
+			require.Empty(t, got.PasswordEnc)
+			require.ErrorIs(t, s.SetUserPasswordEnc(ctx, 999999, []byte{1}), storage.ErrNotFound)
+		})
+	}
+}

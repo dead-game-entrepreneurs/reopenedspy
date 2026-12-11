@@ -13,12 +13,12 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-const acctUserColumns = `id, email, password_md5, partnercode, publicmask, videocard1ram, videocard2ram, cpuspeed,
+const acctUserColumns = `id, email, password_md5, password_enc, partnercode, publicmask, videocard1ram, videocard2ram, cpuspeed,
 	cpubrandid, connectionid, connectionspeed, hasnetwork, email_verified, deleted, created_at`
 
 func acctScanUser(row pgx.Row) (User, error) {
 	var u User
-	err := row.Scan(&u.ID, &u.Email, &u.PasswordMD5, &u.PartnerCode, &u.PublicMask, &u.VideoCard1RAM,
+	err := row.Scan(&u.ID, &u.Email, &u.PasswordMD5, &u.PasswordEnc, &u.PartnerCode, &u.PublicMask, &u.VideoCard1RAM,
 		&u.VideoCard2RAM, &u.CPUSpeed, &u.CPUBrandID, &u.ConnectionID, &u.ConnectionSpeed, &u.HasNetwork,
 		&u.EmailVerified, &u.Deleted, &u.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -42,12 +42,12 @@ func (p *Postgres) CreateUser(ctx context.Context, u User) (User, error) {
 	}
 	defer tx.Rollback(ctx)
 	args := []any{u.Email, u.PasswordMD5, u.PartnerCode, u.PublicMask, u.VideoCard1RAM, u.VideoCard2RAM,
-		u.CPUSpeed, u.CPUBrandID, u.ConnectionID, u.ConnectionSpeed, u.HasNetwork, u.EmailVerified}
+		u.CPUSpeed, u.CPUBrandID, u.ConnectionID, u.ConnectionSpeed, u.HasNetwork, u.EmailVerified, u.PasswordEnc}
 	cols := `email, password_md5, partnercode, publicmask, videocard1ram, videocard2ram, cpuspeed, cpubrandid,
-		connectionid, connectionspeed, hasnetwork, email_verified`
-	vals := `$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12`
+		connectionid, connectionspeed, hasnetwork, email_verified, password_enc`
+	vals := `$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13`
 	if u.ID != 0 {
-		cols, vals, args = "id, "+cols, "$13, "+vals, append(args, u.ID)
+		cols, vals, args = "id, "+cols, "$14, "+vals, append(args, u.ID)
 	}
 	row := tx.QueryRow(ctx, `INSERT INTO users (`+cols+`) VALUES (`+vals+`) RETURNING `+acctUserColumns, args...)
 	out, err := acctScanUser(row)
@@ -433,11 +433,11 @@ func (p *Postgres) ImportUser(ctx context.Context, u User) (bool, error) {
 	defer tx.Rollback(ctx)
 	tag, err := tx.Exec(ctx, `INSERT INTO users (id, email, password_md5, partnercode, publicmask, videocard1ram,
 		videocard2ram, cpuspeed, cpubrandid, connectionid, connectionspeed, hasnetwork, email_verified, deleted,
-		created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, coalesce($15, now()))
-		ON CONFLICT (id) DO NOTHING`,
+		created_at, password_enc) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
+		coalesce($15, now()), $16) ON CONFLICT (id) DO NOTHING`,
 		u.ID, foldName(u.Email), u.PasswordMD5, u.PartnerCode, u.PublicMask, u.VideoCard1RAM, u.VideoCard2RAM,
 		u.CPUSpeed, u.CPUBrandID, u.ConnectionID, u.ConnectionSpeed, u.HasNetwork, u.EmailVerified, u.Deleted,
-		nullTime(u.CreatedAt))
+		nullTime(u.CreatedAt), u.PasswordEnc)
 	if _, ok := uniqueViolation(err); ok {
 		return false, ErrConflict
 	}
@@ -485,4 +485,15 @@ func (p *Postgres) ImportProfile(ctx context.Context, pr Profile) (bool, error) 
 		return false, err
 	}
 	return true, tx.Commit(ctx)
+}
+
+func (p *Postgres) SetUserPasswordEnc(ctx context.Context, id int64, enc []byte) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE users SET password_enc = $2 WHERE id = $1 AND NOT deleted`, id, enc)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

@@ -103,8 +103,10 @@ it; see the [relay service](docs/services/relay.md).
 
 Accounts, buddy lists, persistent game data, CD keys, chat settings and web
 service records live in PostgreSQL (the `reopenedspy-postgres` volume). GameSpy's
-login proof is computed from the MD5 of the password, so that unsalted hash is
-what ReOpenedSpy stores; players should use a password unique to these games.
+login proof is computed from the MD5 of the password, and some games' stats
+sign-in from the password itself, so ReOpenedSpy stores that unsalted hash and
+the password encrypted with a server key; players should use a password unique
+to these games.
 Back up with `pg_dump` ([details](docs/deployment.md#backup-and-restore)).
 
 Logs contain client IP addresses and account names, so keep them as private as

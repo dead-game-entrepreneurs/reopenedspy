@@ -17,6 +17,7 @@ type importer struct {
 	ctx   context.Context
 	store Store // nil in a dry run
 	now   time.Time
+	seal  func(string) []byte
 
 	users        map[int64]int // user ID -> partner code
 	deletedUsers map[int64]bool
@@ -59,7 +60,7 @@ type cdkeyKey struct {
 
 func newImporter(ctx context.Context, store Store, opts Options) *importer {
 	return &importer{
-		ctx: ctx, store: store, now: opts.Now,
+		ctx: ctx, store: store, now: opts.Now, seal: opts.Seal,
 		users: map[int64]int{}, deletedUsers: map[int64]bool{}, emails: map[emailKey]bool{},
 		profiles: map[int64]bool{}, uniquenicks: map[nickKey]bool{}, buddies: map[[2]int64]bool{},
 		blocks: map[[2]int64]bool{}, persist: map[storage.PersistKey]bool{},
@@ -160,6 +161,9 @@ func (im *importer) user(r *rowReader, t *TableResult) error {
 	var notes []string
 	if pw := r.bytes("password"); len(pw) > 0 {
 		u.PasswordMD5 = md5Hex(pw)
+		if im.seal != nil {
+			u.PasswordEnc = im.seal(string(pw))
+		}
 	} else {
 		u.PasswordMD5 = lockedPassword()
 		notes = append(notes, "no password (account locked)")

@@ -45,6 +45,7 @@ func (s *Service) AuthUser(ctx context.Context, l UserLookup, password string) (
 	if !PasswordMatches(u, password) {
 		return storage.User{}, ErrInvalidCredentials
 	}
+	s.rememberPassword(ctx, u, password)
 	return u, nil
 }
 
@@ -88,6 +89,7 @@ func (s *Service) AuthNickEmail(ctx context.Context, l NickEmail, password strin
 	if !PasswordMatches(u, password) {
 		return storage.User{}, storage.Profile{}, ErrInvalidCredentials
 	}
+	s.rememberPassword(ctx, u, password)
 	return u, p, nil
 }
 
@@ -121,6 +123,7 @@ func (s *Service) AuthUniquenick(ctx context.Context, uniquenick string, namespa
 	if !PasswordMatches(u, password) {
 		return storage.User{}, storage.Profile{}, ErrInvalidCredentials
 	}
+	s.rememberPassword(ctx, u, password)
 	return u, p, nil
 }
 
@@ -133,6 +136,7 @@ func (s *Service) AuthProfile(ctx context.Context, profileID int64, password str
 	if !PasswordMatches(u, password) {
 		return storage.User{}, storage.Profile{}, ErrInvalidCredentials
 	}
+	s.rememberPassword(ctx, u, password)
 	return u, p, nil
 }
 
@@ -295,9 +299,8 @@ func (s *Service) PersistPreAuthChallenge(ctx context.Context, token, challenge,
 	return u, p, nil
 }
 
-// PersistProfileAuth is gstats' \authp\ with a profile ID. Upstream checks
-// MD5(plain password + PersistChallenge(sesskey)); only the password's MD5 is
-// stored, so this accepts MD5(hex MD5 + challenge) (docs/services/accounts.md).
+// PersistProfileAuth is gstats' \authp\ with a profile ID: the response is
+// MD5(password + PersistChallenge(sesskey)) (docs/services/accounts.md#passwords).
 func (s *Service) PersistProfileAuth(ctx context.Context, profileID int64, sesskey int32, response string) (storage.User, storage.Profile, error) {
 	return s.PersistProfileAuthChallenge(ctx, profileID, gp.PersistChallenge(sesskey), response)
 }
@@ -308,7 +311,12 @@ func (s *Service) PersistProfileAuthChallenge(ctx context.Context, profileID int
 	if err != nil {
 		return storage.User{}, storage.Profile{}, err
 	}
-	if gp.MD5Hex(u.PasswordMD5+challenge) != strings.ToLower(response) {
+	response = strings.ToLower(response)
+	if pw, ok := s.password(u); ok && gp.MD5Hex(pw+challenge) == response {
+		return u, p, nil
+	}
+	// Without the stored password, accept a proof made from its MD5.
+	if gp.MD5Hex(u.PasswordMD5+challenge) != response {
 		return storage.User{}, storage.Profile{}, ErrInvalidCredentials
 	}
 	return u, p, nil

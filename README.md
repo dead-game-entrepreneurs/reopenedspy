@@ -8,8 +8,8 @@ replacement, laid out like the operator's other revival servers.
 One server runs every game in its catalog: 2,816 GameSpy titles across PC
 and consoles, converted from OpenSpy's game database. Players create one
 account and use it in all of them. Games get the GameSpy features they
-shipped with: server lists and reporting, NAT negotiation (with a relay for
-players behind carrier-grade NAT), accounts and buddy lists, persistent
+shipped with: server lists and reporting, NAT negotiation (with an optional relay,
+off by default), accounts and buddy lists, persistent
 storage and stats, CD key checks, lobby chat, and the HTTP web services.
 re-spy also runs what OpenSpy added around GameSpy: EA's FESL for
 Battlefield 2142 and the Unreal Tournament 2003/2004 master server.

@@ -34,7 +34,7 @@ default.
 | `RESPY_SB_PUSH_KEYS` | `false` | Send the catalog's default keys after the first list (upstream never did) |
 | `RESPY_NATNEG_SECOND_IP` | unset | Second local IPv4 for full NAT type detection |
 | `RESPY_NATNEG_SKIP_ERT` | `false` | Skip the reachability tests |
-| `RESPY_RELAY_MODE` | `relay` | `relay`, `adaptive` or `direct` ([relay](services/relay.md)) |
+| `RESPY_RELAY_MODE` | `direct` (relay off, as OpenSpy) | `relay`, `adaptive` or `direct` ([relay](services/relay.md)) |
 | `RESPY_RELAY_ADVERTISE_IP`, `RESPY_RELAY_BIND_IP` | the advertise and bind addresses | Relay addresses |
 | `RESPY_RELAY_FIRST_PORT`, `RESPY_RELAY_LAST_PORT` | 30700, 30899 | Relay pool |
 | `RESPY_RELAY_IDLE_TIMEOUT` | `60s` | Releases an idle relayed pair |

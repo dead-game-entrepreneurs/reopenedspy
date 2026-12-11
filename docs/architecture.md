@@ -101,4 +101,5 @@ flags) and, if it lists lobbies, its groups to `groups.tsv`. A game that
 needs its own listener or behavior gets `internal/games/<slug>` with its
 options or hook implementations, wired in `internal/server/wire.go`, with
 notes in `docs/games/<slug>/`. Peer-to-peer games that connect through NAT
-negotiation are relayed by default ([relay](services/relay.md)).
+negotiation connect directly, as with OpenSpy; the optional
+[relay](services/relay.md) stays off until a game is confirmed to work through it.

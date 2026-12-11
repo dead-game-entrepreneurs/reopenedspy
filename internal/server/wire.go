@@ -172,7 +172,8 @@ func (p *process) wireNatNeg(w *wiring) error {
 		return nil
 	}
 	rt := p.newRuntime("natneg")
-	mode, err := relay.ParseMode(w.set.str("RESPY_RELAY_MODE", ""))
+	// Off by default, as OpenSpy: no game is known to accept relay endpoints yet.
+	mode, err := relay.ParseMode(w.set.str("RESPY_RELAY_MODE", string(relay.ModeDirect)))
 	if err != nil {
 		return fmt.Errorf("RESPY_RELAY_MODE: %w", err)
 	}
@@ -182,7 +183,7 @@ func (p *process) wireNatNeg(w *wiring) error {
 	last := w.set.integer("RESPY_RELAY_LAST_PORT", 30899, 1024, 65535)
 	pool := strconv.Itoa(first) + "-" + strconv.Itoa(last)
 	if mode == relay.ModeDirect {
-		rt.Log.Warn("relay disabled; players behind NAT may be unable to connect", "mode", string(mode), "relay_ports", pool)
+		rt.Log.Info("connectivity", "mode", string(mode), "relay", "off")
 	} else {
 		rcfg := relay.Config{
 			Bind: w.set.ip("RESPY_RELAY_BIND_IP", cfg.BindIP), Address: w.set.ip("RESPY_RELAY_ADVERTISE_IP", cfg.AdvertiseIP),

@@ -23,7 +23,7 @@ keep them private. Never logged at any level:
 | Level | Use it for |
 | --- | --- |
 | `error` | A service failed or stopped: a listener died, the database was unreachable, a storage call failed |
-| `warn` | Something an operator should look at: a client dropped for not reading its replies, throttled authentication, refused connections (at most once per IP per minute), relay capacity exhausted, `direct` relay mode at startup |
+| `warn` | Something an operator should look at: a client dropped for not reading its replies, throttled authentication, refused connections (at most once per IP per minute), relay capacity exhausted |
 | `info` | One line per meaningful event, never one per packet |
 | `debug` | Packet flows: message names and sizes, QR heartbeats, SB list requests, natneg packets, relay drops with their `reason`, stats requests |
 

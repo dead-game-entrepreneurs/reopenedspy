@@ -153,7 +153,7 @@ comparing the observed ports (a missing probe never matches).
 
 | Mode | CONNECT names |
 | --- | --- |
-| `relay` (default) | Relay endpoints for every pair, including pairs on one public address. With no free relay ports both clients get a deadbeat (warn `relay capacity exhausted`), never a direct endpoint |
+| `relay` | Relay endpoints for every pair, including pairs on one public address. With no free relay ports both clients get a deadbeat (warn `relay capacity exhausted`), never a direct endpoint |
 | `direct` | Upstream's choice: on one public IP, the peer's private address; otherwise the peer's game-socket INIT source when it uses the game port, else its NN1 source, whatever the NAT type. Startup warns `relay disabled; players behind NAT may be unable to host or join` |
 | `adaptive` | Direct, unless a signal below names the pair; then relay endpoints (direct when the pool is full) |
 
@@ -244,7 +244,7 @@ Intentional differences:
 - **One process.** The AMQP JSON exchange between the front end and the
   helper is a direct call; probe sockets are recognized by socket instead of
   by matching `driver_address` strings.
-- **Relay and modes** are new (relay mode is the default). In relay mode the
+- **Relay and modes** are new (the server starts in `direct`, upstream's behavior). In relay mode the
   CONNECT does not wait for ERT results, and pairs on one public address are
   relayed too (carrier-grade NAT).
 - **PREINIT is answered.** Upstream's front end never dispatches PREINIT

@@ -12,7 +12,7 @@ in the host firewall (and any provider firewall) for the services you run.
 | 28910 | TCP | server browsing v2 | `RESPY_SB_V2_PORT` |
 | 27901 | UDP | NAT negotiation | `RESPY_NATNEG_PORT` |
 | 27902 | UDP | NAT negotiation port probe | `RESPY_NATNEG_PORT_PROBE_PORT` (0 off) |
-| 30700-30899 | UDP | relay pool (two ports per relayed pair) | `RESPY_RELAY_FIRST_PORT`, `RESPY_RELAY_LAST_PORT` |
+| 30700-30899 | UDP | relay pool, only with `RESPY_RELAY_MODE=relay` or `adaptive` | `RESPY_RELAY_FIRST_PORT`, `RESPY_RELAY_LAST_PORT` |
 | 29900 | TCP | GP | `RESPY_GP_PORT` |
 | 29901 | TCP | search | `RESPY_SEARCH_PORT` |
 | 29920 | TCP | gstats | `RESPY_GSTATS_PORT` |

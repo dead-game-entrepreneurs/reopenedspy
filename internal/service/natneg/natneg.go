@@ -152,7 +152,7 @@ func New(rt *service.Runtime, deps Deps, opts Options) (*Service, error) {
 		"port_probe", s.probes[rolePortProbe].String(), "ip_probe", s.probes[roleIPProbe].String(),
 		"ipport_probe", s.probes[roleIPPortProbe].String())
 	if opts.Mode == relay.ModeDirect {
-		s.log.Warn("relay disabled; players behind NAT may be unable to host or join")
+		s.log.Info("relay off; players are introduced directly, as on OpenSpy")
 	}
 	return s, nil
 }

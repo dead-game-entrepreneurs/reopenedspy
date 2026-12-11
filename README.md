@@ -42,7 +42,9 @@ Compose starts PostgreSQL and the game service, which uses host networking
 so it sees players' real addresses. Open the [ports](docs/ports.md), point
 the games' [DNS names](docs/dns.md) at the server, and route port 80 for
 the [web services](docs/services/web.md). [Deployment](docs/deployment.md)
-covers keys, backups, upgrades and an external PostgreSQL.
+covers keys, backups, upgrades and an external PostgreSQL;
+[importing OpenSpy's database](docs/import.md) keeps players' accounts,
+profile IDs, buddies, saved data, CD keys and chat settings.
 
 ## Accounts, data and logs
 

@@ -34,8 +34,9 @@ type Server struct {
 	Deleted bool
 	// Updates counts heartbeats since registration (num_updates).
 	Updates int
-	// Challenge is the expected challenge response.
-	Challenge string
+	// Challenge is the expected challenge response; PendingChallenge the
+	// challenge sent and not yet answered ("" once validated or exited).
+	Challenge, PendingChallenge string
 	// Keys are the server's custom keys; Players and Teams its rows.
 	Keys           map[string]string
 	Players, Teams []map[string]string

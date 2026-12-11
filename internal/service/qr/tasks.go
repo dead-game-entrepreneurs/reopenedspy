@@ -70,6 +70,12 @@ func (s *Service) heartbeat(hb heartbeat) result {
 		statechanged = kvreader.Atoi(v)
 	}
 	srv := s.find(hb.version, hb.inst, hb.from)
+	if srv != nil && srv.Deleted && srv.PendingChallenge != "" && srv.Addr == hb.addr && statechanged != 2 {
+		// Still waiting for the answer: resend the same challenge, so an answer
+		// already in flight is not refused (docs/services/qr.md#registration).
+		s.writeServerData(srv, hb)
+		return result{challenge: srv.PendingChallenge, server: srv}
+	}
 	if srv == nil || statechanged == 3 || srv.Deleted {
 		gamename, ok := hb.keys["gamename"]
 		if !ok {
@@ -92,11 +98,12 @@ func (s *Service) heartbeat(hb heartbeat) result {
 		setDeleted(srv, true, hb.version != 1)
 		srv.ID, srv.Game, srv.Version = id, game, hb.version
 		srv.From, srv.Addr, srv.Conn = hb.from, hb.addr, hb.conn
-		srv.Challenge = response
+		srv.Challenge, srv.PendingChallenge = response, challenge
 		return result{challenge: challenge, server: srv}
 	}
 	if statechanged == 2 {
 		setDeleted(srv, true, true)
+		srv.PendingChallenge = ""
 		s.rt.Log.Info("server exited", "ip", hb.from.Addr().String(), "port", int(hb.from.Port()), "server", srv.Key)
 		return result{server: srv, event: kind(registry.DeleteServer)}
 	}
@@ -180,6 +187,7 @@ func (s *Service) validate(version int, inst [4]byte, from netip.AddrPort, respo
 		return result{err: "Invalid challenge response", server: srv}
 	case srv.Deleted:
 		setDeleted(srv, false, version != 1)
+		srv.PendingChallenge = ""
 		// Version 1 announces the server at its first status reply instead.
 		if version != 1 {
 			srv.Updates++

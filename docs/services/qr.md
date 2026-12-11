@@ -122,6 +122,17 @@ send NAT negotiation init packets (`FD FC 1E 66 6A B2 ...`) this way.
 `debug`: every packet, probes and client messages (sizes only, never
 contents). Challenges and responses are never logged.
 
+## Registration
+
+A QR2 server registers with a heartbeat; the master answers with a
+challenge, and the server is listed once its answer matches. While that
+challenge is unanswered, a repeated heartbeat is sent the same challenge
+again rather than a new one: Black Hawk Down (PS2) was observed in production
+sending a second heartbeat just before its answer, and a fresh challenge made
+the answer fail with "Invalid challenge response", which ends hosting.
+Upstream regenerates the challenge (`qr/tasks/Heartbeat.cpp`); this is a
+deliberate difference.
+
 ## Upstream
 
 Ported: `openspy-core/code/qr/server/*` (driver, v1 and v2 handlers),

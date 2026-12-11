@@ -378,3 +378,26 @@ func TestQR1Registration(t *testing.T) {
 	send(t, other, f.addr, []byte(`\heartbeat\0\gamename\nosuchgame`))
 	silent(t, other)
 }
+
+// A game that heartbeats again before answering the challenge (Black Hawk
+// Down did, in production) gets the same challenge, and its late answer
+// registers the server instead of drawing "Invalid challenge response".
+func TestQR2RepeatedHeartbeatKeepsChallenge(t *testing.T) {
+	f := start(t, qr.Deps{}, qr.Options{})
+	g := game(t)
+	send(t, g, f.addr, pkt(0x03, heartbeatBody("3")))
+	first := recv(t, g)
+	require.Equal(t, append([]byte{0xfe, 0xfd, 0x01}, key...), first[:7])
+	send(t, g, f.addr, pkt(0x03, heartbeatBody("3")))
+	second := recv(t, g)
+	require.Equal(t, first, second, "the unanswered challenge is resent")
+	challenge := string(bytes.TrimSuffix(first[7:], []byte{0}))
+	send(t, g, f.addr, pkt(0x01, nts(gsmsalg.Response(challenge, secret, 0))))
+	assert.Equal(t, append([]byte{0xfe, 0xfd, 0x0a}, key...), recv(t, g))
+
+	// Once registered, an exit and a new registration get a fresh challenge.
+	send(t, g, f.addr, pkt(0x03, nts("statechanged", "2", ""), []byte{0, 0}))
+	send(t, g, f.addr, pkt(0x03, heartbeatBody("3")))
+	third := recv(t, g)
+	require.NotEqual(t, first, third)
+}

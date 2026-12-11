@@ -38,6 +38,12 @@ type IdleTimeouter interface {
 	IdleTimeout() time.Duration
 }
 
+// BacklogLimiter is an optional Protocol override of BacklogLimit, for
+// services whose single replies are large (server lists).
+type BacklogLimiter interface {
+	BacklogLimit() int
+}
+
 // ErrSkip from Read drops the bytes read and reads the next message.
 var ErrSkip = errors.New("service: skip message")
 
@@ -106,7 +112,7 @@ func (s *Session) Send(b []byte) bool {
 	}
 	ok, overflow := s.out.push(b)
 	if overflow {
-		s.Log.Warn("send backlog exceeded; disconnecting", "limit", BacklogLimit)
+		s.Log.Warn("send backlog exceeded; disconnecting", "limit", s.out.limit)
 	}
 	return ok
 }
@@ -216,7 +222,11 @@ func (rt *Runtime) ServeConn(ctx context.Context, conn net.Conn, p Protocol) {
 	defer cancel()
 	stop := context.AfterFunc(ctx, func() { conn.Close() })
 	defer stop()
-	out := newOutbox(conn)
+	limit := BacklogLimit
+	if l, ok := p.(BacklogLimiter); ok {
+		limit = l.BacklogLimit()
+	}
+	out := newOutbox(conn, limit)
 	go out.run()
 	remote := AddrOf(conn.RemoteAddr())
 	s := &Session{

@@ -73,3 +73,13 @@ func (s *Service) V1() service.Protocol { return &v1{svc: s} }
 
 // V2 is the version 2 protocol (TCP 28910).
 func (s *Service) V2() service.Protocol { return &v2{svc: s} }
+
+// listBacklog bounds an SB connection's unsent bytes: one list reply for a
+// popular game can exceed the framework's default.
+const listBacklog = 8 << 20
+
+// BacklogLimit implements service.BacklogLimiter.
+func (p *v1) BacklogLimit() int { return listBacklog }
+
+// BacklogLimit implements service.BacklogLimiter.
+func (p *v2) BacklogLimit() int { return listBacklog }

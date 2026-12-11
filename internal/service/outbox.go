@@ -6,8 +6,8 @@ import (
 	"time"
 )
 
-// BacklogLimit bounds a connection's unsent bytes. A recipient that stops
-// reading is disconnected instead of growing the process.
+// BacklogLimit is the default bound on a connection's unsent bytes. A
+// recipient that stops reading is disconnected instead of growing the process.
 const BacklogLimit = 256 * 1024
 
 // outbox is a connection's ordered, bounded send queue. Pushes never block,
@@ -18,11 +18,12 @@ type outbox struct {
 	cond   *sync.Cond
 	frames [][]byte
 	size   int
+	limit  int
 	closed bool
 }
 
-func newOutbox(conn net.Conn) *outbox {
-	o := &outbox{conn: conn}
+func newOutbox(conn net.Conn, limit int) *outbox {
+	o := &outbox{conn: conn, limit: limit}
 	o.cond = sync.NewCond(&o.mu)
 	return o
 }
@@ -35,7 +36,7 @@ func (o *outbox) push(frame []byte) (ok, overflow bool) {
 	if o.closed {
 		return false, false
 	}
-	if o.size+len(frame) > BacklogLimit {
+	if o.size+len(frame) > o.limit {
 		o.closed = true
 		o.frames = nil
 		o.cond.Broadcast()

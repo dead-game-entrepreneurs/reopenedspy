@@ -51,11 +51,11 @@ repo keeps test fixtures) and validate responses against it in a test.
 | `schema` | Always `revival-stats/v1`. |
 | `service` | The service's lowercase name: `tubisoft`, `quetzal`, `angelware`, `rei-nation`, `sol`, `y2k`, `reopenedspy`. |
 | `generated_at` | UTC RFC 3339 time the snapshot was taken. |
-| `games[]` | One entry per **enabled** title, in registration order, even with nobody online. |
+| `games[]` | One entry per **enabled** title, in registration order, even with nobody online. ReOpenedSpy, which serves its whole catalog of GameSpy games, lists only games with players or servers right now. |
 | `slug`, `name`, `platform` | The title's slug, display name and platform as the README lists them. |
 | `players_online` | Players signed in to this title right now, counted as live sessions (one per connected client, so players sharing an anonymous account each count). A title that matches a different in-game "online" count states its rule in its Stats section. |
 | `players_in_lobbies` | Of those, how many are in a lobby, room or match. |
-| `lobbies[]` | Every open lobby, room or match players can see or are in. Empty array when none. |
+| `lobbies[]` | Every open lobby, room or match players can see or are in. A room the server always provides (a fixed public room, channel or neighborhood) is listed only while someone is in it, so the list shows rooms in use, not the title's room directory. Lobbies and matches players host, and dedicated game servers, are listed while open even when empty. Empty array when none. |
 | `id` | Opaque string, stable for the lobby's lifetime (a counter is fine). Never derived from a name. |
 | `state` | `waiting` (forming, joinable or in a pre-game room) or `playing` (match started). |
 | `players` | Players currently in it. |

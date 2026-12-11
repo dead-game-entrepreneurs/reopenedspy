@@ -277,7 +277,12 @@ func (r *Registry) Report(rep *stats.Report) {
 		}
 		for _, k := range []string{"password", "haspass"} {
 			if v, ok := s.Keys[k]; ok {
-				l.Attributes["password"] = v != "" && v != "0"
+				switch strings.ToLower(strings.TrimSpace(v)) {
+				case "", "0", "false", "no":
+					l.Attributes["password"] = false
+				default:
+					l.Attributes["password"] = true
+				}
 				break
 			}
 		}

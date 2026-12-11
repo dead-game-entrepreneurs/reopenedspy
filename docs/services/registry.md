@@ -52,8 +52,8 @@ as a hosted game of its catalog game: ID `server-<id>`, players from
 `numplayers`, maximum from `maxplayers`, game type from `gametype`, map from
 `mapname`, state `playing` when `gamemode` contains "playing" (such as
 `closedplaying`), otherwise `waiting` (such as `openstaging`), attribute
-`version` from `gamever` and `password` (true unless the value is empty or
-`0`) from `password` or `haspass`. A server whose `gamemode` is `exiting` is
+`version` from `gamever` and `password` (false for an empty value, `0`,
+`false` or `no`, in any case; true otherwise) from `password` or `haspass`. A server whose `gamemode` is `exiting` is
 left out. Its players count as in a game. Hostnames, player rows, other keys
 and addresses are never reported. Games that send their map or mode as
 numbered keys (Midnight Club 3: `city`, `type`) report neither until the

@@ -49,6 +49,7 @@ func TestPlatformAndDisplayName(t *testing.T) {
 		{"mclub3ps2", "PS2", "Midnight Club 3 DUB Edition"},
 		{"bf2142", "PC", "Battlefield 2142"},
 		{"gmtest", "PC", "TEST"},
+		{"mohaabdm", "Mac", "Medal of Honor: Allied Assault Breakthrough (Demo)"},
 	} {
 		g, ok := c.ByName(tc.gamename)
 		require.True(t, ok, tc.gamename)

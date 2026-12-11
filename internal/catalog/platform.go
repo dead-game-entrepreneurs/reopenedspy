@@ -43,20 +43,37 @@ func (g *Game) Platform() Platform {
 
 var platformSuffix = regexp.MustCompile(`\s*\(([^()]*)\)\s*$`)
 
-// DisplayName is the description without a trailing platform tag such as
-// "(PS2)", which the stats document reports separately.
+// DisplayName is the description without the platform in a trailing tag:
+// "(PS2)" is dropped, "(Demo, Mac)" becomes "(Demo)".
 func (g *Game) DisplayName() string {
 	m := platformSuffix.FindStringSubmatchIndex(g.Description)
 	if m == nil {
 		return g.Description
 	}
-	tag := "(" + g.Description[m[2]:m[3]] + ")"
-	for _, p := range Platforms {
-		if p.description.MatchString(tag) {
-			if name := strings.TrimSpace(g.Description[:m[0]]); name != "" {
-				return name
-			}
+	name := strings.TrimSpace(g.Description[:m[0]])
+	var kept []string
+	dropped := false
+	for _, part := range strings.Split(g.Description[m[2]:m[3]], ",") {
+		if part = strings.TrimSpace(part); isPlatform(part) {
+			dropped = true
+		} else if part != "" {
+			kept = append(kept, part)
 		}
 	}
-	return g.Description
+	if !dropped || name == "" {
+		return g.Description
+	}
+	if len(kept) > 0 {
+		name += " (" + strings.Join(kept, ", ") + ")"
+	}
+	return name
+}
+
+func isPlatform(part string) bool {
+	for _, p := range Platforms {
+		if p.description.MatchString("(" + part + ")") {
+			return true
+		}
+	}
+	return false
 }

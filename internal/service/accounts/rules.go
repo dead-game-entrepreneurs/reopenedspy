@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gp"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gp"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Field limits (GP_*_LEN less the terminator; upstream's column sizes).

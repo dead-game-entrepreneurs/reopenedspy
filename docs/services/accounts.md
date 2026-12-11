@@ -144,8 +144,8 @@ hours. GP renews its ticket 5 minutes before expiry.
 
 | Setting (proposed) | Default | Meaning |
 | --- | --- | --- |
-| `RESPY_PREAUTH_KEY_FILE` | unset: ephemeral key | pre-auth signing key file |
-| `RESPY_SESSION_TTL` | 6h | auth session life |
+| `REOPENEDSPY_PREAUTH_KEY_FILE` | unset: ephemeral key | pre-auth signing key file |
+| `REOPENEDSPY_SESSION_TTL` | 6h | auth session life |
 
 ## Upstream
 
@@ -167,7 +167,7 @@ Differences on purpose:
   produce. gstats `\authp\` by profile ID needs a decision (see Retail
   tests).
 - **Uniqueness in the database.** Upstream checked uniquenicks in code;
-  re-spy also has a unique index, and an email index per partner code.
+  ReOpenedSpy also has a unique index, and an email index per partner code.
 - **Profile deletes are soft** (upstream hard-deleted profiles, which its
   buddy foreign keys would refuse).
 - **Missing-profile check.** `AuthNickEmail` reports `ErrNickInvalid` for a

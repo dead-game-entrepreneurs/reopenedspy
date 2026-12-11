@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/qr2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/qr2"
 )
 
 func TestChallenge(t *testing.T) {

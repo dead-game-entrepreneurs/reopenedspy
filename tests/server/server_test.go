@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/app"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/server"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/app"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/server"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 // freePorts finds n consecutive port numbers free for both TCP and UDP.
@@ -62,10 +62,10 @@ func (r running) addr(name string) string { return "127.0.0.1:" + r.env[name] }
 func start(t *testing.T) running {
 	t.Helper()
 	env := map[string]string{
-		"RESPY_ADVERTISE_IP": "127.0.0.1", "RESPY_BIND_IP": "127.0.0.1", "RESPY_DATABASE_URL": "memory",
-		"RESPY_RELAY_ADVERTISE_IP": "127.0.0.1",
+		"REOPENEDSPY_ADVERTISE_IP": "127.0.0.1", "REOPENEDSPY_BIND_IP": "127.0.0.1", "REOPENEDSPY_DATABASE_URL": "memory",
+		"REOPENEDSPY_RELAY_ADVERTISE_IP": "127.0.0.1",
 	}
-	names := []string{"RESPY_HTTP_PORT", "RESPY_WEB_PORT"}
+	names := []string{"REOPENEDSPY_HTTP_PORT", "REOPENEDSPY_WEB_PORT"}
 	for _, p := range app.Ports {
 		names = append(names, p.Env)
 	}
@@ -73,8 +73,8 @@ func start(t *testing.T) running {
 	for i, name := range names {
 		env[name] = strconv.Itoa(base + i)
 	}
-	env["RESPY_RELAY_FIRST_PORT"] = strconv.Itoa(base + len(names))
-	env["RESPY_RELAY_LAST_PORT"] = strconv.Itoa(base + len(names) + 1)
+	env["REOPENEDSPY_RELAY_FIRST_PORT"] = strconv.Itoa(base + len(names))
+	env["REOPENEDSPY_RELAY_LAST_PORT"] = strconv.Itoa(base + len(names) + 1)
 	cfg, err := app.LoadConfig(func(k string) (string, bool) { v, ok := env[k]; return v, ok })
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -101,14 +101,14 @@ func start(t *testing.T) running {
 func TestServerServesEveryService(t *testing.T) {
 	r := start(t)
 
-	resp, err := http.Get("http://" + r.addr("RESPY_HTTP_PORT") + "/healthz")
+	resp, err := http.Get("http://" + r.addr("REOPENEDSPY_HTTP_PORT") + "/healthz")
 	require.NoError(t, err)
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	assert.Equal(t, "ok", string(body))
 
 	// QR2 availability check for the catalog's test game.
-	qr := servicetest.Dial(t, "udp4", r.addr("RESPY_QR_PORT"))
+	qr := servicetest.Dial(t, "udp4", r.addr("REOPENEDSPY_QR_PORT"))
 	_, err = qr.Write(append([]byte{0x09, 0, 0, 0, 0}, "gmtest\x00"...))
 	require.NoError(t, err)
 	buf := make([]byte, 64)
@@ -117,7 +117,7 @@ func TestServerServesEveryService(t *testing.T) {
 	assert.Equal(t, []byte{0xfe, 0xfd, 0x09, 0, 0, 0, 0}, buf[:n])
 
 	// GP greets with a login challenge.
-	gp := servicetest.Dial(t, "tcp4", r.addr("RESPY_GP_PORT"))
+	gp := servicetest.Dial(t, "tcp4", r.addr("REOPENEDSPY_GP_PORT"))
 	var greeting []byte
 	for !strings.HasSuffix(string(greeting), `\final\`) {
 		n, err := gp.Read(buf)
@@ -127,7 +127,7 @@ func TestServerServesEveryService(t *testing.T) {
 	assert.True(t, strings.HasPrefix(string(greeting), `\lc\1\challenge\`), string(greeting))
 
 	// Peerchat answers USRIP before registration.
-	pc := servicetest.Dial(t, "tcp4", r.addr("RESPY_PEERCHAT_PORT"))
+	pc := servicetest.Dial(t, "tcp4", r.addr("REOPENEDSPY_PEERCHAT_PORT"))
 	_, err = pc.Write([]byte("USRIP\r\n"))
 	require.NoError(t, err)
 	reply, err := bufio.NewReader(pc).ReadString('\n')
@@ -135,13 +135,13 @@ func TestServerServesEveryService(t *testing.T) {
 	assert.Contains(t, reply, "302")
 
 	// The UT master opens with its challenge frame.
-	ut := servicetest.Dial(t, "tcp4", r.addr("RESPY_UTMASTER_PORT"))
+	ut := servicetest.Dial(t, "tcp4", r.addr("REOPENEDSPY_UTMASTER_PORT"))
 	n, err = ut.Read(buf)
 	require.NoError(t, err)
 	assert.Positive(t, n)
 
 	// The web listener routes by Host header; an unknown host is not served.
-	req, _ := http.NewRequest("GET", "http://"+r.addr("RESPY_WEB_PORT")+"/", nil)
+	req, _ := http.NewRequest("GET", "http://"+r.addr("REOPENEDSPY_WEB_PORT")+"/", nil)
 	req.Host = "nowhere.example"
 	resp, err = http.DefaultClient.Do(req)
 	require.NoError(t, err)
@@ -154,14 +154,14 @@ func TestServerServesEveryService(t *testing.T) {
 	assert.Less(t, resp.StatusCode, 500)
 
 	// Search, gstats and both server-browsing ports accept connections.
-	for _, name := range []string{"RESPY_SEARCH_PORT", "RESPY_GSTATS_PORT", "RESPY_SB_V1_PORT", "RESPY_SB_V2_PORT"} {
+	for _, name := range []string{"REOPENEDSPY_SEARCH_PORT", "REOPENEDSPY_GSTATS_PORT", "REOPENEDSPY_SB_V1_PORT", "REOPENEDSPY_SB_V2_PORT"} {
 		servicetest.Dial(t, "tcp4", r.addr(name))
 	}
 }
 
 func TestStatsDocumentMatchesSchema(t *testing.T) {
 	r := start(t)
-	resp, err := http.Get("http://" + r.addr("RESPY_HTTP_PORT") + "/api/v1/stats")
+	resp, err := http.Get("http://" + r.addr("REOPENEDSPY_HTTP_PORT") + "/api/v1/stats")
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	assert.Equal(t, "no-store", resp.Header.Get("Cache-Control"))
@@ -171,5 +171,5 @@ func TestStatsDocumentMatchesSchema(t *testing.T) {
 	schema, err := c.Compile("testdata/stats-v1.schema.json")
 	require.NoError(t, err)
 	require.NoError(t, schema.Validate(doc))
-	assert.Equal(t, "re-spy", doc.(map[string]any)["service"])
+	assert.Equal(t, "reopenedspy", doc.(map[string]any)["service"])
 }

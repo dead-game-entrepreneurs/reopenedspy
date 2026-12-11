@@ -17,7 +17,7 @@ import (
 var migrations embed.FS
 
 // migrationLock is the pg_advisory_xact_lock key that serializes migrations
-// across processes sharing one database ("respy" in ASCII).
+// across processes sharing one database ("respy" in ASCII, an early name).
 const migrationLock = 0x7265737079
 
 type migration struct {
@@ -59,12 +59,12 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, int64(migrationLock)); err != nil {
 		return err
 	}
-	if _, err = tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS respy_migrations (
+	if _, err = tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS reopenedspy_migrations (
 		version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`); err != nil {
 		return err
 	}
 	var current int
-	if err = tx.QueryRow(ctx, `SELECT coalesce(max(version), 0) FROM respy_migrations`).Scan(&current); err != nil {
+	if err = tx.QueryRow(ctx, `SELECT coalesce(max(version), 0) FROM reopenedspy_migrations`).Scan(&current); err != nil {
 		return err
 	}
 	if current > len(list) {
@@ -78,7 +78,7 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 		if _, err = tx.Exec(ctx, string(sql)); err != nil {
 			return fmt.Errorf("storage: migration %s: %w", m.name, err)
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO respy_migrations (version) VALUES ($1)`, m.version); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO reopenedspy_migrations (version) VALUES ($1)`, m.version); err != nil {
 			return err
 		}
 	}

@@ -5,15 +5,15 @@
 set -eu
 if [ "$#" -eq 0 ]; then set -- ./internal/storage/... ./tests/storage/...; fi
 cd "$(dirname "$0")/.."
-image="${RESPY_GO_IMAGE:-golang:1.27.4}"
+image="${REOPENEDSPY_GO_IMAGE:-golang:1.27.4}"
 # Docker creates a new cache volume root-owned; hand it to the user once.
-if ! docker volume inspect respy-gocache >/dev/null 2>&1; then
- docker volume create respy-gocache >/dev/null
- docker run --rm --security-opt label=disable -v respy-gocache:/cache "$image" chown "$(id -u):$(id -g)" /cache
+if ! docker volume inspect reopenedspy-gocache >/dev/null 2>&1; then
+ docker volume create reopenedspy-gocache >/dev/null
+ docker run --rm --security-opt label=disable -v reopenedspy-gocache:/cache "$image" chown "$(id -u):$(id -g)" /cache
 fi
-pg_name="respy-storage-test-$$"
+pg_name="reopenedspy-storage-test-$$"
 trap 'docker rm -f "$pg_name" >/dev/null 2>&1 || true' EXIT HUP INT TERM
-docker run --rm -d --name "$pg_name" -e POSTGRES_PASSWORD=respy-test postgres:18 >/dev/null
+docker run --rm -d --name "$pg_name" -e POSTGRES_PASSWORD=reopenedspy-test postgres:18 >/dev/null
 attempt=0
 until docker exec "$pg_name" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; do
  attempt=$((attempt+1))
@@ -21,7 +21,7 @@ until docker exec "$pg_name" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1
  sleep 1
 done
 docker run --rm -i --security-opt label=disable -u "$(id -u):$(id -g)" --network "container:$pg_name" \
- -v "$PWD":/src -w /src -v respy-gocache:/cache \
+ -v "$PWD":/src -w /src -v reopenedspy-gocache:/cache \
  -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod -e GOFLAGS=-buildvcs=false \
- -e RESPY_TEST_DATABASE_URL=postgres://postgres:respy-test@127.0.0.1/postgres?sslmode=disable \
+ -e REOPENEDSPY_TEST_DATABASE_URL=postgres://postgres:reopenedspy-test@127.0.0.1/postgres?sslmode=disable \
  "$image" go test -p 1 -count=1 "$@"

@@ -2,7 +2,7 @@
 
 package ut2004
 
-import "github.com/dead-game-entrepreneurs/re-spy/internal/service/utmaster"
+import "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
 
 // packages is the UT2K4SERVER package list in upstream order.
 var packages = []utmaster.Package{

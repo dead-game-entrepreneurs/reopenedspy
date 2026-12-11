@@ -81,7 +81,7 @@ the source game has `catalog.FlagQueryChallenge`, cleared otherwise),
 (`enctypex.ListKey`); everything after the header is GOACrypt
 (`internal/protocol/enctypex`). Before the game is known (an info request
 first) upstream encrypted with a zeroed state, which leaves bytes unchanged;
-re-spy does the same.
+ReOpenedSpy does the same.
 
 ### List response
 

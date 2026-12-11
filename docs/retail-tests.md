@@ -1,6 +1,6 @@
 # Retail tests
 
-Nothing in re-spy has yet been checked against a retail game. Each service
+Nothing in ReOpenedSpy has yet been checked against a retail game. Each service
 page ends with a **Retail tests** section listing its unverified claims,
 labelled by evidence (read from upstream code, read from client code, or a
 candidate). Record results there, with the game, disc or build, and date.

@@ -12,7 +12,7 @@ UDP path between them. Both clients send INIT packets carrying the same
 server sends each a CONNECT naming where to reach the other. The clients
 then exchange CONNECT_PING packets with that endpoint and report the result.
 
-re-spy merges upstream's two programs: the C++ `natneg` UDP front end and
+ReOpenedSpy merges upstream's two programs: the C++ `natneg` UDP front end and
 the Go `natneg-helper` that held the sessions, decided the NAT type and sent
 CONNECTs over RabbitMQ. It adds the [relay](relay.md): by default the CONNECT
 names a relay endpoint, so a pair connects whatever their NATs are.
@@ -249,7 +249,7 @@ Intentional differences:
   relayed too (carrier-grade NAT).
 - **PREINIT is answered.** Upstream's front end never dispatches PREINIT
   (its `handle_preinit_packet` exists but is not called, and a helper
-  `preinit_ack` would carry uninitialized bytes). re-spy answers READY, as
+  `preinit_ack` would carry uninitialized bytes). ReOpenedSpy answers READY, as
   both of upstream's unused handlers intend.
 - **Malformed input.** Packets shorter than their body are dropped (upstream
   handled them with zeroed or stale fields); non-IPv4 senders are dropped;
@@ -257,7 +257,7 @@ Intentional differences:
   helper).
 - **Session end.** Upstream deleted a session only when both clients used up
   their CONNECT resends, so one ack and one silent client kept it forever;
-  re-spy ends it when each client has acked or used up its resends.
+  ReOpenedSpy ends it when each client has acked or used up its resends.
 - **Timing.** The tick runs every second. Upstream's main loop and `Tick`
   both read the ticker, so its effective tick was 2 s; resends and timeouts
   fire up to a second earlier here.

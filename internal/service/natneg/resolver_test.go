@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
 )
 
 // resolverClient builds a version 2 game-port client whose INITs came from

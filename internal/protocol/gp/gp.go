@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kv"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kv"
 )
 
 // Final ends every message in both directions.

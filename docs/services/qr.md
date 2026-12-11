@@ -102,7 +102,7 @@ probed and every server is listed for NAT negotiation.
 
 `Deps.Country` (`qr.CountryResolver`, optional) is asked for the country of
 each new server's IP and fills the basic `country` field SB lists. Upstream
-used a MaxMind GeoIP database; re-spy adds no dependency, so the lead or an
+used a MaxMind GeoIP database; ReOpenedSpy adds no dependency, so the lead or an
 operator can plug one in. It runs with `Runtime.Mu` held and must answer
 from memory.
 

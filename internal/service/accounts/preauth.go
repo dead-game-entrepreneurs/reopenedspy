@@ -27,7 +27,7 @@ type Signer struct {
 // sha1Prefix is the DER DigestInfo header for SHA-1 (RFC 8017 9.2).
 var sha1Prefix = []byte{0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14}
 
-// GenerateSigner makes a new key of bits bits (re-spy uses 512).
+// GenerateSigner makes a new key of bits bits (ReOpenedSpy uses 512).
 func GenerateSigner(bits int) (*Signer, error) {
 	if bits < 384 || bits%2 != 0 {
 		return nil, fmt.Errorf("accounts: unsupported pre-auth key size %d", bits)

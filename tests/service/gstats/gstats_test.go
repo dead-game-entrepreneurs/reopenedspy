@@ -11,13 +11,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	proto "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gstats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kv"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/gstats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	proto "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gstats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kv"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/gstats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 // gmtest is catalog game 0.

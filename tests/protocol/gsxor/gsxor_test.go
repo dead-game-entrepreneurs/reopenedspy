@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gsxor"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gsxor"
 )
 
 func TestKnownAnswer(t *testing.T) {

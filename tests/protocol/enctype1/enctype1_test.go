@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype1"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype1"
 )
 
 func random() []byte {

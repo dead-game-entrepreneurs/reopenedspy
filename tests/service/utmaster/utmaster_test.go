@@ -14,13 +14,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/games/ut2003"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/games/ut2004"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/unreal"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/utmaster"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2003"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2004"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/unreal"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 const challenge = "111111111"

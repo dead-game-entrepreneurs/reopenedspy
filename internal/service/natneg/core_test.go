@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/relay"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/relay"
 )
 
 type harness struct {

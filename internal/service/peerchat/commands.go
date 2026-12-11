@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/peerchat"
 )
 
 type handler func(ctx context.Context, so *Service, u *user, f []string)

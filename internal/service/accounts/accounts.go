@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Store is the storage the service uses (storage.Accounts).

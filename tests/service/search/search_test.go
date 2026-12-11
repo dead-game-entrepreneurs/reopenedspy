@@ -10,11 +10,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	gpwire "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gp"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/accounts"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/search"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	gpwire "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gp"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/accounts"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/search"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 type env struct {

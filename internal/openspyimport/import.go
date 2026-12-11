@@ -1,6 +1,6 @@
 // Package openspyimport copies an OpenSpy MySQL database, given as mysqldump
-// files, into re-spy's storage once, at cutover (docs/import.md). It keeps
-// upstream IDs, skips and counts rows that break re-spy's rules, and never
+// files, into ReOpenedSpy's storage once, at cutover (docs/import.md). It keeps
+// upstream IDs, skips and counts rows that break ReOpenedSpy's rules, and never
 // prints emails, passwords, CD keys or hashes.
 package openspyimport
 
@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/openspyimport/mysqldump"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/openspyimport/mysqldump"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Store is the storage the import writes through (storage.Postgres in
@@ -62,7 +62,7 @@ type Result struct {
 	DryRun bool
 	Tables []TableResult
 	// IgnoredTables lists, per dump, tables it holds that have no place in
-	// re-spy.
+	// ReOpenedSpy.
 	IgnoredTables map[string][]string
 }
 
@@ -200,7 +200,7 @@ func Import(ctx context.Context, store Store, opts Options) (*Result, error) {
 			}
 		}
 		if ignored := res.IgnoredTables[ds.name]; len(ignored) > 0 && opts.Report != nil {
-			fmt.Fprintf(opts.Report, "%s: tables not imported (no place in re-spy): %s\n", ds.name,
+			fmt.Fprintf(opts.Report, "%s: tables not imported (no place in ReOpenedSpy): %s\n", ds.name,
 				strings.Join(ignored, ", "))
 		}
 	}

@@ -1,23 +1,23 @@
-# re-spy + PostgreSQL. Every service is enabled unless RESPY_SERVICES narrows
+# ReOpenedSpy + PostgreSQL. Every service is enabled unless REOPENEDSPY_SERVICES narrows
 # it (FESL also needs its certificate).
 #
 #   docker compose up -d --build
 #
 # The game service uses host networking: QR, NAT negotiation and the relay
 # need each player's real UDP source address, which Docker's port publishing
-# can rewrite. Bind the listeners to one host address with RESPY_BIND_IP on a
+# can rewrite. Bind the listeners to one host address with REOPENEDSPY_BIND_IP on a
 # machine whose other addresses belong to other services. PostgreSQL is
 # published only on loopback for the game service to reach.
 #
 # The bundled PostgreSQL is the "postgres" profile (COMPOSE_PROFILES=postgres
 # in .env). To use an external server instead, set COMPOSE_PROFILES= and
-# RESPY_DATABASE_URL (docs/deployment.md#using-an-external-postgresql).
+# REOPENEDSPY_DATABASE_URL (docs/deployment.md#using-an-external-postgresql).
 #
 # Open the game ports in the host firewall (docs/ports.md). The GameSpy web
 # services listen on loopback for a reverse proxy on port 80
 # (docs/services/web.md). DNS for the games is not part of this stack
 # (docs/dns.md).
-name: respy
+name: reopenedspy
 
 services:
   postgres:
@@ -25,15 +25,15 @@ services:
     profiles: [postgres]
     restart: unless-stopped
     environment:
-      POSTGRES_USER: respy
-      POSTGRES_DB: respy
+      POSTGRES_USER: reopenedspy
+      POSTGRES_DB: reopenedspy
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
-      - "127.0.0.1:${RESPY_PG_PORT:-55443}:5432"
+      - "127.0.0.1:${REOPENEDSPY_PG_PORT:-55443}:5432"
     volumes:
-      - respy-postgres:/var/lib/postgresql
+      - reopenedspy-postgres:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U respy -d respy"]
+      test: ["CMD-SHELL", "pg_isready -U reopenedspy -d reopenedspy"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -44,7 +44,7 @@ services:
         max-file: "3"
 
   game-service:
-    image: respy-game-service:local
+    image: reopenedspy-game-service:local
     build: .
     restart: unless-stopped
     network_mode: host
@@ -59,62 +59,62 @@ services:
     mem_limit: 1g
     volumes:
       # Private keys and certificates (FESL, pre-auth, web services); see .env.example.
-      - ${RESPY_SECRETS_DIR:-./secrets}:/secrets:ro
+      - ${REOPENEDSPY_SECRETS_DIR:-./secrets}:/secrets:ro
     environment:
       # The password travels separately so URL syntax characters in it work.
-      RESPY_DATABASE_URL: ${RESPY_DATABASE_URL:-postgres://respy@127.0.0.1:${RESPY_PG_PORT:-55443}/respy?sslmode=disable}
+      REOPENEDSPY_DATABASE_URL: ${REOPENEDSPY_DATABASE_URL:-postgres://reopenedspy@127.0.0.1:${REOPENEDSPY_PG_PORT:-55443}/reopenedspy?sslmode=disable}
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      RESPY_ADVERTISE_IP: ${RESPY_ADVERTISE_IP:?Set the server IPv4 address}
-      RESPY_ALLOWED_CIDRS: ${RESPY_ALLOWED_CIDRS:-0.0.0.0/0}
-      RESPY_BIND_IP: ${RESPY_BIND_IP:-0.0.0.0}
-      RESPY_MAX_CONNECTIONS: ${RESPY_MAX_CONNECTIONS:-8192}
-      RESPY_CONNECTIONS_PER_IP: ${RESPY_CONNECTIONS_PER_IP:-64}
-      RESPY_SERVICES: ${RESPY_SERVICES:-}
-      RESPY_HTTP_BIND: ${RESPY_HTTP_BIND:-127.0.0.1}
-      RESPY_HTTP_PORT: ${RESPY_HTTP_PORT:-18110}
-      RESPY_WEB_BIND: ${RESPY_WEB_BIND:-127.0.0.1}
-      RESPY_WEB_PORT: ${RESPY_WEB_PORT:-18111}
-      RESPY_LOG_LEVEL: ${RESPY_LOG_LEVEL:-info}
-      RESPY_PREAUTH_KEY_FILE: ${RESPY_PREAUTH_KEY_FILE:-}
-      RESPY_SESSION_TTL: ${RESPY_SESSION_TTL:-}
-      RESPY_QR_PORT: ${RESPY_QR_PORT:-27900}
-      RESPY_QR_PROBER_PORT: ${RESPY_QR_PROBER_PORT:-16500}
-      RESPY_SB_V1_PORT: ${RESPY_SB_V1_PORT:-28900}
-      RESPY_SB_V2_PORT: ${RESPY_SB_V2_PORT:-28910}
-      RESPY_SB_PUSH_KEYS: ${RESPY_SB_PUSH_KEYS:-}
-      RESPY_NATNEG_PORT: ${RESPY_NATNEG_PORT:-27901}
-      RESPY_NATNEG_PORT_PROBE_PORT: ${RESPY_NATNEG_PORT_PROBE_PORT:-27902}
-      RESPY_NATNEG_SECOND_IP: ${RESPY_NATNEG_SECOND_IP:-}
-      RESPY_NATNEG_SKIP_ERT: ${RESPY_NATNEG_SKIP_ERT:-}
-      RESPY_RELAY_MODE: ${RESPY_RELAY_MODE:-}
-      RESPY_RELAY_ADVERTISE_IP: ${RESPY_RELAY_ADVERTISE_IP:-}
-      RESPY_RELAY_BIND_IP: ${RESPY_RELAY_BIND_IP:-}
-      RESPY_RELAY_FIRST_PORT: ${RESPY_RELAY_FIRST_PORT:-30700}
-      RESPY_RELAY_LAST_PORT: ${RESPY_RELAY_LAST_PORT:-30899}
-      RESPY_GP_PORT: ${RESPY_GP_PORT:-29900}
-      RESPY_SEARCH_PORT: ${RESPY_SEARCH_PORT:-29901}
-      RESPY_GSTATS_PORT: ${RESPY_GSTATS_PORT:-29920}
-      RESPY_GSTATS_CDKEY_FALLBACK_PROFILE: ${RESPY_GSTATS_CDKEY_FALLBACK_PROFILE:-}
-      RESPY_CDKEY_PORT: ${RESPY_CDKEY_PORT:-29910}
-      RESPY_CDKEY_ENFORCE: ${RESPY_CDKEY_ENFORCE:-}
-      RESPY_PEERCHAT_PORT: ${RESPY_PEERCHAT_PORT:-6667}
-      RESPY_PEERCHAT_SERVER_NAME: ${RESPY_PEERCHAT_SERVER_NAME:-}
-      RESPY_UTMASTER_PORT: ${RESPY_UTMASTER_PORT:-28902}
-      RESPY_UTMASTER_MOTD: ${RESPY_UTMASTER_MOTD:-}
-      RESPY_UTMASTER_COMMUNITY_MOTD: ${RESPY_UTMASTER_COMMUNITY_MOTD:-}
-      RESPY_FESL_SSL_CERT: ${RESPY_FESL_SSL_CERT:-}
-      RESPY_FESL_SSL_KEY: ${RESPY_FESL_SSL_KEY:-}
-      RESPY_FESL_TLS: ${RESPY_FESL_TLS:-}
-      RESPY_FESL_STRCRYPT_KEY: ${RESPY_FESL_STRCRYPT_KEY:-}
-      RESPY_FESL_BF2142_PORT: ${RESPY_FESL_BF2142_PORT:-18300}
-      RESPY_FESL_BF2142_TOS_PATH: ${RESPY_FESL_BF2142_TOS_PATH:-}
-      RESPY_WEB_AUTH_KEY_FILE: ${RESPY_WEB_AUTH_KEY_FILE:-}
-      RESPY_WEB_PEER_KEY_FILE: ${RESPY_WEB_PEER_KEY_FILE:-}
-      RESPY_WEB_PS3_PROFILE_ID: ${RESPY_WEB_PS3_PROFILE_ID:-}
-      RESPY_WEB_GSA_STATIC_DIR: ${RESPY_WEB_GSA_STATIC_DIR:-}
-      RESPY_BF2142_STATS: ${RESPY_BF2142_STATS:-}
+      REOPENEDSPY_ADVERTISE_IP: ${REOPENEDSPY_ADVERTISE_IP:?Set the server IPv4 address}
+      REOPENEDSPY_ALLOWED_CIDRS: ${REOPENEDSPY_ALLOWED_CIDRS:-0.0.0.0/0}
+      REOPENEDSPY_BIND_IP: ${REOPENEDSPY_BIND_IP:-0.0.0.0}
+      REOPENEDSPY_MAX_CONNECTIONS: ${REOPENEDSPY_MAX_CONNECTIONS:-8192}
+      REOPENEDSPY_CONNECTIONS_PER_IP: ${REOPENEDSPY_CONNECTIONS_PER_IP:-64}
+      REOPENEDSPY_SERVICES: ${REOPENEDSPY_SERVICES:-}
+      REOPENEDSPY_HTTP_BIND: ${REOPENEDSPY_HTTP_BIND:-127.0.0.1}
+      REOPENEDSPY_HTTP_PORT: ${REOPENEDSPY_HTTP_PORT:-18110}
+      REOPENEDSPY_WEB_BIND: ${REOPENEDSPY_WEB_BIND:-127.0.0.1}
+      REOPENEDSPY_WEB_PORT: ${REOPENEDSPY_WEB_PORT:-18111}
+      REOPENEDSPY_LOG_LEVEL: ${REOPENEDSPY_LOG_LEVEL:-info}
+      REOPENEDSPY_PREAUTH_KEY_FILE: ${REOPENEDSPY_PREAUTH_KEY_FILE:-}
+      REOPENEDSPY_SESSION_TTL: ${REOPENEDSPY_SESSION_TTL:-}
+      REOPENEDSPY_QR_PORT: ${REOPENEDSPY_QR_PORT:-27900}
+      REOPENEDSPY_QR_PROBER_PORT: ${REOPENEDSPY_QR_PROBER_PORT:-16500}
+      REOPENEDSPY_SB_V1_PORT: ${REOPENEDSPY_SB_V1_PORT:-28900}
+      REOPENEDSPY_SB_V2_PORT: ${REOPENEDSPY_SB_V2_PORT:-28910}
+      REOPENEDSPY_SB_PUSH_KEYS: ${REOPENEDSPY_SB_PUSH_KEYS:-}
+      REOPENEDSPY_NATNEG_PORT: ${REOPENEDSPY_NATNEG_PORT:-27901}
+      REOPENEDSPY_NATNEG_PORT_PROBE_PORT: ${REOPENEDSPY_NATNEG_PORT_PROBE_PORT:-27902}
+      REOPENEDSPY_NATNEG_SECOND_IP: ${REOPENEDSPY_NATNEG_SECOND_IP:-}
+      REOPENEDSPY_NATNEG_SKIP_ERT: ${REOPENEDSPY_NATNEG_SKIP_ERT:-}
+      REOPENEDSPY_RELAY_MODE: ${REOPENEDSPY_RELAY_MODE:-}
+      REOPENEDSPY_RELAY_ADVERTISE_IP: ${REOPENEDSPY_RELAY_ADVERTISE_IP:-}
+      REOPENEDSPY_RELAY_BIND_IP: ${REOPENEDSPY_RELAY_BIND_IP:-}
+      REOPENEDSPY_RELAY_FIRST_PORT: ${REOPENEDSPY_RELAY_FIRST_PORT:-30700}
+      REOPENEDSPY_RELAY_LAST_PORT: ${REOPENEDSPY_RELAY_LAST_PORT:-30899}
+      REOPENEDSPY_GP_PORT: ${REOPENEDSPY_GP_PORT:-29900}
+      REOPENEDSPY_SEARCH_PORT: ${REOPENEDSPY_SEARCH_PORT:-29901}
+      REOPENEDSPY_GSTATS_PORT: ${REOPENEDSPY_GSTATS_PORT:-29920}
+      REOPENEDSPY_GSTATS_CDKEY_FALLBACK_PROFILE: ${REOPENEDSPY_GSTATS_CDKEY_FALLBACK_PROFILE:-}
+      REOPENEDSPY_CDKEY_PORT: ${REOPENEDSPY_CDKEY_PORT:-29910}
+      REOPENEDSPY_CDKEY_ENFORCE: ${REOPENEDSPY_CDKEY_ENFORCE:-}
+      REOPENEDSPY_PEERCHAT_PORT: ${REOPENEDSPY_PEERCHAT_PORT:-6667}
+      REOPENEDSPY_PEERCHAT_SERVER_NAME: ${REOPENEDSPY_PEERCHAT_SERVER_NAME:-}
+      REOPENEDSPY_UTMASTER_PORT: ${REOPENEDSPY_UTMASTER_PORT:-28902}
+      REOPENEDSPY_UTMASTER_MOTD: ${REOPENEDSPY_UTMASTER_MOTD:-}
+      REOPENEDSPY_UTMASTER_COMMUNITY_MOTD: ${REOPENEDSPY_UTMASTER_COMMUNITY_MOTD:-}
+      REOPENEDSPY_FESL_SSL_CERT: ${REOPENEDSPY_FESL_SSL_CERT:-}
+      REOPENEDSPY_FESL_SSL_KEY: ${REOPENEDSPY_FESL_SSL_KEY:-}
+      REOPENEDSPY_FESL_TLS: ${REOPENEDSPY_FESL_TLS:-}
+      REOPENEDSPY_FESL_STRCRYPT_KEY: ${REOPENEDSPY_FESL_STRCRYPT_KEY:-}
+      REOPENEDSPY_FESL_BF2142_PORT: ${REOPENEDSPY_FESL_BF2142_PORT:-18300}
+      REOPENEDSPY_FESL_BF2142_TOS_PATH: ${REOPENEDSPY_FESL_BF2142_TOS_PATH:-}
+      REOPENEDSPY_WEB_AUTH_KEY_FILE: ${REOPENEDSPY_WEB_AUTH_KEY_FILE:-}
+      REOPENEDSPY_WEB_PEER_KEY_FILE: ${REOPENEDSPY_WEB_PEER_KEY_FILE:-}
+      REOPENEDSPY_WEB_PS3_PROFILE_ID: ${REOPENEDSPY_WEB_PS3_PROFILE_ID:-}
+      REOPENEDSPY_WEB_GSA_STATIC_DIR: ${REOPENEDSPY_WEB_GSA_STATIC_DIR:-}
+      REOPENEDSPY_BF2142_STATS: ${REOPENEDSPY_BF2142_STATS:-}
     healthcheck:
-      test: ["CMD", "/respy", "-healthcheck"]
+      test: ["CMD", "/reopenedspy", "-healthcheck"]
       interval: 30s
       timeout: 4s
       start_period: 15s
@@ -136,10 +136,10 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     environment:
-      RESPY_DATABASE_URL: ${RESPY_DATABASE_URL:-postgres://respy@127.0.0.1:${RESPY_PG_PORT:-55443}/respy?sslmode=disable}
+      REOPENEDSPY_DATABASE_URL: ${REOPENEDSPY_DATABASE_URL:-postgres://reopenedspy@127.0.0.1:${REOPENEDSPY_PG_PORT:-55443}/reopenedspy?sslmode=disable}
       PGPASSWORD: ${POSTGRES_PASSWORD}
     entrypoint: []
     command: ["true"]
 
 volumes:
-  respy-postgres:
+  reopenedspy-postgres:

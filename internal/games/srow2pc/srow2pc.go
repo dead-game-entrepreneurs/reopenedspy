@@ -2,7 +2,7 @@
 // each uploaded file in a table the game reads back (docs/services/web.md).
 package srow2pc
 
-import "github.com/dead-game-entrepreneurs/re-spy/internal/service/web/sake"
+import "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/sake"
 
 // GameID is the catalog ID of srow2pc.
 const GameID = 2110

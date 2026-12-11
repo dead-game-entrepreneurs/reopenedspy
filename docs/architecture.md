@@ -1,6 +1,6 @@
 # Architecture
 
-re-spy revives GameSpy's online services (and EA's FESL and the Unreal
+ReOpenedSpy revives GameSpy's online services (and EA's FESL and the Unreal
 Tournament master server, which OpenSpy also ran) for unmodified game
 clients. It is a Go port of [OpenSpy](https://github.com/openspy)
 ([what was ported](upstream.md)), laid out like the operator's other revival
@@ -12,7 +12,7 @@ code only where a game needs it.
 
 Those servers run one runtime per title, each on its own block of ports.
 GameSpy games share well-known ports (27900, 28910, 29900, ...) and name
-themselves inside the protocol with their *gamename*. So re-spy runs one set
+themselves inside the protocol with their *gamename*. So ReOpenedSpy runs one set
 of listeners for every game, groups services into runtimes by the state they
 share, and keeps the games themselves as data: the embedded
 [catalog](../internal/catalog) of 2,816 games and 1,766 lobby groups,
@@ -22,7 +22,7 @@ quirks: Battlefield 2142 (FESL) and UT2003/UT2004 (master server clients).
 
 ## Process
 
-`cmd/respy` loads the configuration (`internal/app`, `RESPY_*` variables),
+`cmd/reopenedspy` loads the configuration (`internal/app`, `REOPENEDSPY_*` variables),
 the catalog and PostgreSQL (`internal/storage`, migrations applied at start)
 and runs `internal/server`, which:
 

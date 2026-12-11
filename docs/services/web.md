@@ -12,7 +12,7 @@ Packages `internal/service/web` (mux) and `internal/service/web/<name>`:
 
 GameSpy titles reach these services over plain HTTP on port 80 by host name.
 OpenSpy ran each as its own process (Python under uWSGI, Node, C#) behind
-nginx. re-spy serves all of them from one `http.Handler` (`web.Mux`) on a
+nginx. ReOpenedSpy serves all of them from one `http.Handler` (`web.Mux`) on a
 loopback listener; a reverse proxy on port 80 forwards every GameSpy host to
 it unchanged and the mux routes by `Host` and path.
 

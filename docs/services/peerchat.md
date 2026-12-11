@@ -14,7 +14,7 @@ per-channel-user key/value stores with broadcast keys, and operator tools
 for persistent bans and channel settings.
 
 Upstream ran several peerchat processes sharing Redis and fanning events out
-over RabbitMQ; re-spy runs one in-memory server in the `chat` runtime. All
+over RabbitMQ; ReOpenedSpy runs one in-memory server in the `chat` runtime. All
 channel and user state is guarded by `Runtime.Mu`; only usermodes,
 chanprops and global operators are persistent.
 

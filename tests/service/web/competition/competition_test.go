@@ -16,11 +16,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/competition"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gscert"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/service/web/webtest"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/competition"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/gscert"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/service/web/webtest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 const head = `<?xml version='1.0' encoding='utf8'?>` + "\n" + `<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" ` +

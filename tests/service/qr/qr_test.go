@@ -15,12 +15,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gsmsalg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/qr"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/registry"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gsmsalg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/qr"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 const secret = "HA6zkS" // gmtest

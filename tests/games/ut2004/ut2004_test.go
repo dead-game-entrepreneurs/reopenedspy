@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/games/ut2003"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/games/ut2004"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2003"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2004"
 )
 
 func TestMappings(t *testing.T) {

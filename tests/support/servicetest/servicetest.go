@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 var cat = catalog.MustLoad()
@@ -22,9 +22,9 @@ var cat = catalog.MustLoad()
 // Catalog is the embedded catalog, loaded once.
 func Catalog() *catalog.Catalog { return cat }
 
-// Logger discards logs unless RESPY_TEST_LOG is set.
+// Logger discards logs unless REOPENEDSPY_TEST_LOG is set.
 func Logger() *slog.Logger {
-	if os.Getenv("RESPY_TEST_LOG") != "" {
+	if os.Getenv("REOPENEDSPY_TEST_LOG") != "" {
 		return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	}
 	return slog.New(slog.DiscardHandler)

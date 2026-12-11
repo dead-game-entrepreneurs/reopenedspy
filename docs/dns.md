@@ -1,7 +1,7 @@
 # DNS
 
 Games find GameSpy by name, so a player's resolver (or the console's DNS
-setting) must answer these names with `RESPY_ADVERTISE_IP`. re-spy does not
+setting) must answer these names with `REOPENEDSPY_ADVERTISE_IP`. ReOpenedSpy does not
 serve DNS; use the operator's resolver
 ([revive-dns](https://github.com/dead-game-entrepreneurs/revive-dns)).
 
@@ -26,4 +26,4 @@ a retail test).
 | `ut2004master1.epicgames.com`, `ut2004master2.epicgames.com` (UT2004), `ut2003master1.epicgames.com` (UT2003) | UT master (TCP 28902) |
 
 Platform checks that come before GameSpy (the PS2's DNAS, for example) are
-not part of re-spy.
+not part of ReOpenedSpy.

@@ -3,7 +3,7 @@ package peerchat_test
 import (
 	"testing"
 
-	pc "github.com/dead-game-entrepreneurs/re-spy/internal/service/peerchat"
+	pc "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/peerchat"
 )
 
 func TestChannelModes(t *testing.T) {

@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/registry"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/sb/filter"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/sb/filter"
 )
 
 // entry is a server or group as a list sees it (upstream MM::Server loaded

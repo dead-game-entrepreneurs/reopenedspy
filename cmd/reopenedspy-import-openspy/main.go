@@ -1,7 +1,7 @@
-// Command respy-import-openspy copies an OpenSpy database, given as mysqldump
-// files, into re-spy's PostgreSQL once, at cutover (docs/import.md):
+// Command reopenedspy-import-openspy copies an OpenSpy database, given as mysqldump
+// files, into ReOpenedSpy's PostgreSQL once, at cutover (docs/import.md):
 //
-//	RESPY_DATABASE_URL=postgres://... respy-import-openspy -gametracker GameTracker.sql \
+//	REOPENEDSPY_DATABASE_URL=postgres://... reopenedspy-import-openspy -gametracker GameTracker.sql \
 //	    -keymaster KeyMaster.sql -peerchat Peerchat.sql [-dry-run] [-allow-nonempty]
 //
 // The password comes from PGPASSWORD. -dry-run needs no database. Only counts
@@ -18,8 +18,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/openspyimport"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/openspyimport"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 func main() {
@@ -29,10 +29,10 @@ func main() {
 	var usage usageError
 	switch {
 	case errors.As(err, &usage):
-		fmt.Fprintln(os.Stderr, "respy-import-openspy:", err)
+		fmt.Fprintln(os.Stderr, "reopenedspy-import-openspy:", err)
 		os.Exit(2)
 	case err != nil:
-		fmt.Fprintln(os.Stderr, "respy-import-openspy:", err)
+		fmt.Fprintln(os.Stderr, "reopenedspy-import-openspy:", err)
 		os.Exit(1)
 	}
 }
@@ -40,7 +40,7 @@ func main() {
 type usageError struct{ error }
 
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
-	flags := flag.NewFlagSet("respy-import-openspy", flag.ContinueOnError)
+	flags := flag.NewFlagSet("reopenedspy-import-openspy", flag.ContinueOnError)
 	var opts openspyimport.Options
 	flags.StringVar(&opts.GameTracker, "gametracker", "", "mysqldump of the GameTracker database (users, profiles, buddies, blocks, persist data)")
 	flags.StringVar(&opts.KeyMaster, "keymaster", "", "mysqldump of the KeyMaster database (CD keys)")
@@ -59,9 +59,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 		_, err := openspyimport.Import(ctx, nil, opts)
 		return err
 	}
-	url := getenv("RESPY_DATABASE_URL")
+	url := getenv("REOPENEDSPY_DATABASE_URL")
 	if url == "" {
-		return usageError{errors.New("RESPY_DATABASE_URL is not set (the password goes in PGPASSWORD)")}
+		return usageError{errors.New("REOPENEDSPY_DATABASE_URL is not set (the password goes in PGPASSWORD)")}
 	}
 	store, err := storage.OpenPostgres(ctx, url)
 	if err != nil {

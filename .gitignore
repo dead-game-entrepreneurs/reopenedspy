@@ -8,7 +8,7 @@ __pycache__/
 *.py[cod]
 /.venv/
 /.cache/
-/respy
+/reopenedspy
 coverage.out
 /build/
 /dist/

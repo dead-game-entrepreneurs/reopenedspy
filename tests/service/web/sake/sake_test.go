@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/sake"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/service/web/webtest"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/sake"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/service/web/webtest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 const action = "http://gamespy.net/sake/"

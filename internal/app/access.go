@@ -17,8 +17,8 @@ const (
 	hashConcurrency = 8
 )
 
-// Limits are the connection limits (RESPY_MAX_CONNECTIONS and
-// RESPY_CONNECTIONS_PER_IP).
+// Limits are the connection limits (REOPENEDSPY_MAX_CONNECTIONS and
+// REOPENEDSPY_CONNECTIONS_PER_IP).
 type Limits struct {
 	Total, PerIP int
 }

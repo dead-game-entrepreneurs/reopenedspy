@@ -9,14 +9,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
-// accountStores is a Memory store and, with RESPY_TEST_DATABASE_URL, a
+// accountStores is a Memory store and, with REOPENEDSPY_TEST_DATABASE_URL, a
 // PostgreSQL store on a fresh schema.
 func accountStores(t *testing.T) map[string]storage.Store {
 	out := map[string]storage.Store{"memory": storage.NewMemory()}
-	url := os.Getenv("RESPY_TEST_DATABASE_URL")
+	url := os.Getenv("REOPENEDSPY_TEST_DATABASE_URL")
 	if url == "" {
 		return out
 	}

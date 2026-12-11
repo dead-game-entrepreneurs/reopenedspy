@@ -1,7 +1,7 @@
-# re-spy
+# ReOpenedSpy
 
 A revival of GameSpy's online services, so unmodified games can find
-servers, sign in, chat and play online again. re-spy is a Go port of
+servers, sign in, chat and play online again. ReOpenedSpy is a Go port of
 [OpenSpy](https://github.com/openspy), the long-running GameSpy
 replacement, laid out like the operator's other revival servers.
 
@@ -11,13 +11,13 @@ account and use it in all of them. Games get the GameSpy features they
 shipped with: server lists and reporting, NAT negotiation (with an optional relay,
 off by default), accounts and buddy lists, persistent
 storage and stats, CD key checks, lobby chat, and the HTTP web services.
-re-spy also runs what OpenSpy added around GameSpy: EA's FESL for
+ReOpenedSpy also runs what OpenSpy added around GameSpy: EA's FESL for
 Battlefield 2142 and the Unreal Tournament 2003/2004 master server.
 
 ## How it works
 
 GameSpy was a set of services on well-known ports that every game shares,
-each game naming itself with its *gamename*. re-spy keeps those services
+each game naming itself with its *gamename*. ReOpenedSpy keeps those services
 and groups them into runtimes by the state they share.
 
 - [Architecture](docs/architecture.md): runtimes, services, storage, adding a game
@@ -33,7 +33,7 @@ Requires Docker with Compose on a Linux host.
 ```sh
 cp .env.example .env
 chmod 600 .env
-# Set RESPY_ADVERTISE_IP (the IPv4 players reach) and POSTGRES_PASSWORD.
+# Set REOPENEDSPY_ADVERTISE_IP (the IPv4 players reach) and POSTGRES_PASSWORD.
 docker compose up -d --build
 curl --noproxy '*' 'http://127.0.0.1:18110/healthz'
 ```
@@ -50,7 +50,7 @@ profile IDs, buddies, saved data, CD keys and chat settings.
 
 Accounts, buddy lists, persistent game data, CD keys, chat settings and
 web-service records live in PostgreSQL. GameSpy's login proof is computed
-from the MD5 of the password, so re-spy stores that unsalted hash; players
+from the MD5 of the password, so ReOpenedSpy stores that unsalted hash; players
 should use a password unique to these games. Logs contain client IP
 addresses and account names, so keep them as private as the database;
 passwords, hashes, tickets, CD keys and message text are never logged.

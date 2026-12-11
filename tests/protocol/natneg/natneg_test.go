@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
 )
 
 func unhex(t *testing.T, s string) []byte {

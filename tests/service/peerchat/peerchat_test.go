@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/peerchat"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	pc "github.com/dead-game-entrepreneurs/re-spy/internal/service/peerchat"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	pc "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 // fakeAccounts knows profiles by uniquenick; the password is "secret" or

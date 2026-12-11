@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/jsvalue"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/jsvalue"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // GameID is BF2142's gstats game ("stella" in the catalog).

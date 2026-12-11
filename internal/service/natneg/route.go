@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/relay"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/relay"
 )
 
 // reportPingTimeout is the REPORT result taken as a failed direct attempt:

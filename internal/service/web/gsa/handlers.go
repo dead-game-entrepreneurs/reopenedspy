@@ -20,9 +20,9 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/jsvalue"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/jsvalue"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 func itoa(n int) string { return strconv.Itoa(n) }

@@ -9,14 +9,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
-// sakeStores returns the memory store and, with RESPY_TEST_DATABASE_URL, a
+// sakeStores returns the memory store and, with REOPENEDSPY_TEST_DATABASE_URL, a
 // migrated PostgreSQL store with the sake tables emptied.
 func sakeStores(t *testing.T) map[string]storage.Sake {
 	out := map[string]storage.Sake{"memory": storage.NewMemory()}
-	url := os.Getenv("RESPY_TEST_DATABASE_URL")
+	url := os.Getenv("REOPENEDSPY_TEST_DATABASE_URL")
 	if url == "" {
 		return out
 	}

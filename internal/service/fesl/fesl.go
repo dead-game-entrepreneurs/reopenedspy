@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"time"
 
-	wire "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/fesl"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
+	wire "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/fesl"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
 )
 
 // DefaultPingInterval is upstream's FESL_PING_TIME; clients idle for twice

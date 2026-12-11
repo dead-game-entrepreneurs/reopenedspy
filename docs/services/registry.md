@@ -7,7 +7,7 @@ Package `internal/service/registry`. Index: [services](README.md).
 Upstream's QR, SB and qr.service shared game-server state through Redis
 (database `ERedisDB_QR` for servers, `ERedisDB_SBGroups` for groups) and
 announced changes over RabbitMQ (`openspy.master` exchange, routing key
-`server.event`). re-spy keeps that state in memory in one `Registry`, shared
+`server.event`). ReOpenedSpy keeps that state in memory in one `Registry`, shared
 by the [QR](qr.md) and [SB](sb.md) services in the **master** runtime and
 guarded by its `Runtime.Mu`. Nothing is persisted: servers re-register within
 a heartbeat interval after a restart.

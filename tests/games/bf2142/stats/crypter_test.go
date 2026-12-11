@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/games/bf2142/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142/stats"
 )
 
 // decryptKeys are EACrypter.js getDecryptKeys().

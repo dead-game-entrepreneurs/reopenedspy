@@ -6,11 +6,11 @@ import (
 	"net/netip"
 	"strconv"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gsmsalg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kvreader"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/qr2"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gsmsalg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kvreader"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/qr2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
 )
 
 // v1ChallengeLen bounds QR version 1 challenges: old Unreal-engine games

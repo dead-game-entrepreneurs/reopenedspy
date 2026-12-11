@@ -15,11 +15,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/auth"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gscert"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/soapxml"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/service/web/webtest"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/auth"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/gscert"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/soapxml"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/service/web/webtest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 var expires = time.Unix(1893456000, 0)

@@ -1,7 +1,7 @@
 # Search
 
 Package `internal/service/search`. Listener: TCP 29901
-(`RESPY_SEARCH_PORT`), runtime `presence` (shared with [GP](gp.md)).
+(`REOPENEDSPY_SEARCH_PORT`), runtime `presence` (shared with [GP](gp.md)).
 Accounts come from the [account service](accounts.md).
 
 ## Role

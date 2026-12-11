@@ -3,7 +3,7 @@
 // OpenSpy's utmaster.xml. docs/games/ut2004/README.md describes it.
 package ut2004
 
-import "github.com/dead-game-entrepreneurs/re-spy/internal/service/utmaster"
+import "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
 
 // GameID is ut2004 in the catalog.
 const GameID = 837

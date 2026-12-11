@@ -8,8 +8,8 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
 )
 
 // Messenger forwards a server browser's message to a game server (QR's

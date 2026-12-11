@@ -63,15 +63,15 @@ pings and game traffic go through the relay, opaquely.
 | --- | --- |
 | `relay` | Every negotiated pair is relayed |
 | `adaptive` | Direct first; a pair is relayed when one of natneg's [adaptive signals](natneg.md#adaptive-signals) names it. Opt-in, for operators who accept a failed first attempt to save relay bandwidth |
-| `direct` | No relay: upstream's behavior. **The server's default** (`RESPY_RELAY_MODE` unset) |
+| `direct` | No relay: upstream's behavior. **The server's default** (`REOPENEDSPY_RELAY_MODE` unset) |
 
 ### Why the server starts with the relay off
 
 The relay is implemented and tested over loopback, but no game has yet been
 shown to accept a relay endpoint in CONNECT or to fall back to one, and
 OpenSpy itself never relayed. Until a retail test shows a game working
-through it, re-spy behaves like OpenSpy (`direct`) and the relay pool is not
-bound. Set `RESPY_RELAY_MODE=relay` to try it. The reasoning below is why
+through it, ReOpenedSpy behaves like OpenSpy (`direct`) and the relay pool is not
+bound. Set `REOPENEDSPY_RELAY_MODE=relay` to try it. The reasoning below is why
 `relay` would be the right default once a game is confirmed. (An empty
 `relay.ParseMode` value still means `relay` for callers of the package.)
 

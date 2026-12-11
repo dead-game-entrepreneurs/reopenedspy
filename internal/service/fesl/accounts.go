@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // EA accounts: partner code 20, a hidden account profile in namespace 1 and

@@ -3,7 +3,7 @@
 // covers both games.
 package ut2003
 
-import "github.com/dead-game-entrepreneurs/re-spy/internal/service/utmaster"
+import "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
 
 // GameID is ut2 (Unreal Tournament 2003) in the catalog.
 const GameID = 634

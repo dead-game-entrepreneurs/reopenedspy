@@ -4,8 +4,8 @@ import (
 	"net/netip"
 	"time"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/relay"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/relay"
 )
 
 var zeroAddr = netip.AddrPortFrom(netip.IPv4Unspecified(), 0)

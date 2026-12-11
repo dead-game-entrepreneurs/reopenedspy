@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kvreader"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kvreader"
 )
 
 func TestParse(t *testing.T) {

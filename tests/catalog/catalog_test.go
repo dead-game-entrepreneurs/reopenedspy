@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
 )
 
 func TestEmbeddedCatalog(t *testing.T) {

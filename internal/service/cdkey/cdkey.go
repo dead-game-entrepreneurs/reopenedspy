@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gsxor"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kv"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gsxor"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kv"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Port is the well-known CD key UDP port.

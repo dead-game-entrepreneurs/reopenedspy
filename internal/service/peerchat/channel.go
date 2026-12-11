@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/peerchat"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Channel modes (upstream EChannelBasicModes).

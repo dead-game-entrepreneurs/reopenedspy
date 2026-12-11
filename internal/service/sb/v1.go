@@ -11,13 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype1"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype2"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gsmsalg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kvreader"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/sb/filter"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype1"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gsmsalg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kvreader"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/sb/filter"
 )
 
 // maxUnprocessed bounds buffered text without \final\ (MAX_UNPROCESSED_DATA).

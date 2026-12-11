@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a running re-spy over the wire: QR2, GP, search, peerchat, SB.
+"""Check a running ReOpenedSpy over the wire: QR2, GP, search, peerchat, SB.
 
 Usage: python3 tools/smoke.py HOST   (CI runs it against the Compose stack)
 """

@@ -9,14 +9,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
-// persistStores returns the memory store and, when RESPY_TEST_DATABASE_URL is
+// persistStores returns the memory store and, when REOPENEDSPY_TEST_DATABASE_URL is
 // set, a PostgreSQL store migrated into an emptied schema.
 func persistStores(t *testing.T) map[string]storage.Store {
 	out := map[string]storage.Store{"memory": storage.NewMemory()}
-	url := os.Getenv("RESPY_TEST_DATABASE_URL")
+	url := os.Getenv("REOPENEDSPY_TEST_DATABASE_URL")
 	if url == "" {
 		return out
 	}

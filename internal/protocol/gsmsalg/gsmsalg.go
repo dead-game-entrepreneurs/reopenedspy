@@ -6,7 +6,7 @@ package gsmsalg
 import (
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype1"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype1"
 )
 
 // Response answers challenge with the game's secret key; enctype 1 and 2 are

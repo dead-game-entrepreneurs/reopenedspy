@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // importer holds what earlier tables imported, so later rows can be checked
-// against re-spy's uniqueness rules and references without the store.
+// against ReOpenedSpy's uniqueness rules and references without the store.
 type importer struct {
 	ctx   context.Context
 	store Store // nil in a dry run
@@ -303,7 +303,7 @@ func (im *importer) persistData(r *rowReader, t *TableResult) error {
 		t.skip("profile not imported")
 		return nil
 	case len(data) == 0:
-		t.skip("empty data (re-spy stores no empty slot)")
+		t.skip("empty data (ReOpenedSpy stores no empty slot)")
 		return nil
 	case im.persist[k]:
 		t.skip("duplicate slot")

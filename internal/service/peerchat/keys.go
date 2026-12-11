@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/peerchat"
 )
 
 // injectedKeys are channel keys computed from the channel itself; SETCHANKEY

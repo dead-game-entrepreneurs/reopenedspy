@@ -1,13 +1,13 @@
 # What was ported
 
-re-spy ports the server side of the [OpenSpy](https://github.com/openspy)
+ReOpenedSpy ports the server side of the [OpenSpy](https://github.com/openspy)
 organization. Upstream ran each service as its own process talking through
-Redis, RabbitMQ, an HTTP web backend, MySQL and MongoDB; re-spy is one
+Redis, RabbitMQ, an HTTP web backend, MySQL and MongoDB; ReOpenedSpy is one
 process with PostgreSQL. Redis state became in-memory state under a runtime
 lock, AMQP messages became direct calls through small interfaces, and
 web-backend calls became storage calls or calls into the accounts service.
 
-| Upstream | re-spy | Notes |
+| Upstream | ReOpenedSpy | Notes |
 | --- | --- | --- |
 | openspy-core `qr`, qr.service | `internal/service/qr`, `registry` | [qr](services/qr.md#upstream) |
 | openspy-core `serverbrowsing` | `internal/service/sb` | [sb](services/sb.md#upstream) |
@@ -19,7 +19,7 @@ web-backend calls became storage calls or calls into the accounts service.
 | openspy-core `FESL`, `core/SSL`; web backend FESL | `internal/service/fesl`, `internal/protocol/sslv3` | [fesl](services/fesl.md#upstream) |
 | openspy-core `utmaster`, `utmaster.xml` | `internal/service/utmaster`, `internal/games/ut200{3,4}` | [utmaster](services/utmaster.md#upstream) |
 | webservices, bf2142-stella_stats, bf2142-snapshot-processor, os-gamestats-web, gsa-motd-web | `internal/service/web`, `internal/games/bf2142/stats` | [web](services/web.md#upstream) |
-| OpenSpy's MySQL data (GameTracker, KeyMaster, Peerchat) | `cmd/respy-import-openspy` | [import](import.md) |
+| OpenSpy's MySQL data (GameTracker, KeyMaster, Peerchat) | `cmd/reopenedspy-import-openspy` | [import](import.md) |
 | web backend `sql/Gamemaster.sql`, `new_games.sql`, `thps_lobbies_tmp.sql` | `internal/catalog/*.tsv` | converted by `tools/convert_catalog.py`; three corrupt rows repaired |
 
 ## Not ported

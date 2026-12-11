@@ -14,10 +14,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gp"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/accounts"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gp"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/accounts"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 func newService(t *testing.T, opts accounts.Options) *accounts.Service {

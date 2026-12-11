@@ -1,5 +1,5 @@
-// Command respy runs re-spy, the GameSpy revival server: the services enabled
-// by RESPY_SERVICES and the health listener. Configuration comes from RESPY_*
+// Command reopenedspy runs ReOpenedSpy, the GameSpy revival server: the services enabled
+// by REOPENEDSPY_SERVICES and the health listener. Configuration comes from REOPENEDSPY_*
 // environment variables.
 package main
 
@@ -14,10 +14,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/app"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/server"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/app"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/server"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // databaseStartupTimeout bounds connecting and migrating.
@@ -42,7 +42,7 @@ func main() {
 	}
 	cfg, err := app.LoadConfig(os.LookupEnv)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "respy: configuration:", err)
+		fmt.Fprintln(os.Stderr, "reopenedspy: configuration:", err)
 		os.Exit(2)
 	}
 	log := app.NewLogger(os.Stdout, cfg.LogLevel)
@@ -65,7 +65,7 @@ func main() {
 	store, err := storage.OpenPostgres(startup, cfg.DatabaseURL)
 	switch {
 	case errors.Is(err, storage.ErrDatabaseURL):
-		log.Error("database configuration invalid", "reason", "RESPY_DATABASE_URL does not parse")
+		log.Error("database configuration invalid", "reason", "REOPENEDSPY_DATABASE_URL does not parse")
 		os.Exit(2)
 	case err != nil && startup.Err() == context.DeadlineExceeded:
 		log.Error("database unavailable", "reason", "not ready within "+databaseStartupTimeout.String())

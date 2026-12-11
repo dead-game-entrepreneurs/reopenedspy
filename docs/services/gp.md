@@ -1,7 +1,7 @@
 # GP (Presence)
 
 Package `internal/service/gp`, wire helpers in `internal/protocol/gp`.
-Listener: TCP 29900 (`RESPY_GP_PORT`), runtime `presence` (shared with
+Listener: TCP 29900 (`REOPENEDSPY_GP_PORT`), runtime `presence` (shared with
 [search](search.md)). Accounts come from the [account service](accounts.md).
 
 ## Role
@@ -9,7 +9,7 @@ Listener: TCP 29900 (`RESPY_GP_PORT`), runtime `presence` (shared with
 GameSpy Presence: login, account and profile commands, buddy and block
 lists, buddy messages and buddy status. Upstream ran several GP processes
 that talked over AMQP (`presence.core`/`presence.buddies`) and stored
-status in Redis; re-spy keeps every GP connection in one runtime and tells
+status in Redis; ReOpenedSpy keeps every GP connection in one runtime and tells
 buddies directly (the "hub": `broadcast`, `deliver`, `online` in `gp.go`).
 
 ## Wire format
@@ -93,8 +93,8 @@ a profile is offline when its last connection leaves.
 | Option | Default | Proposed setting |
 | --- | --- | --- |
 | `KeepAlive` | 60 s | |
-| `IdleTimeout` | 6 h (upstream: none) | `RESPY_GP_IDLE_TIMEOUT` |
-| `OfflineMessages` | 50 per profile; negative disables | `RESPY_GP_OFFLINE_MESSAGES` |
+| `IdleTimeout` | 6 h (upstream: none) | `REOPENEDSPY_GP_IDLE_TIMEOUT` |
+| `OfflineMessages` | 50 per profile; negative disables | `REOPENEDSPY_GP_OFFLINE_MESSAGES` |
 
 ## Logging
 
@@ -129,7 +129,7 @@ Differences on purpose:
   request (upstream deleted every request to the authorizer and accepted
   any `fromprofileid` while one existed).
 - **Revoke and delete.** Upstream sent the revoke message to the revoker
-  and also sent one on `delbuddy`; re-spy sends `\bm\6` to the profile that
+  and also sent one on `delbuddy`; ReOpenedSpy sends `\bm\6` to the profile that
   lost the revoker from its list, and `delbuddy` is silent.
 - **Blocks.** Blocked-by lists load at login (upstream only learned of
   blocks made while online); blocking a profile no longer adds it to the

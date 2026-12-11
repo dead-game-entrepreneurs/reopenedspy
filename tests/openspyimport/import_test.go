@@ -13,15 +13,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/openspyimport"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/openspyimport"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
-// stores is a Memory store and, with RESPY_TEST_DATABASE_URL, a PostgreSQL
+// stores is a Memory store and, with REOPENEDSPY_TEST_DATABASE_URL, a PostgreSQL
 // store on a fresh schema.
 func stores(t *testing.T) map[string]storage.Store {
 	out := map[string]storage.Store{"memory": storage.NewMemory()}
-	url := os.Getenv("RESPY_TEST_DATABASE_URL")
+	url := os.Getenv("REOPENEDSPY_TEST_DATABASE_URL")
 	if url == "" {
 		return out
 	}
@@ -135,7 +135,7 @@ func TestImport(t *testing.T) {
 			}
 			assert.Contains(t, out, "gametracker.users")
 			assert.Contains(t, out, "columns not read: lastip")
-			assert.Contains(t, out, "gametracker: tables not imported (no place in re-spy): sessions")
+			assert.Contains(t, out, "gametracker: tables not imported (no place in ReOpenedSpy): sessions")
 
 			// New rows get IDs above the imported ones.
 			u, err := s.CreateUser(ctx, storage.User{Email: "new@mail", PasswordMD5: "x"})
@@ -186,7 +186,7 @@ func checkCounts(t *testing.T, res *openspyimport.Result, dry bool) {
 
 	pd := res.Table("persist_data")
 	assert.Equal(t, 2, pd.Imported)
-	assert.Equal(t, map[string]int{"duplicate slot": 1, "empty data (re-spy stores no empty slot)": 1,
+	assert.Equal(t, map[string]int{"duplicate slot": 1, "empty data (ReOpenedSpy stores no empty slot)": 1,
 		"profile not imported": 1}, pd.Skipped)
 	assert.Equal(t, map[string]int{"no modification time (set to 1970-01-01)": 1}, pd.Notes)
 	pkd := res.Table("persist_keyed_data")

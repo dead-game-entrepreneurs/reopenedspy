@@ -16,11 +16,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gscert"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/soapxml"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/gscert"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/soapxml"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // NS is the competition namespace of requests and responses.

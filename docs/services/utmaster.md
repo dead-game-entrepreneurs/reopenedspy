@@ -292,7 +292,7 @@ server's own ID or 1234).
 ## Retail tests
 
 All behavior here is read from upstream code; none has been checked against
-a retail game in re-spy.
+a retail game in ReOpenedSpy.
 
 - UT2004 (build 3369) client: login, `VERIFIED`, server list with and
   without filters, MOTD, community news.

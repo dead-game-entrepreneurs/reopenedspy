@@ -11,9 +11,9 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/registry"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
 )
 
 // CountryResolver maps a server's IP to an ISO country code or "" (upstream:

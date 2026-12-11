@@ -1,17 +1,17 @@
 #!/bin/sh
 # Runs the Go toolchain in the pinned golang image (no local Go install needed).
 # Usage: scripts/go test ./...
-# The race detector needs cgo: RESPY_GO_IMAGE=golang:1.27.4 scripts/go test -race ./...
+# The race detector needs cgo: REOPENEDSPY_GO_IMAGE=golang:1.27.4 scripts/go test -race ./...
 set -eu
 cd "$(dirname "$0")/.."
-image="${RESPY_GO_IMAGE:-golang:1.27.4-alpine}"
+image="${REOPENEDSPY_GO_IMAGE:-golang:1.27.4-alpine}"
 # Docker creates a new cache volume root-owned; hand it to the user once.
-if ! docker volume inspect respy-gocache >/dev/null 2>&1; then
-  docker volume create respy-gocache >/dev/null
-  docker run --rm --security-opt label=disable -v respy-gocache:/cache "$image" chown "$(id -u):$(id -g)" /cache
+if ! docker volume inspect reopenedspy-gocache >/dev/null 2>&1; then
+  docker volume create reopenedspy-gocache >/dev/null
+  docker run --rm --security-opt label=disable -v reopenedspy-gocache:/cache "$image" chown "$(id -u):$(id -g)" /cache
 fi
 exec docker run --rm -i --security-opt label=disable -u "$(id -u):$(id -g)" \
   -v "$PWD":/src -w /src \
-  -v respy-gocache:/cache -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod \
-  -e GOFLAGS=-buildvcs=false -e RESPY_TEST_LOG \
+  -v reopenedspy-gocache:/cache -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod \
+  -e GOFLAGS=-buildvcs=false -e REOPENEDSPY_TEST_LOG \
   "$image" go "$@"

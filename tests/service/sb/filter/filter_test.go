@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/sb/filter"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/sb/filter"
 )
 
 func match(f string, kv map[string]string) bool { return filter.Parse(f).Match(kv) }

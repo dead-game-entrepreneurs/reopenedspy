@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/openspyimport/mysqldump"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/openspyimport/mysqldump"
 )
 
 func open(t *testing.T, text string) *mysqldump.Dump {

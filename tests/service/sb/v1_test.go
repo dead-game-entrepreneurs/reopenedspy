@@ -10,11 +10,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype1"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype2"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gsmsalg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/sb"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype1"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gsmsalg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/sb"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 // dialV1 reads the \basic\\secure\ greeting and returns the challenge.

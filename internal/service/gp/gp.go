@@ -13,12 +13,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gp"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/kv"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/accounts"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gp"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/kv"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/accounts"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Accounts is what GP needs from the account service (*accounts.Service).

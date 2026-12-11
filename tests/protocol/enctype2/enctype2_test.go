@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/enctype2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/enctype2"
 )
 
 // Vector from an independent transliteration of upstream gutil.cpp

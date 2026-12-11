@@ -11,10 +11,10 @@ import (
 	"net/netip"
 	"time"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/relay"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/relay"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
 )
 
 // Defaults for Options.

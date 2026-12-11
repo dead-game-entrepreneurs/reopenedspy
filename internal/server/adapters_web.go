@@ -6,11 +6,11 @@ import (
 	"strconv"
 	"time"
 
-	bfstats "github.com/dead-game-entrepreneurs/re-spy/internal/games/bf2142/stats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/accounts"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/auth"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/gsa"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	bfstats "github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/accounts"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/auth"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/gsa"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // webAccounts fits the accounts service to the web services' interfaces:

@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/gp"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/gp"
 )
 
 // Known answers below were computed independently from upstream's formulas

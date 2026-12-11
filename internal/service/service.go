@@ -1,4 +1,4 @@
-// Package service is the framework re-spy's services are built on. A Runtime
+// Package service is the framework ReOpenedSpy's services are built on. A Runtime
 // is one group of cooperating services (for example QR and server browsing)
 // with one state lock, Runtime.Mu, released only around storage calls and
 // socket writes. docs/architecture.md describes it.
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // Access is the process-wide resource policy (internal/app.AccessPolicy).

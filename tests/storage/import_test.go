@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
-// The Import* methods serve cmd/respy-import-openspy (docs/import.md).
+// The Import* methods serve cmd/reopenedspy-import-openspy (docs/import.md).
 func TestImportMethods(t *testing.T) {
 	for name, s := range accountStores(t) {
 		t.Run(name, func(t *testing.T) {

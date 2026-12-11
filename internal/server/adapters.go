@@ -6,16 +6,16 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/catalog"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/accounts"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/fesl"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/gp"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/gstats"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/peerchat"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/registry"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/utmaster"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/storage"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/accounts"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/fesl"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/gp"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/gstats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 // The adapters below fit the shared accounts service and storage to each

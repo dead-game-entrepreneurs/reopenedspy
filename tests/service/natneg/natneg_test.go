@@ -10,13 +10,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	nn "github.com/dead-game-entrepreneurs/re-spy/internal/protocol/natneg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/natneg"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/relay"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/stats"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/nattest"
-	"github.com/dead-game-entrepreneurs/re-spy/tests/support/servicetest"
+	nn "github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/natneg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/natneg"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/relay"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/stats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/nattest"
+	"github.com/dead-game-entrepreneurs/reopenedspy/tests/support/servicetest"
 )
 
 const wait = 3 * time.Second

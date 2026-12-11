@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"unicode/utf8"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service/web/soapxml"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/soapxml"
 )
 
 // NS is the response namespace.

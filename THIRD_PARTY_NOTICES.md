@@ -2,7 +2,7 @@
 
 ## OpenSpy
 
-re-spy is a Go port of [OpenSpy](https://github.com/openspy) by its
+ReOpenedSpy is a Go port of [OpenSpy](https://github.com/openspy) by its
 maintainer and contributors: openspy-core (C++), openspy-web-backend (C#),
 qr.service and natneg-helper (Go), webservices (Python),
 bf2142-stella_stats, os-gamestats-web and gsa-motd-web (JavaScript) and
@@ -11,13 +11,13 @@ behavior and the game catalog (converted from OpenSpy's Gamemaster
 database) were ported from them. [What was ported](docs/upstream.md) lists
 the correspondence and the deliberate differences.
 
-The OpenSpy repositories carry no license file. re-spy is licensed under
+The OpenSpy repositories carry no license file. ReOpenedSpy is licensed under
 the GNU General Public License, version 3 (see [LICENSE](LICENSE)); record
 the OpenSpy maintainer's permission for that here before publishing.
 
 ## Go modules in the image
 
-The container image contains the `respy` binary, built from this repository
+The container image contains the `reopenedspy` binary, built from this repository
 and these modules:
 
 | Module | License |

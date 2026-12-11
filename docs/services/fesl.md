@@ -15,7 +15,7 @@ the account's entitlements (game features at login, object inventory on
 request).
 
 One FESL service serves one title: upstream ran one process per title, each
-with its own port and `OPENSPY_FESL_*` settings. In re-spy each title is a
+with its own port and `OPENSPY_FESL_*` settings. In ReOpenedSpy each title is a
 `fesl.Service` in its own runtime with its own listener, wrapped in SSL.
 
 ## Listener and transport
@@ -121,7 +121,7 @@ Every packet (upstream `FESLPeer.h`, `FESLPeer.cpp`):
   expiration dates come from `gmtime` (zone `GMT`), inventory dates from
   `localtime` on upstream's UTC hosts (zone `UTC`, `Options.InventoryZone`).
 - Packets are limited to 16 KiB (upstream's read size). Upstream had no
-  multi-packet (`size`/`data` base64 chunk) support and neither does re-spy.
+  multi-packet (`size`/`data` base64 chunk) support and neither does ReOpenedSpy.
 
 ### Errors
 
@@ -133,7 +133,7 @@ errors (21) add `errorContainer.0.fieldName` and `errorContainer.0.fieldError`.
 | 21 | custom field error (`Account.EmailAddress`, `Account.ScreenName`) |
 | 99 | system error |
 | 101 | no account found with the specified name |
-| 121 | too many unauthorized login attempts (re-spy: rate limit) |
+| 121 | too many unauthorized login attempts (ReOpenedSpy: rate limit) |
 | 122 | password does not match |
 | 160 | account (name) exists |
 | 182 | no error (the success reply of AddSubAccount and NuAddPersona) |
@@ -274,10 +274,10 @@ openspy-web-backend `Controllers/FESL/*`, `Repository/GameFeatureRepository.cs`,
 Intentional differences:
 
 - **Transport.** Upstream used OpenSSL (SSL 3.0 at the time, later TLS only);
-  re-spy implements SSL 3.0 itself and can hand TLS clients to crypto/tls.
+  ReOpenedSpy implements SSL 3.0 itself and can hand TLS clients to crypto/tls.
   SSL 2.0 (Medal of Honor: Pacific Assault) is not supported.
 - **Framing.** Upstream treated each socket read as exactly one packet;
-  re-spy frames by the header length, so split or coalesced packets work.
+  ReOpenedSpy frames by the header length, so split or coalesced packets work.
 - **Body parsing.** A value runs to the end of its line; upstream cut it at
   a second `=`.
 - **Entitlements.** Upstream's backend returned hard-coded entitlements for
@@ -286,23 +286,23 @@ Intentional differences:
   which its backend ignored).
 - **TIDs.** GetObjectInventory's reply carried an uninitialized TID
   upstream; it carries the request's. After `encryptedInfo`, upstream read
-  `TID` from the decrypted string (so dropped it); re-spy uses the
+  `TID` from the decrypted string (so dropped it); ReOpenedSpy uses the
   request's.
 - **NuLogin.** Upstream's email login sent no profile lookup, so the
   backend created no session: `lkey` and `displayName` were empty and
-  `profileId` 0. re-spy returns the account profile and a session key.
+  `profileId` 0. ReOpenedSpy returns the account profile and a session key.
 - **NuAddPersona** replied `TXN=AddSubAccount` upstream (wrong callback);
   it replies `TXN=NuAddPersona`.
 - **NuLoginPersona** for an unknown persona got no reply upstream; it gets
   101 like LoginSubAccount.
 - **UpdateAccount** treated a missing `email` key as an empty e-mail and
-  wrote it; re-spy changes only fields that are sent. Upstream also left its
+  wrote it; ReOpenedSpy changes only fields that are sent. Upstream also left its
   cached e-mail stale after an e-mail-only change.
 - **Rate limit.** Logins are subject to the process's per-IP authentication
   limit; refused attempts get 121.
 - **Duplicate logins.** Upstream's driver closed (fsys Goodbye) a connection
   whose user, profile and session key matched a new session's; the key never
-  matches a new session's, so it never fired. Nothing is closed in re-spy.
+  matches a new session's, so it never fired. Nothing is closed in ReOpenedSpy.
 - **Not logged in.** As upstream, account commands do not check for a login;
   they act on user ID 0, which the accounts service rejects.
 - **Countries** come from the embedded table, sorted by name with a

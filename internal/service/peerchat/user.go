@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dead-game-entrepreneurs/re-spy/internal/protocol/peerchat"
-	"github.com/dead-game-entrepreneurs/re-spy/internal/service"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/peerchat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service"
 )
 
 // Operator privileges (upstream tasks.h EOperPrivileges).

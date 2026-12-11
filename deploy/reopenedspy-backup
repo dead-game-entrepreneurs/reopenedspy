@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Daily private PostgreSQL backup (cron: /etc/cron.d/respy-backup); installed as
-# ~/respy-service/bin/backup and keeps the 14 newest dumps (docs/deployment.md).
+# Daily private PostgreSQL backup (cron: /etc/cron.d/reopenedspy-backup); installed as
+# ~/reopenedspy-service/bin/backup and keeps the 14 newest dumps (docs/deployment.md).
 set -euo pipefail
 umask 077
 base=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -18,16 +18,16 @@ staging=$(mktemp -d "$base/backups/.partial.XXXXXXXX")
 trap 'rm -rf -- "$staging"' EXIT
 # The bundled database is dumped in its container; an external one with the
 # pg-client container, using the game service's URL and password.
-services=$("$base/bin/respy" config --services)
+services=$("$base/bin/reopenedspy" config --services)
 if grep -qx postgres <<< "$services"; then
-  "$base/bin/respy" exec -T postgres pg_dump -U respy -d respy -Fc > "$staging/respy.dump"
-  "$base/bin/respy" exec -T postgres pg_restore --list < "$staging/respy.dump" > /dev/null
+  "$base/bin/reopenedspy" exec -T postgres pg_dump -U reopenedspy -d reopenedspy -Fc > "$staging/reopenedspy.dump"
+  "$base/bin/reopenedspy" exec -T postgres pg_restore --list < "$staging/reopenedspy.dump" > /dev/null
 else
-  "$base/bin/respy" run --rm --no-deps -T pg-client sh -c 'exec pg_dump -d "$RESPY_DATABASE_URL" -Fc' \
-    > "$staging/respy.dump"
-  "$base/bin/respy" run --rm --no-deps -T pg-client pg_restore --list < "$staging/respy.dump" > /dev/null
+  "$base/bin/reopenedspy" run --rm --no-deps -T pg-client sh -c 'exec pg_dump -d "$REOPENEDSPY_DATABASE_URL" -Fc' \
+    > "$staging/reopenedspy.dump"
+  "$base/bin/reopenedspy" run --rm --no-deps -T pg-client pg_restore --list < "$staging/reopenedspy.dump" > /dev/null
 fi
-chmod 600 "$staging/respy.dump"
+chmod 600 "$staging/reopenedspy.dump"
 mv -- "$staging" "$base/backups/$stamp"
 python3 - "$base/backups" <<'PY'
 from pathlib import Path

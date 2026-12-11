@@ -134,7 +134,8 @@ staged files, so `git add` new files before running it.
 Tests use testify. Suites that test a package through its public API live in
 `tests/`; unit tests of internals sit next to the code. CI runs formatting,
 vet, the race-detector suite against PostgreSQL, the publication audit, and a
-Compose start-up check with a wire-level smoke test. A push to `main` that
+Compose start-up check with a wire-level smoke test, with the bundled
+PostgreSQL and with an external one. A push to `main` that
 passes it is deployed automatically, which restarts the game service
 ([automatic deployment](docs/deployment.md#automatic-deployment)).
 

@@ -124,16 +124,20 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: 50m
-        max-file: "5"
+        max-size: 10m
+        max-file: "3"
 
-  # A PostgreSQL client for dumps and restores of an external database, run
-  # on demand: docker compose run --rm -T pg-client (docs/deployment.md).
+  # A throwaway PostgreSQL 18 client with the game service's own database URL
+  # and password, for bin/backup, the deploy script's dump and restores:
+  #   docker compose run --rm --no-deps -T pg-client \
+  #     sh -c 'exec pg_dump -d "$REOPENEDSPY_DATABASE_URL" -Fc' > reopenedspy.dump
   pg-client:
     image: postgres:18
-    profiles: [pg-client]
     network_mode: host
+    profiles: [pg-client]
+    user: postgres
     read_only: true
+    # A restore writes its generated SQL here before running it.
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

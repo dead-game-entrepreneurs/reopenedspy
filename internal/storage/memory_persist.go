@@ -74,6 +74,38 @@ func (m *memPersist) SetPersistValues(_ context.Context, k PersistKey, values []
 	return now, nil
 }
 
+func (m *memPersist) ImportPersistData(_ context.Context, k PersistKey, d PersistData) (bool, error) {
+	if len(d.Data) == 0 {
+		return false, ErrInvalid
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if _, ok := m.data[k]; ok {
+		return false, nil
+	}
+	m.data[k] = PersistData{Data: slices.Clone(d.Data), Modified: d.Modified.UTC()}
+	return true, nil
+}
+
+func (m *memPersist) ImportPersistValue(_ context.Context, k PersistKey, v PersistValue) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	slot := m.values[k]
+	if slot == nil {
+		slot = map[string]PersistValue{}
+		m.values[k] = slot
+	}
+	if _, ok := slot[v.Key]; ok {
+		return false, nil
+	}
+	value := slices.Clone(v.Value)
+	if value == nil {
+		value = []byte{}
+	}
+	slot[v.Key] = PersistValue{Key: v.Key, Value: value, Modified: v.Modified.UTC()}
+	return true, nil
+}
+
 func (m *memPersist) CreateGameSnapshot(_ context.Context, gameID, profileID int, ip string) (int64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

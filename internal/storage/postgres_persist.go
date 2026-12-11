@@ -85,6 +85,27 @@ func (p *Postgres) SetPersistValues(ctx context.Context, k PersistKey, values []
 	return now, err
 }
 
+func (p *Postgres) ImportPersistData(ctx context.Context, k PersistKey, d PersistData) (bool, error) {
+	if len(d.Data) == 0 {
+		return false, ErrInvalid
+	}
+	tag, err := p.pool.Exec(ctx, `INSERT INTO persist_data (profileid, gameid, persist_type, data_index, data, modified)
+		VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
+		k.ProfileID, k.GameID, k.Type, k.Index, d.Data, d.Modified.UTC())
+	return err == nil && tag.RowsAffected() > 0, err
+}
+
+func (p *Postgres) ImportPersistValue(ctx context.Context, k PersistKey, v PersistValue) (bool, error) {
+	if v.Value == nil {
+		v.Value = []byte{}
+	}
+	tag, err := p.pool.Exec(ctx, `INSERT INTO persist_keyed_data
+		(profileid, gameid, persist_type, data_index, key_name, key_value, modified)
+		VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
+		k.ProfileID, k.GameID, k.Type, k.Index, v.Key, v.Value, v.Modified.UTC())
+	return err == nil && tag.RowsAffected() > 0, err
+}
+
 func (p *Postgres) CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip string) (int64, error) {
 	var id int64
 	err := p.pool.QueryRow(ctx, `INSERT INTO game_snapshots (gameid, profileid, ip, created)

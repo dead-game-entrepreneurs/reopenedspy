@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"cmp"
 	"context"
 	"slices"
 	"strings"
@@ -127,4 +128,41 @@ func (m *memPeerchat) DeletePeerchatOper(_ context.Context, profileID int) error
 	}
 	delete(m.opers, profileID)
 	return nil
+}
+
+func (m *memPeerchat) ImportPeerchatUsermode(_ context.Context, um PeerchatUsermode) (bool, error) {
+	um, err := normalizeUsermode(um)
+	if err != nil || um.ID <= 0 {
+		return false, ErrInvalid
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	i, found := slices.BinarySearchFunc(m.usermodes, um.ID,
+		func(o PeerchatUsermode, id int64) int { return cmp.Compare(o.ID, id) })
+	if found {
+		return false, nil
+	}
+	m.usermodes = slices.Insert(m.usermodes, i, copyUsermode(um))
+	m.nextMode = max(m.nextMode, um.ID)
+	return true, nil
+}
+
+func (m *memPeerchat) ImportPeerchatChanprops(_ context.Context, p PeerchatChanprops) (bool, error) {
+	p, err := normalizeChanprops(p)
+	if err != nil || p.ID <= 0 {
+		return false, ErrInvalid
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	i, found := slices.BinarySearchFunc(m.chanprops, p.ID,
+		func(o PeerchatChanprops, id int64) int { return cmp.Compare(o.ID, id) })
+	if found {
+		return false, nil
+	}
+	if slices.ContainsFunc(m.chanprops, func(o PeerchatChanprops) bool { return o.ChannelMask == p.ChannelMask }) {
+		return false, ErrConflict
+	}
+	m.chanprops = slices.Insert(m.chanprops, i, p)
+	m.nextProps = max(m.nextProps, p.ID)
+	return true, nil
 }

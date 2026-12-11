@@ -414,3 +414,74 @@ func acctForeignKey(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == "23503"
 }
+
+func (p *Postgres) AnyUsers(ctx context.Context) (bool, error) {
+	var found bool
+	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM users)`).Scan(&found)
+	return found, err
+}
+
+func (p *Postgres) ImportUser(ctx context.Context, u User) (bool, error) {
+	if u.ID <= 0 {
+		return false, ErrInvalid
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback(ctx)
+	tag, err := tx.Exec(ctx, `INSERT INTO users (id, email, password_md5, partnercode, publicmask, videocard1ram,
+		videocard2ram, cpuspeed, cpubrandid, connectionid, connectionspeed, hasnetwork, email_verified, deleted,
+		created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, coalesce($15, now()))
+		ON CONFLICT (id) DO NOTHING`,
+		u.ID, foldName(u.Email), u.PasswordMD5, u.PartnerCode, u.PublicMask, u.VideoCard1RAM, u.VideoCard2RAM,
+		u.CPUSpeed, u.CPUBrandID, u.ConnectionID, u.ConnectionSpeed, u.HasNetwork, u.EmailVerified, u.Deleted,
+		nullTime(u.CreatedAt))
+	if _, ok := uniqueViolation(err); ok {
+		return false, ErrConflict
+	}
+	if err != nil || tag.RowsAffected() == 0 {
+		return false, err
+	}
+	if err := acctBumpIdentity(ctx, tx, "users"); err != nil {
+		return false, err
+	}
+	return true, tx.Commit(ctx)
+}
+
+func (p *Postgres) ImportProfile(ctx context.Context, pr Profile) (bool, error) {
+	if pr.ID <= 0 {
+		return false, ErrInvalid
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback(ctx)
+	var partner int
+	err = tx.QueryRow(ctx, `SELECT partnercode FROM users WHERE id = $1`, pr.UserID).Scan(&partner)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, ErrNotFound
+	}
+	if err != nil {
+		return false, err
+	}
+	args := append([]any{pr.ID, pr.UserID, partner, pr.Admin, pr.Deleted, nullTime(pr.CreatedAt)},
+		acctProfileArgs(pr)...)
+	vals := "$1, $2, $3, $4, $5, coalesce($6, now())"
+	for i := 7; i <= len(args); i++ {
+		vals += ", $" + strconv.Itoa(i)
+	}
+	tag, err := tx.Exec(ctx, `INSERT INTO profiles (id, userid, partnercode, admin, deleted, created_at, `+
+		acctProfileMutable+`) VALUES (`+vals+`) ON CONFLICT (id) DO NOTHING`, args...)
+	if _, ok := uniqueViolation(err); ok {
+		return false, ErrConflict
+	}
+	if err != nil || tag.RowsAffected() == 0 {
+		return false, err
+	}
+	if err := acctBumpIdentity(ctx, tx, "profiles"); err != nil {
+		return false, err
+	}
+	return true, tx.Commit(ctx)
+}

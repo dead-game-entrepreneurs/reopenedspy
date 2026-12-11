@@ -72,6 +72,15 @@ type Accounts interface {
 	// TakeOfflineMessages returns and deletes a profile's pending messages,
 	// oldest first.
 	TakeOfflineMessages(ctx context.Context, to int64) ([]OfflineMessage, error)
+
+	// AnyUsers reports whether a user exists, deleted users included.
+	AnyUsers(ctx context.Context) (bool, error)
+	// ImportUser inserts u with its ID, Deleted and CreatedAt (zero: now); false
+	// when the ID exists. ErrConflict: a live user has the email and partner.
+	ImportUser(ctx context.Context, u User) (bool, error)
+	// ImportProfile inserts p with its ID, Admin, Deleted and CreatedAt, for any
+	// user (ErrNotFound: none); false when the ID exists. ErrConflict as Create.
+	ImportProfile(ctx context.Context, p Profile) (bool, error)
 }
 
 // AnyPartner matches every partner code in lookups.

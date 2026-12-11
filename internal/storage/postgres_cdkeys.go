@@ -150,3 +150,50 @@ func (p *Postgres) CDKeyValid(ctx context.Context, gameID int, keyOrHash string)
 	}
 	return err == nil, err
 }
+
+func (p *Postgres) ImportCDKey(ctx context.Context, k CDKey) (bool, error) {
+	if k.ID <= 0 {
+		return false, ErrInvalid
+	}
+	if err := cdkeyValidate(k.GameID, k.Key); err != nil {
+		return false, err
+	}
+	if k.Hash == "" {
+		k.Hash = CDKeyHash(k.Key)
+	}
+	var inserted bool
+	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO cdkeys (id, gameid, cdkey, cdkey_md5, inserted_by_user)
+			VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING`,
+			k.ID, k.GameID, k.Key, cdkeyNormalHash(k.Hash), k.InsertedByUser)
+		if _, ok := uniqueViolation(err); ok {
+			return ErrConflict
+		}
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		inserted = true
+		return acctBumpIdentity(ctx, tx, "cdkeys")
+	})
+	return inserted && err == nil, err
+}
+
+func (p *Postgres) ImportProfileCDKey(ctx context.Context, id, cdkeyID int64, profileID int) (bool, error) {
+	if id <= 0 {
+		return false, ErrInvalid
+	}
+	var inserted bool
+	err := pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO profile_cdkeys (id, cdkey_id, profileid) VALUES ($1, $2, $3)
+			ON CONFLICT (id) DO NOTHING`, id, cdkeyID, profileID)
+		if acctForeignKey(err) {
+			return ErrNotFound
+		}
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		inserted = true
+		return acctBumpIdentity(ctx, tx, "profile_cdkeys")
+	})
+	return inserted && err == nil, err
+}

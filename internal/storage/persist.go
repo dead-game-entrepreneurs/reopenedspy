@@ -20,6 +20,12 @@ type Persist interface {
 	// SetPersistValues creates or replaces each value (Modified is ignored)
 	// and returns their modification time; ErrInvalid when values is empty.
 	SetPersistValues(ctx context.Context, k PersistKey, values []PersistValue) (time.Time, error)
+	// ImportPersistData stores a blob with its modification time unless the
+	// slot has one, reporting whether it did; empty data is ErrInvalid.
+	ImportPersistData(ctx context.Context, k PersistKey, d PersistData) (bool, error)
+	// ImportPersistValue stores one keyed value with its modification time
+	// unless the slot has that key; it reports whether it stored v.
+	ImportPersistValue(ctx context.Context, k PersistKey, v PersistValue) (bool, error)
 
 	// CreateGameSnapshot starts a snapshot and returns its ID.
 	CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip string) (int64, error)

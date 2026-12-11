@@ -44,3 +44,4 @@ coverage.out
 /.aws/
 /.codex/
 /.claude/
+/secrets/

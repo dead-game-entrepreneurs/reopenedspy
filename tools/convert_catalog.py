@@ -54,10 +54,14 @@ for path in src.split(','):
 def clean(s):
     assert '\t' not in s and '\n' not in s, s
     return s
+# Games OpenSpy marked unavailable that ReOpenedSpy serves (see docs/upstream.md).
+ENABLED = {'coldwinter'}
 with open(out_games, 'w', encoding='utf-8') as f:
     f.write('# id\tgamename\tsecretkey\tqueryport\tbackendflags\tdisabledservices\tdescription\tkeylist\tkeytypelist\n')
     for gid in sorted(games):
         r = games[gid]
+        if r['gamename'] in ENABLED:
+            r['disabledservices'] = 0
         for k in ('keylist','keytypelist'):
             v = r[k]
             if '\\' in v and '\0' in v:

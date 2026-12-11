@@ -314,7 +314,7 @@ This page is generated: after changing the catalog, run
 | Codename: Eagle | `cneagle` | 100 |
 | Codename: Outbreak | `cnoutbreak` | 486 |
 | Codename: Outbreak Demo | `cnoutbreakd` | 494 |
-| Cold Winter (temporarily unavailable) | `coldwinter` | 847 |
+| Cold Winter | `coldwinter` | 847 |
 | Colin McRae Rally 4 (PC) | `cmr4pc` | 931 |
 | Colin McRae Rally 4 Demo (PC) | `cmr4pcd` | 933 |
 | Colin McRae Rally 5 PC | `cmr5pc` | 1045 |

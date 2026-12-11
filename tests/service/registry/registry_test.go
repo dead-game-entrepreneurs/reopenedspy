@@ -72,6 +72,13 @@ func TestEventOrderAndReport(t *testing.T) {
 	assert.Equal(t, 3, title.PlayersOnline)
 	assert.Equal(t, 3, title.PlayersInLobbies, "players on a hosted server are in a game")
 
+	for value, want := range map[string]bool{"1": true, "True": true, "0": false, "False": false, "": false} {
+		srv.Keys["haspass"] = value
+		r = stats.NewReport()
+		reg.Report(r)
+		assert.Equal(t, want, r.Title("gmtest", "TEST", "pc").Lobbies[0].Attributes["password"], "haspass %q", value)
+	}
+
 	// A server shutting down is no longer a hosted game.
 	srv.Keys["gamemode"] = "exiting"
 	r = stats.NewReport()

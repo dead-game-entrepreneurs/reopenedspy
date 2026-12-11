@@ -204,7 +204,8 @@ Intentional differences:
 - `\newgame\` before `\auth\` creates no snapshot (upstream looked up game 0).
 - Snapshot updates store `completed` and read it back; upstream wrote
   `completed` but read `complete`.
-- Completed snapshots go to `Deps.Processor` instead of RabbitMQ.
+- Completed snapshots go to `Deps.Processor` instead of RabbitMQ; the
+  BF2142 and Black Hawk Down processors poll stored snapshots instead.
 - Connections idle for `IdleTimeout` are closed; upstream kept them forever.
 - Authentication proofs are rate limited per IP (access policy).
 

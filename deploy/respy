@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs Docker Compose for the deployed release; installed as ~/respy-service/bin/respy.
+set -euo pipefail
+base=$(cd -- "$(dirname -- "$0")/.." && pwd)
+# An env file without COMPOSE_PROFILES predates the postgres profile: keep the
+# bundled database (docs/deployment.md#using-an-external-postgresql).
+if ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?COMPOSE_PROFILES[[:space:]]*[=:]' "$base/shared/.env"; then
+  export COMPOSE_PROFILES=${COMPOSE_PROFILES-postgres}
+fi
+exec docker compose --project-name respy --env-file "$base/shared/.env" \
+  -f "$base/current/compose.yaml" -f "$base/shared/compose.local.yaml" "$@"

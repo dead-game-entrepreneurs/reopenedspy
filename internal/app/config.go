@@ -36,7 +36,7 @@ var Services = []string{ServiceQR, ServiceSB, ServiceNatNeg, ServiceGP, ServiceS
 type Port struct {
 	// Env is the variable that sets it, Service the service that owns it.
 	Env, Service, Proto string
-	Default         int
+	Default             int
 }
 
 // Ports lists every fixed listener: the clients dial these well-known ports,

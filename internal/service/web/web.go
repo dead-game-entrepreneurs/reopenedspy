@@ -117,6 +117,9 @@ var (
 	SakeHosts        = []string{"*.sake.gamespy.com"}
 	MOTDHosts        = []string{"motd.gamespy.com", "*.motd.gamespy.com", "gamespyarcade.com", "www.gamespyarcade.com", "www.gamespyid.com", "webservices.gamespyid.com"}
 	StellaHosts      = []string{"stella.prod.gamespy.com"}
+	// GameStatsHosts serve the per-game stats sites (Mortal Kombat asks
+	// gamestats.gamespy.com/<gamename>/...); the MOTD hosts serve them too.
+	GameStatsHosts = []string{"gamestats.gamespy.com", "*.gamestats.gamespy.com"}
 )
 
 // DefaultRoutes routes the upstream nginx host names to h.
@@ -133,7 +136,7 @@ func DefaultRoutes(h Handlers) []Route {
 	add("sake", SakeHosts, nil, h.Sake)
 	add("gsa", MOTDHosts, nil, h.GSA)
 	if h.GameStats != nil {
-		add("gamestats", MOTDHosts, h.GameStats.Prefixes(), h.GameStats)
+		add("gamestats", append(append([]string{}, MOTDHosts...), GameStatsHosts...), h.GameStats.Prefixes(), h.GameStats)
 	}
 	add("stella", StellaHosts, nil, h.Stella)
 	return out

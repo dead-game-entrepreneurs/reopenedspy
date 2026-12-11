@@ -52,6 +52,8 @@ func TestMuxRoutesByHostAndPath(t *testing.T) {
 		{"thugps2.motd.gamespy.com", "/thug/hs_at.txt", "stats"},
 		{"www.gamespyarcade.com", "/mkdeceptionps2/GetHOFStats.asp", "stats"},
 		{"www.gamespyarcade.com", "/software/services/index.aspx", "gsa"},
+		{"gamestats.gamespy.com", "/mkarmps2/GetServerInfo.asp", "stats"},
+		{"mkarmps2.gamestats.gamespy.com", "/mkarmps2/GetPlayerStats.asp", "stats"},
 		{"auth.pubsvs.gamespy.com", "/", "404"},
 		{"unknown.example", "/", "404"},
 	} {

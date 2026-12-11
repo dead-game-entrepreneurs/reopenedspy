@@ -36,7 +36,7 @@ default.
 | `REOPENEDSPY_NATNEG_SKIP_ERT` | `false` | Skip the reachability tests |
 | `REOPENEDSPY_RELAY_MODE` | `direct` (relay off, as OpenSpy) | `relay`, `adaptive` or `direct` ([relay](services/relay.md)) |
 | `REOPENEDSPY_RELAY_ADVERTISE_IP`, `REOPENEDSPY_RELAY_BIND_IP` | the advertise and bind addresses | Relay addresses |
-| `REOPENEDSPY_RELAY_FIRST_PORT`, `REOPENEDSPY_RELAY_LAST_PORT` | 30700, 30899 | Relay pool |
+| `REOPENEDSPY_RELAY_FIRST_PORT`, `REOPENEDSPY_RELAY_LAST_PORT` | 23000, 23199 | Relay pool |
 | `REOPENEDSPY_RELAY_IDLE_TIMEOUT` | `60s` | Releases an idle relayed pair |
 
 ## Presence, stats and chat

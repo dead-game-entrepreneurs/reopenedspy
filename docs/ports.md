@@ -12,7 +12,7 @@ in the host firewall (and any provider firewall) for the services you run.
 | 28910 | TCP | server browsing v2 | `REOPENEDSPY_SB_V2_PORT` |
 | 27901 | UDP | NAT negotiation | `REOPENEDSPY_NATNEG_PORT` |
 | 27902 | UDP | NAT negotiation port probe | `REOPENEDSPY_NATNEG_PORT_PROBE_PORT` (0 off) |
-| 30700-30899 | UDP | relay pool, only with `REOPENEDSPY_RELAY_MODE=relay` or `adaptive` | `REOPENEDSPY_RELAY_FIRST_PORT`, `REOPENEDSPY_RELAY_LAST_PORT` |
+| 23000-23199 | UDP | relay pool, only with `REOPENEDSPY_RELAY_MODE=relay` or `adaptive` | `REOPENEDSPY_RELAY_FIRST_PORT`, `REOPENEDSPY_RELAY_LAST_PORT` |
 | 29900 | TCP | GP | `REOPENEDSPY_GP_PORT` |
 | 29901 | TCP | search | `REOPENEDSPY_SEARCH_PORT` |
 | 29920 | TCP | gstats | `REOPENEDSPY_GSTATS_PORT` |

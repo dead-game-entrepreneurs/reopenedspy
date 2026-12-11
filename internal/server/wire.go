@@ -179,8 +179,8 @@ func (p *process) wireNatNeg(w *wiring) error {
 	}
 	opts := natneg.Options{Mode: mode, SkipERT: w.set.boolean("REOPENEDSPY_NATNEG_SKIP_ERT", false)}
 	var deps natneg.Deps
-	first := w.set.integer("REOPENEDSPY_RELAY_FIRST_PORT", 30700, 1024, 65535)
-	last := w.set.integer("REOPENEDSPY_RELAY_LAST_PORT", 30899, 1024, 65535)
+	first := w.set.integer("REOPENEDSPY_RELAY_FIRST_PORT", 23000, 1024, 65535)
+	last := w.set.integer("REOPENEDSPY_RELAY_LAST_PORT", 23199, 1024, 65535)
 	pool := strconv.Itoa(first) + "-" + strconv.Itoa(last)
 	if mode == relay.ModeDirect {
 		rt.Log.Info("connectivity", "mode", string(mode), "relay", "off")

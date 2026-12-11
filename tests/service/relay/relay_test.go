@@ -47,13 +47,13 @@ func lease(t *testing.T, rt *service.Runtime, r *relay.Relay, game string, a, b 
 
 func TestConfigValidate(t *testing.T) {
 	ok := relay.Config{Bind: netip.MustParseAddr("0.0.0.0"), Address: netip.MustParseAddr("192.0.2.10"),
-		First: 30700, Last: 30899}
+		First: 23000, Last: 23199}
 	require.NoError(t, ok.Validate())
 	for name, c := range map[string]relay.Config{
-		"wildcard address": {Bind: ok.Bind, Address: netip.MustParseAddr("0.0.0.0"), First: 30700, Last: 30701},
-		"ipv6 address":     {Bind: ok.Bind, Address: netip.MustParseAddr("2001:db8::1"), First: 30700, Last: 30701},
+		"wildcard address": {Bind: ok.Bind, Address: netip.MustParseAddr("0.0.0.0"), First: 23000, Last: 30701},
+		"ipv6 address":     {Bind: ok.Bind, Address: netip.MustParseAddr("2001:db8::1"), First: 23000, Last: 30701},
 		"privileged":       {Bind: ok.Bind, Address: ok.Address, First: 1000, Last: 1001},
-		"one port":         {Bind: ok.Bind, Address: ok.Address, First: 30700, Last: 30700},
+		"one port":         {Bind: ok.Bind, Address: ok.Address, First: 23000, Last: 23000},
 		"too many":         {Bind: ok.Bind, Address: ok.Address, First: 30000, Last: 30000 + relay.MaxPorts},
 	} {
 		require.Error(t, c.Validate(), name)

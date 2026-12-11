@@ -48,10 +48,16 @@ here they read the record at publish time, after the reply to the game.
 ## Stats
 
 `Report` (also `qr.Service.Report`) lists every server that is not deleted
-as a lobby of its catalog game: ID `server-<id>`, players from `numplayers`,
-maximum from `maxplayers`, game type from `gametype`, map from `mapname`,
-state `playing` when `gamemode` contains "playing", otherwise `waiting`.
-Hostnames and addresses are never reported.
+as a hosted game of its catalog game: ID `server-<id>`, players from
+`numplayers`, maximum from `maxplayers`, game type from `gametype`, map from
+`mapname`, state `playing` when `gamemode` contains "playing" (such as
+`closedplaying`), otherwise `waiting` (such as `openstaging`), attribute
+`version` from `gamever` and `password` (true unless the value is empty or
+`0`) from `password` or `haspass`. A server whose `gamemode` is `exiting` is
+left out. Its players count as in a game. Hostnames, player rows, other keys
+and addresses are never reported. Games that send their map or mode as
+numbered keys (Midnight Club 3: `city`, `type`) report neither until the
+numbers are matched to names in a retail test ([retail tests](../retail-tests.md)).
 
 ## Upstream
 

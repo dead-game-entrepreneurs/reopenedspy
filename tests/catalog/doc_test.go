@@ -4,7 +4,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -17,45 +16,17 @@ import (
 
 var update = flag.Bool("update", false, "rewrite docs/games.md from the catalog")
 
-// platforms in page order; each game goes to the first whose pattern
-// matches its description or gamename, and untagged games are PC titles.
-var platforms = []struct {
-	name        string
-	description *regexp.Regexp
-	gamename    *regexp.Regexp
-}{
-	{"PlayStation 2", regexp.MustCompile(`(?i)\bps2\b`), regexp.MustCompile(`ps2`)},
-	{"PlayStation 3", regexp.MustCompile(`(?i)\bps3\b|\bpsn\b`), regexp.MustCompile(`ps3`)},
-	{"PlayStation Portable", regexp.MustCompile(`(?i)\bpsp\b`), regexp.MustCompile(`psp`)},
-	{"Xbox 360", regexp.MustCompile(`(?i)xbox ?360|\bx360\b|\b360\b`), regexp.MustCompile(`x360|xbox360`)},
-	{"Xbox", regexp.MustCompile(`(?i)\bxbox\b`), nil},
-	{"GameCube", regexp.MustCompile(`(?i)gamecube|\(gc\)`), nil},
-	{"Wii", regexp.MustCompile(`(?i)\bwii`), regexp.MustCompile(`wii`)},
-	{"Nintendo DS", regexp.MustCompile(`(?i)\bdsi?(ware)?\b|\bnds\b`), nil},
-	{"Mobile (iPhone, Android)", regexp.MustCompile(`(?i)iphone|ipod|\bios\b|android`), regexp.MustCompile(`iphone|android`)},
-	{"Mac", regexp.MustCompile(`(?i)\bmac\b`), nil},
-}
-
-func platformOf(g *catalog.Game) string {
-	for _, p := range platforms {
-		if p.description.MatchString(g.Description) || p.gamename != nil && p.gamename.MatchString(g.Name) {
-			return p.name
-		}
-	}
-	return "PC"
-}
-
 // gamesDoc renders docs/games.md, the player-facing list of supported games
 // grouped by platform.
 func gamesDoc(c *catalog.Catalog) string {
 	byPlatform := map[string][]*catalog.Game{}
 	for _, g := range c.Games() {
-		p := platformOf(g)
+		p := g.Platform().Heading
 		byPlatform[p] = append(byPlatform[p], g)
 	}
-	order := []string{"PC"}
-	for _, p := range platforms {
-		order = append(order, p.name)
+	order := []string{catalog.PC.Heading}
+	for _, p := range catalog.Platforms {
+		order = append(order, p.Heading)
 	}
 	var b strings.Builder
 	b.WriteString("# Supported games\n\n")

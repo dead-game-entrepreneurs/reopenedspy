@@ -18,3 +18,6 @@ candidate). Record results there, with the game, disc or build, and date.
 - [Web services](services/web.md#retail-tests)
 - [Black Hawk Down leaderboards](games/blkhwkdnps2/leaderboards.md#retail-tests):
   the reply format and the server's merit and rank
+- [Server stats](services/registry.md#stats): the names behind games' numbered
+  settings, such as Midnight Club 3's `city` and `type` (observed in a retail
+  heartbeat on 2026-12-11: `gamemode` `openstaging`, `city` 3, `type` 4)

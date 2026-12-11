@@ -250,24 +250,36 @@ func (r *Registry) Purge(now time.Time, ttl time.Duration) []*Server {
 	return gone
 }
 
-// Report lists every listed server as a lobby: counts and settings only.
+// Report lists every listed server as a hosted game: counts and settings
+// only, never hostnames, player names or addresses (docs/services/registry.md#stats).
 func (r *Registry) Report(rep *stats.Report) {
 	for _, s := range r.All() {
-		if s.Deleted || s.Game == nil {
+		mode := strings.ToLower(s.Keys["gamemode"])
+		if s.Deleted || s.Game == nil || mode == "exiting" {
 			continue
 		}
 		l := stats.Lobby{
-			ID:       "server-" + strconv.Itoa(s.ID),
-			State:    stats.Waiting,
-			Players:  kvreader.Atoi(s.Keys["numplayers"]),
-			GameType: stats.Text(s.Keys["gametype"]),
-			Map:      stats.Text(s.Keys["mapname"]),
+			ID:         "server-" + strconv.Itoa(s.ID),
+			State:      stats.Waiting,
+			Players:    kvreader.Atoi(s.Keys["numplayers"]),
+			GameType:   stats.Text(s.Keys["gametype"]),
+			Map:        stats.Text(s.Keys["mapname"]),
+			Attributes: map[string]any{},
 		}
 		if v, ok := s.Keys["maxplayers"]; ok {
 			l.MaxPlayers = stats.Int(kvreader.Atoi(v))
 		}
-		if strings.Contains(strings.ToLower(s.Keys["gamemode"]), "playing") {
+		if strings.Contains(mode, "playing") {
 			l.State = stats.Playing
+		}
+		if v := stats.Text(s.Keys["gamever"]); v != nil {
+			l.Attributes["version"] = *v
+		}
+		for _, k := range []string{"password", "haspass"} {
+			if v, ok := s.Keys[k]; ok {
+				l.Attributes["password"] = v != "" && v != "0"
+				break
+			}
 		}
 		rep.Lobby(s.Game.Name, l)
 	}

@@ -1,0 +1,18 @@
+# Retail tests
+
+Nothing in re-spy has yet been checked against a retail game. Each service
+page ends with a **Retail tests** section listing its unverified claims,
+labelled by evidence (read from upstream code, read from client code, or a
+candidate). Record results there, with the game, disc or build, and date.
+
+- [QR](services/qr.md#retail-tests) and [server browsing](services/sb.md#retail-tests)
+- [NAT negotiation](services/natneg.md#retail-tests) and the [relay](services/relay.md#retail-tests):
+  most important is whether games accept a relay endpoint in CONNECT
+- [Accounts](services/accounts.md#retail-tests), [GP](services/gp.md#retail-tests),
+  [search](services/search.md#retail-tests)
+- [gstats](services/gstats.md#retail-tests) (notably which games send a
+  password proof in `\authp\`) and [CD key](services/cdkey.md#retail-tests)
+- [Peerchat](services/peerchat.md#retail-tests)
+- [FESL](services/fesl.md#retail-tests): which certificate unpatched BF2142 accepts
+- [UT master](services/utmaster.md#retail-tests)
+- [Web services](services/web.md#retail-tests)

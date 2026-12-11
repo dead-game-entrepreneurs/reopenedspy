@@ -28,6 +28,8 @@ func TestEmbeddedCatalog(t *testing.T) {
 	assert.Equal(t, catalog.Unavailable, un.Availability)
 	tmp, _ := c.ByName("tempunavail")
 	assert.Equal(t, catalog.TemporarilyUnavailable, tmp.Availability)
+	cw, _ := c.ByName("coldwinter")
+	assert.Equal(t, catalog.Available, cw.Availability, "OpenSpy disabled it; players reach the lobby again")
 
 	groups := c.Groups(706)
 	require.NotEmpty(t, groups)

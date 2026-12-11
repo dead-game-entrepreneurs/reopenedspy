@@ -20,7 +20,7 @@ web-backend calls became storage calls or calls into the accounts service.
 | openspy-core `utmaster`, `utmaster.xml` | `internal/service/utmaster`, `internal/games/ut200{3,4}` | [utmaster](services/utmaster.md#upstream) |
 | webservices, bf2142-stella_stats, bf2142-snapshot-processor, os-gamestats-web, gsa-motd-web | `internal/service/web`, `internal/games/bf2142/stats` | [web](services/web.md#upstream) |
 | OpenSpy's MySQL data (GameTracker, KeyMaster, Peerchat) | `cmd/reopenedspy-import-openspy` | [import](import.md) |
-| web backend `sql/Gamemaster.sql`, `new_games.sql`, `thps_lobbies_tmp.sql` | `internal/catalog/*.tsv` | converted by `tools/convert_catalog.py`; three corrupt rows repaired |
+| web backend `sql/Gamemaster.sql`, `new_games.sql`, `thps_lobbies_tmp.sql` | `internal/catalog/*.tsv` | converted by `tools/convert_catalog.py`; three corrupt rows repaired; Cold Winter (`coldwinter`), "temporarily unavailable" upstream, is served |
 
 ## Not ported
 

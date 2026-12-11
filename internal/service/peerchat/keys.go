@@ -99,6 +99,9 @@ func handleSetCKey(_ context.Context, so *Service, u *user, f []string) {
 		tm.keys.set(p.Key, p.Value)
 	}
 	u.applyKeys()
+	// Channel keys are game state (flags, ranks), not chat text.
+	u.s.Log.Debug("peerchat channel keys set", "channel", c.name, "target", t.nick, "keys", peerchat.Format(pairs),
+		"members", len(c.members))
 	if b := broadcastKeys(pairs); len(b) > 0 {
 		text := c.name + " " + t.nick + " BCAST :" + peerchat.Format(b)
 		for _, m := range c.sorted() {

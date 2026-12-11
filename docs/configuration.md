@@ -75,7 +75,7 @@ default.
 | `REOPENEDSPY_WEB_SAKE_MAX_FILE` | 16 MiB | SAKE upload limit |
 | `REOPENEDSPY_WEB_GSA_PRODUCT_ID`, `REOPENEDSPY_WEB_GSA_STATIC_DIR` | 60, unset | GameSpy Arcade product and download files |
 | `REOPENEDSPY_BF2142_STATS`, `REOPENEDSPY_BF2142_STATS_POLL` | `true`, `30s` | BF2142 stats site and snapshot processing |
-| `REOPENEDSPY_BHD_NEWS`, `REOPENEDSPY_BHD_NEWS_DIR` | `true`, unset (built-in welcome) | Black Hawk Down ANNOUNCEMENTS, from `YYYY-MM-DD-name.txt` files in the directory ([announcements.md](games/blkhwkdnps2/announcements.md)) |
+| `REOPENEDSPY_BHD_NEWS` | `true` | Black Hawk Down ANNOUNCEMENTS, from messages stored with `reopenedspy-news` (a built-in welcome when a game has none; [announcements.md](games/blkhwkdnps2/announcements.md)) |
 | `REOPENEDSPY_BHD_STATS` | `true` | Black Hawk Down leaderboards, rank slots and snapshot processing ([leaderboards.md](games/blkhwkdnps2/leaderboards.md)) |
 | `REOPENEDSPY_SNAPSTATS_POLL` | `30s` (else `REOPENEDSPY_BHD_STATS_POLL`) | Sweep for gstats snapshots the [stats processor](services/snapstats.md) was not pushed |
 

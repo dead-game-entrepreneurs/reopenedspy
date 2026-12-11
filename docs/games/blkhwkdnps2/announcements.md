@@ -67,23 +67,39 @@ the built-in text appears, as it did before the host resolved at all.
 
 ## Server
 
-`blkhwkdnps2.News` answers both games and every language with the same
-messages:
+`blkhwkdnps2.News` serves each game's messages from the `news` table
+(`storage.News`, migration `0008_news.sql`), read on every request, so a
+change shows at the next fetch without a restart. Black Hawk Down's paths
+read game 1135's messages, Team Sabre's game 1401's; the language is ignored.
 
-- The list is `<n>,<YYYY-MM-DD>,msg<n>.txt` per message, newest first, with
-  CRLF and a `#` comment line.
-- Each `msg<n>.txt` is UTF-16LE with a BOM, CRLF converted to LF.
-- With no `REOPENEDSPY_BHD_NEWS_DIR`, the one message is a built-in welcome
-  (`Welcome`).
-- With a directory, every file named `YYYY-MM-DD-<name>.txt` (name: letters,
-  digits, `-`, `_`) is a message dated by its name, its UTF-8 contents
-  trimmed. The newest 32 are kept. A directory without such files stops the
-  server at startup. Files are read once at startup.
+- The list is `<id>,<YYYY-MM-DD>,msg<id>.txt` per message, newest date first
+  (then newest ID), at most 32, with CRLF and a `#` comment line.
+- `msg<id>.txt` is that game's message as UTF-16LE with a BOM, CRLF stored
+  as LF; another game's ID is a 404.
+- A game with no messages gets the built-in welcome (`Welcome`), listed as
+  `1,<date>,msg0.txt`.
+- A storage failure answers 500 (the game shows nothing new).
+
+### Managing messages
+
+`reopenedspy-news`, in the game service image, uses the server's database
+settings (`REOPENEDSPY_DATABASE_URL`, `PGPASSWORD`):
+
+```
+docker compose exec game-service /reopenedspy-news list   -game blkhwkdnps2
+docker compose exec game-service /reopenedspy-news add    -game blkhwkdnps2 -game blkhwkdntsps2 \
+    -date 2026-12-20 -text $'WEEKEND EVENT\nRanked servers all weekend.'
+docker compose exec -T game-service /reopenedspy-news add -game blkhwkdnps2 -file - < event.txt
+docker compose exec game-service /reopenedspy-news remove -game blkhwkdnps2 -id 3
+```
+
+`-game` takes catalog gamenames and may be repeated on `add` (one message per
+game). `-date` defaults to today (UTC); the first line of the text is the
+list's headline. Keep to ASCII and Latin-1 (see the retail tests).
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `REOPENEDSPY_BHD_NEWS` | `true` | Serve the announcement host |
-| `REOPENEDSPY_BHD_NEWS_DIR` | unset | Message files (inside the container, e.g. under `/secrets`) |
 
 DNS must point `www.novalogic.com` (and `novalogic.com`) at the reverse
 proxy, which forwards it like the GameSpy web hosts

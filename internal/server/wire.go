@@ -460,14 +460,8 @@ func (p *process) wireWeb(w *wiring) error {
 	statsPages := map[string]http.Handler{}
 	var extra []web.Route
 	if w.set.boolean("REOPENEDSPY_BHD_NEWS", true) {
-		var msgs []blkhwkdnps2.Message
-		if dir := w.set.str("REOPENEDSPY_BHD_NEWS_DIR", ""); dir != "" {
-			if msgs, err = blkhwkdnps2.LoadNews(dir); err != nil {
-				return fmt.Errorf("REOPENEDSPY_BHD_NEWS_DIR: %w", err)
-			}
-		}
 		extra = append(extra, web.Route{Name: "blkhwkdnps2-news", Hosts: blkhwkdnps2.NewsHosts,
-			Handler: blkhwkdnps2.NewNews(rt.Log, msgs)})
+			Handler: blkhwkdnps2.NewNews(rt.Log, p.o.Store)})
 	}
 	if w.set.boolean("REOPENEDSPY_BHD_STATS", true) {
 		for _, site := range blkhwkdnps2.Sites {

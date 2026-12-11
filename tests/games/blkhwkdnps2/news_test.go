@@ -1,11 +1,10 @@
 package blkhwkdnps2_test
 
 import (
+	"context"
 	"encoding/binary"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -16,6 +15,7 @@ import (
 
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/blkhwkdnps2"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
 type listEntry struct {
@@ -64,10 +64,10 @@ func wide(t *testing.T, b []byte) string {
 	return string(utf16.Decode(u))
 }
 
-func serveNews(t *testing.T, msgs []blkhwkdnps2.Message) http.Handler {
+func serveNews(t *testing.T, store blkhwkdnps2.NewsStore) http.Handler {
 	t.Helper()
 	routes := web.DefaultRoutes(web.Handlers{Extra: []web.Route{
-		{Name: "news", Hosts: blkhwkdnps2.NewsHosts, Handler: blkhwkdnps2.NewNews(nil, msgs)}}})
+		{Name: "news", Hosts: blkhwkdnps2.NewsHosts, Handler: blkhwkdnps2.NewNews(nil, store)}}})
 	return web.NewMux(nil, routes...)
 }
 
@@ -80,17 +80,18 @@ func get(t *testing.T, h http.Handler, url string) (int, []byte) {
 	return rec.Code, rec.Body.Bytes()
 }
 
+const (
+	bhdList = "http://www.novalogic.com/rebellion/am/bhdannounce.txt"
+	tsList  = "http://www.novalogic.com/rebellion/teamsabre/am/msglist.txt"
+)
+
 func TestNewsWelcome(t *testing.T) {
-	h := serveNews(t, nil)
-	for _, list := range []string{
-		"http://www.novalogic.com/rebellion/am/bhdannounce.txt",
-		"http://www.novalogic.com/rebellion/en/bhdannounce.txt",
-		"http://www.novalogic.com/rebellion/teamsabre/am/msglist.txt",
-	} {
+	h := serveNews(t, storage.NewMemory())
+	for _, list := range []string{bhdList, "http://www.novalogic.com/rebellion/en/bhdannounce.txt", tsList} {
 		code, body := get(t, h, list)
 		require.Equal(t, http.StatusOK, code, list)
 		entries := parseList(t, string(body))
-		require.Equal(t, []listEntry{{1, 11 + 11*31 - 1 + 2026*400, "msg1.txt"}}, entries, list)
+		require.Equal(t, []listEntry{{1, 11 + 11*31 - 1 + 2026*400, "msg0.txt"}}, entries, list)
 
 		base := list[:strings.LastIndexByte(list, '/')+1]
 		code, body = get(t, h, base+entries[0].file)
@@ -101,7 +102,8 @@ func TestNewsWelcome(t *testing.T) {
 	}
 	for _, missing := range []string{
 		"http://www.novalogic.com/rebellion/am/msg2.txt",
-		"http://www.novalogic.com/rebellion/am/msg01.txt",
+		"http://www.novalogic.com/rebellion/am/msg00.txt",
+		"http://www.novalogic.com/rebellion/am/msg-1.txt",
 		"http://www.novalogic.com/rebellion/eula_unicode_am.txt",
 		"http://www.novalogic.com/other/am/bhdannounce.txt",
 		"http://www.novalogic.com/rebellion/teamsabre/am/bhdannounce.txt",
@@ -111,30 +113,36 @@ func TestNewsWelcome(t *testing.T) {
 	}
 }
 
-func TestNewsDirectory(t *testing.T) {
-	dir := t.TempDir()
-	write := func(name, body string) {
-		require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644))
+func TestNewsFromTheStore(t *testing.T) {
+	ctx := context.Background()
+	store := storage.NewMemory()
+	add := func(game int, day int, body string) int64 {
+		m, err := store.AddNews(ctx, storage.NewsMessage{GameID: game, Published: time.Date(2026, 12, day, 0, 0, 0, 0, time.UTC), Body: body})
+		require.NoError(t, err)
+		return m.ID
 	}
-	write("2026-12-01-servers.txt", "SERVER LIST\r\nTwo ranked servers are up.\r\n")
-	write("2026-12-20-event.txt", "WEEKEND EVENT\nDouble the fun. Café rules apply.")
-	write("notes.md", "ignored")
-	msgs, err := blkhwkdnps2.LoadNews(dir)
-	require.NoError(t, err)
-	require.Len(t, msgs, 2)
-	require.Equal(t, time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC), msgs[0].Date, "newest first")
+	servers := add(blkhwkdnps2.GameID, 1, "SERVER LIST\r\nTwo ranked servers are up.")
+	event := add(blkhwkdnps2.GameID, 20, "WEEKEND EVENT\nDouble the fun. Café rules apply.")
+	ts := add(blkhwkdnps2.TeamSabreGameID, 5, "TEAM SABRE NIGHT")
+	h := serveNews(t, store)
 
-	h := serveNews(t, msgs)
-	code, body := get(t, h, "http://www.novalogic.com/rebellion/am/bhdannounce.txt")
-	require.Equal(t, http.StatusOK, code)
+	_, body := get(t, h, bhdList)
 	entries := parseList(t, string(body))
 	require.Len(t, entries, 2)
+	require.Equal(t, "msg"+strconv.FormatInt(event, 10)+".txt", entries[0].file, "newest first")
 	require.Greater(t, entries[0].date, entries[1].date)
-	_, body = get(t, h, "http://www.novalogic.com/rebellion/am/msg1.txt")
+	_, body = get(t, h, "http://www.novalogic.com/rebellion/am/"+entries[0].file)
 	require.Equal(t, "WEEKEND EVENT\nDouble the fun. Café rules apply.", wide(t, body))
-	_, body = get(t, h, "http://www.novalogic.com/rebellion/am/msg2.txt")
-	require.Equal(t, "SERVER LIST\nTwo ranked servers are up.", wide(t, body), "CRLF normalized, trimmed")
+	_, body = get(t, h, "http://www.novalogic.com/rebellion/am/msg"+strconv.FormatInt(servers, 10)+".txt")
+	require.Equal(t, "SERVER LIST\nTwo ranked servers are up.", wide(t, body), "CRLF stored as LF")
 
-	_, err = blkhwkdnps2.LoadNews(t.TempDir())
-	require.Error(t, err, "an empty directory is a configuration mistake")
+	_, body = get(t, h, tsList)
+	require.Equal(t, []listEntry{{int(ts), 5 + 11*31 - 1 + 2026*400, "msg" + strconv.FormatInt(ts, 10) + ".txt"}}, parseList(t, string(body)))
+	code, _ := get(t, h, "http://www.novalogic.com/rebellion/am/msg"+strconv.FormatInt(ts, 10)+".txt")
+	require.Equal(t, http.StatusNotFound, code, "Team Sabre's message is not Black Hawk Down's")
+
+	// Changes show at once: no restart.
+	require.NoError(t, store.DeleteNews(ctx, blkhwkdnps2.TeamSabreGameID, ts))
+	_, body = get(t, h, tsList)
+	require.Equal(t, "msg0.txt", parseList(t, string(body))[0].file, "back to the welcome")
 }

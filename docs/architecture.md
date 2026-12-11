@@ -89,6 +89,7 @@ PostgreSQL and memory implementations and one migration:
 | peerchat | `0004_peerchat.sql` | usermodes, chanprops, operators |
 | fesl | `0005_fesl.sql` | entitlements, object inventory |
 | sake | `0006_sake.sql` | web services: SAKE records, competition, stats sites |
+| news | `0008_news.sql` | operator messages games fetch (announcements, MOTDs), managed with `reopenedspy-news` |
 
 Profile and user IDs can be set on insert so an import of OpenSpy's
 database keeps the IDs games stored. Passwords are kept as their hex MD5,

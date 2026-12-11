@@ -7,6 +7,7 @@
 //	peerchat.go  peerchat usermodes, channel properties, operators (0004)
 //	fesl.go      EA FESL entitlements and inventory (0005)
 //	sake.go      web services: SAKE storage, competition (0006)
+//	news.go      announcements and MOTDs games fetch (0008)
 //
 // PostgreSQL is the production store; Memory serves tests and quick runs.
 package storage
@@ -32,4 +33,5 @@ type Store interface {
 	Peerchat
 	FESL
 	Sake
+	News
 }

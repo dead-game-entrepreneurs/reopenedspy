@@ -203,12 +203,20 @@ func (f *Service) authenticate(ctx context.Context, p *peer, txn string, t int, 
 		return Login{}, false
 	}
 	if err != nil {
-		p.s.Log.Info("fesl login rejected", "name", req.UniqueNick+req.Email, "reason", err.Error())
+		method := "uniquenick"
+		if req.Email != "" {
+			method = "email" // NuLogin; the address itself is never logged
+		}
+		p.s.Log.Info("fesl login rejected", "method", method, "uniquenick", req.UniqueNick, "reason", err.Error())
 		f.webError(p, wire.TypeAcct, txn, t, err)
 		return Login{}, false
 	}
 	p.loggedIn, p.sessionKey, p.user, p.account = true, login.SessionKey, login.User, login.Profile
-	p.s.Identify(req.UniqueNick + req.Email)
+	name := login.Profile.UniqueNick
+	if name == "" {
+		name = login.Profile.Nick
+	}
+	p.s.Identify(name)
 	p.s.Log.Info("fesl login accepted", "user_id", login.User.ID, "profile_id", login.Profile.ID, "txn", txn)
 	return login, true
 }

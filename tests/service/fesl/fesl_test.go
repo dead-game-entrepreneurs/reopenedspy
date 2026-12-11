@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"strings"
 	"sync"
@@ -181,8 +182,16 @@ type harness struct {
 }
 
 func setup(t *testing.T, edit func(*fesl.Options)) *harness {
+	return setupLogged(t, edit, nil)
+}
+
+// setupLogged is setup with the runtime logging to log (when not nil).
+func setupLogged(t *testing.T, edit func(*fesl.Options), log *slog.Logger) *harness {
 	h := &harness{t: t, acct: newAccounts(), store: storage.NewMemory()}
 	h.rt = servicetest.Runtime(t, "fesl-bf2142", h.store)
+	if log != nil {
+		h.rt.Log = log
+	}
 	h.rt.Now = func() time.Time { return now }
 	opts := bf2142.FESLOptions()
 	opts.MessagingHost, opts.MessagingPort = "messaging.test", 13505
@@ -402,6 +411,43 @@ func TestNuFlow(t *testing.T) {
 	c.expect(wire.TypeAcct, 4, fmt.Sprintf("TXN=NuLoginPersona\nTID=4\nlkey=0123456789abcdef01234567\nprofileId=%d\nuserId=%d\n", pid+2, uid))
 	c.send(wire.TypeAcct, "TXN=NuLoginPersona\nTID=5\nname=Ghost\n")
 	c.expect(wire.TypeAcct, 5, "TXN=NuLoginPersona\nTID=5\nerrorContainer=[]\nerrorCode=101\n")
+}
+
+// lockedBuffer collects log output written from the serving goroutines.
+type lockedBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (l *lockedBuffer) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.Write(p)
+}
+
+func (l *lockedBuffer) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.String()
+}
+
+func TestNuLoginLogsNoEmail(t *testing.T) {
+	var logs lockedBuffer
+	h := setupLogged(t, nil, slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	h.acct.addUser("nu@example", "pw", "NuAccount", "Hero")
+	c := h.dial()
+	c.send(wire.TypeAcct, "TXN=NuLogin\nTID=1\nnuid=nu@example\npassword=wrong\n")
+	c.expect(wire.TypeAcct, 1, "TXN=NuLogin\nTID=1\nerrorContainer=[]\nerrorCode=122\n")
+	c.send(wire.TypeAcct, "TXN=NuLogin\nTID=2\nnuid=nu@example\npassword=pw\n")
+	c.recv()
+	c.send(wire.TypeAcct, "TXN=NuGetPersonas\nTID=3\n")
+	c.recv()
+
+	out := logs.String()
+	require.Contains(t, out, `msg="fesl login rejected" conn=`)
+	require.Contains(t, out, "method=email")
+	require.Contains(t, out, "user=NuAccount")
+	require.NotContains(t, out, "nu@example")
 }
 
 func TestAccountManagement(t *testing.T) {

@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+reviews:
+  profile: assertive
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+  auto_approvals:
+    enabled: false
+  path_instructions:
+    - path: "**/*.go"
+      instructions: |
+        Follow docs/architecture.md and AGENTS.md. Flag concrete correctness,
+        compatibility, security, and test gaps. Prefer idiomatic Go, clear
+        ownership, small consumer-side interfaces, wrapped errors where context
+        matters, bounded I/O, and cancellation and cleanup on every exit path.
+        Check races and lock order: runtime state is guarded by
+        service.Runtime.Mu, released only around storage calls and socket
+        writes, and handlers re-check what they depend on afterwards. Keep
+        shared behavior in internal/service/<name> and a game's quirks in
+        internal/games/<slug> or catalog data; shared services must not check
+        a gamename. Flag new or edited handwritten code comments longer than
+        two lines; put longer protocol rationale in docs/services/<name>.md or
+        docs/games/<slug>/ and link to it.
+    - path: "{cmd/**,internal/**}"
+      instructions: |
+        Check input and frame bounds, session and game authorization, and safe
+        defaults. Logging follows docs/logging.md: client IPs and account names
+        are expected in logs, one info line per meaningful event, packet flows
+        at debug; flag passwords, password hashes, login proofs, e-mail
+        addresses, message text, CD keys, keys, cipher material or tickets in
+        logs, code or fixtures. For persistence changes, check parameterized
+        queries, one migration per storage domain change numbered without gaps,
+        transaction boundaries, and retried writes.
+    - path: "{tests/**,internal/**/*_test.go,cmd/**/*_test.go}"
+      instructions: |
+        Tests use testify (require by default, assert only where a test keeps
+        going on purpose). Suites that use only a package's public API belong
+        in tests/ mirroring the source path; only tests of unexported internals
+        stay next to the code. Flag identifiers exported only for tests, except
+        in a package's export_test.go.
+    - path: "{internal/service/{natneg,relay,qr,sb}/**,internal/server/**,compose.yaml,.env.example,docs/services/natneg.md,docs/services/relay.md,docs/ports.md,docs/retail-tests.md}"
+      instructions: |
+        NAT negotiation must keep working as OpenSpy's did, since games rely on
+        it to connect players directly. The natneg relay is off by default
+        (REOPENEDSPY_RELAY_MODE defaults to direct, as OpenSpy never relayed)
+        until a retail test shows a game accepts relay endpoints; do not flag
+        that default. Flag any change that turns the relay on by default
+        without that evidence in docs/retail-tests.md. For forwarding changes,
+        check admitted peers, source and destination ports, shared public IPs
+        and CGNAT, expiry, and failure cleanup. Relay pools and listener ports
+        follow docs/ports.md and must not overlap other services' ranges.
+    - path: "{.env.example,compose.yaml,Dockerfile,deploy/**,.github/workflows/**,scripts/**}"
+      instructions: |
+        Check that changed settings agree across code, Compose, .env.example,
+        docs/configuration.md, docs/ports.md and the README. Client-facing
+        examples use documentation addresses (192.0.2.0/24, 198.51.100.0/24,
+        203.0.113.0/24). Check loopback-only database, health and web
+        listeners, least privilege, credential handling, and isolation of test
+        stacks from live services.
+  pre_merge_checks:
+    custom_checks:
+      - name: Evidence for protocol claims
+        mode: warning
+        instructions: |
+          Apply this check when the PR changes wire behavior of a GameSpy
+          service or a game's hooks; pass other changes as not applicable.
+          Each new protocol claim must be labelled as read from upstream
+          OpenSpy code (with the upstream file), read from client code,
+          observed in a retail run, or still a candidate. Fail if a candidate
+          behavior is not listed in docs/retail-tests.md, or if the claims
+          exceed the cited evidence. Name the service or game and what is
+          missing.
+  tools:
+    golangci-lint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    semgrep:
+      enabled: true
+    trivy:
+      enabled: true
+    actionlint:
+      enabled: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - files: "docs/architecture.md"
+        applyTo: "internal/**"
+      - files: "docs/logging.md"
+        applyTo: "{cmd/**,internal/**}"
+      - files: "docs/ports.md"
+        applyTo: "{internal/service/{natneg,relay}/**,compose.yaml,.env.example}"

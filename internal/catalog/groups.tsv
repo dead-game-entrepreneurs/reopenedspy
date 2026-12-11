@@ -1,0 +1,1767 @@
+# groupid	gameid	maxwaiting	name	other
+1	4	100	daikatana test group	
+2	0	100	Newbies	\test\1\ranked\2
+3	0	100	Experts	\test\2
+4	0	100	Farm Animals	\test\3\ranked\4\blah
+5	256	100	Skirmish	\cat\General\desc\Skirmish matches played here!
+6	256	100	Domination	\cat\General\desc\Domination matches played here!
+7	192	0	Test VP3 Tourney	
+9	192	0	this	
+18	192	0	b	
+19	192	0	b	
+20	285	200	Rookies	
+21	285	200	Amateurs	
+22	285	200	Pros	
+24	192	0	b	
+25	256	100	Slaughter	\cat\General\desc\Slaughter matches played here!
+26	256	100	Soul Harvest	\cat\General\desc\Sould Harvest matches played here!
+27	256	100	Allied	\cat\General\desc\Allied matches played here!
+30	192	0	LumberJack VP3 Test Tourney	
+44	192	0	test6ladder	
+57	192	0	asdf	
+63	192	0	BillsTest2	
+64	192	0	BillsTest2	
+101	192	0	this	
+102	308	1000	Beginner	
+103	308	1000	Intermediate	
+104	308	1000	Advanced	
+105	192	0	this	
+106	192	0	hello	
+107	192	0	mytest	
+108	192	0	arts ladder	
+109	192	0	Seans Ladder	
+110	192	0	seans test ladder	
+111	192	0	Seans Test Ladder	
+112	192	0	9-Ball Challenge	
+113	192	0	TestOct23	
+114	192	0	abcd	
+115	192	0	Lumberjack VP3 Test Tourny #2	
+116	192	0	9-Ball Heaven	
+117	192	0	QA Test Ladder	
+118	192	0	GSI Test - do not join	
+119	192	0	reload test	
+122	192	0	Tonys 9-Ball tourney	
+123	192	0	Tonys 9-Ball tourney 2	
+124	192	0	Tonys Moved Database Test	
+125	192	0	outputdir test tourney	
+127	192	0	b	
+141	192	0	aphexweb1 test	
+143	192	0	registration test	
+144	192	0	w	
+147	192	0	arts ladder test	
+148	192	0	gsi test ladder nov 1	
+149	192	0	test	
+150	192	0	arts ladder	
+151	192	0	gsi test ladder	
+152	192	0	tonys ladder	
+153	192	0	9-Ball Ladder: Public Test	
+154	192	0	Interplay QA test	
+155	192	0	Interplay QA test	
+156	192	0	Qa Test 2	
+157	192	0	QA DEDICATED TEST	
+158	192	0	TEN BALL - QA TEST	
+159	192	0	BILLIARDS	
+160	192	0	IP Rotation	
+161	192	0	10 BALL - QA TEST	
+162	192	0	Savy & Sean	
+163	192	0	Willow & Erik	
+164	192	0	Savy	
+165	192	0	6 Ball game	
+166	192	0	VP3 Private Patch Testing	
+167	192	0	Patch (#2) Final Testing	
+168	337	0	Main Lobby	\cat\General\desc\For all players.
+169	337	0	{01}Cadet	\cat\Skill based\desc\For new players.
+170	337	0	{02}Captain	\cat\Skill based\desc\For average players.
+171	337	0	{03}Admiral	\cat\Skill based\desc\For experienced players.
+172	412	0	{01}General Chat	\cat\General\desc\Alls fair in chat and war\icon\0\color\5435152
+173	412	0	{04}Teen Chat	\cat\General\desc\You are among friends here\color\234567
+176	412	0	{02}Family And Friends	\cat\General\desc\Save yourself a long distance call!
+177	412	0	{03}College Chat	\cat\General\desc\We have a copy of tomorrows exam...
+189	15	200	{01}Half-Life Room 1	\cat\General\desc\All Half-Life servers available here!\asvcs\halflife\asvcs\halflife
+190	15	200	{02}Half-Life Room 2	\cat\General\desc\All Half-Life servers available here!\asvcs\halflife
+191	15	200	{01}Counter-Strike: Special Air Service	\cat\{02}Mods\desc\All Counter-Strike servers available here!\filter\@cstrike\asvcs\halflife
+192	15	200	{01}Counter-Strike: GSG-9	\cat\{02}Mods\desc\All Counter-Strike servers available here!\filter\@cstrike\asvcs\halflife
+193	15	200	{01}Counter-Strike: Counter-Terrorist Force	\cat\{02}Mods\desc\All Counter-Strike servers available here!\filter\@cstrike\asvcs\halflife
+194	15	200	{01}Counter-Strike: Seal Team 6	\cat\{02}Mods\desc\All Counter-Strike servers available here!\filter\@cstrike\asvcs\halflife
+195	15	200	{11}Firearms Room	\cat\{02}Mods\desc\Play Firearms here!\filter\firearms\asvcs\halflife
+196	15	200	{13}TeamFortress Classic Room	\cat\{02}Mods\desc\Play TFC here!\filter\@tfc\asvcs\halflife
+197	15	200	{10}Day of Defeat Room	\cat\{02}Mods\desc\Play Day of Defeat here!\filter\dod\asvcs\halflife
+198	15	100	{12}Front Line Force Room	\cat\{02}Mods\desc\Play Front Line Force here!\filter\frontline\asvcs\halflife
+199	412	0	{01}Action Games	\cat\{02}Games\desc\Quake 3, Half-Life and AvP spoken here
+200	412	0	{02}Role Playing Games	\cat\{02}Games\desc\Choose your own ending
+201	412	0	{03}Strategy Games	\cat\{02}Games\desc\Voice is another resource at your command
+202	412	0	{04}Sports Games	\cat\{02}Games\desc\You score the winning point
+203	412	0	{05}Simulation Games	\cat\{02}Games\desc\Trains, planes, automobiles - you name it!
+204	412	0	{06}Tactical Games	\cat\{02}Games\desc\Stick together, team!
+206	15	200	{03}Help With Half-Life	\cat\General\desc\If you need help with Half-Life, come in and pull up a chair!\asvcs\halflife
+207	323	200	{01}Counter-Terrorist Force	\cat\General\desc\All Counter-Strike servers available here!\filter\@cstrike
+208	323	200	{01}Seal Team Six	\cat\General\desc\All Counter-Strike servers available here!\filter\@cstrike
+209	323	200	{02}Help with Counter-Strike	\cat\General\desc\If you need help with Counter-Strike, come in and pull up a chair!\filter\@cstrike
+210	22	200	{02}Quake 3 Veterans Room	\cat\General\desc\Hardcore Quake 3 players only. No soggy recruits need apply.
+211	22	200	{01}Quake 3 Main Room	\cat\General\desc\All Quake 3 servers available here!
+212	22	200	{05}Rocket Arena 3 Room	\cat\Mods\desc\Mano a Mano!\filter\rocketarena3
+213	22	200	{02}Freeze Tag	\cat\Mods\desc\Taking this playground favorite to a new level\filter\:freeze;Freeze Tag;(gametype=`freeze`);;;;
+214	22	200	{04}Quake 3 Fortress Room	\cat\Mods\desc\The Fortress awaits.\filter\q3f2
+215	22	200	{06}Threewave CTF	\cat\Mods\desc\The mod that started it all\filter\:threewave;Threewave;(gametype=`threewave`);;;;
+216	22	200	{07}Urban Terror Beta 2 Room	\cat\Mods\desc\Feel the terror in Beta 2!\filter\q3ut2
+217	22	200	{08}Weapons Factory Arena Room	\cat\Mods\desc\Step into the factory!\filter\wfa
+218	22	200	{01}Excessive Room	\cat\Mods\desc\Quake III the best way possible: excessively!\filter\excessive
+219	401	100	{03}Spades Advanced Lobby	\cat\General\desc\For those players looking for a serious game of Spades
+220	401	100	{01}Spades Newbie Lobby	\cat\General\desc\For those new to Spades or GameSpy Arcade
+221	401	100	{04}Spades Ranked Lobby	\cat\General\desc\Improve your rank by playing against the best of the best!
+222	401	100	{02}Spades Social Lobby	\cat\General\desc\For those in search of a more relaxed game
+223	403	0	{02}Backgammon Ranked Lobby	\cat\General\desc\Improve your rank by playing against the best!
+224	403	0	{01}Backgammon General Lobby	\cat\General\desc\For a more relaxed game of backgammon.
+225	400	0	Poker Advanced Lobby	\cat\General\desc\For those players looking for a serious game.
+226	400	0	Poker Newbies Lobby	\cat\General\desc\For those new to poker or GameSpy Arcade
+227	400	0	Poker Ranked Lobby	\cat\General\desc\Improve your rank by playing against the best of the best!
+228	400	0	Poker Social Lobby	\cat\General\desc\For those players looking for a relaxed game of Poker
+229	402	0	{01}Hearts General Lobby	\cat\General\desc\For players looking for a relaxed game of Hearts
+230	402	0	{02}Hearts Ranked Lobby	\cat\General\desc\Improve your rank by playing against the best of the best!
+231	22	200	{06}Help with Quake 3	\cat\General\desc\If you need help with Quake 3, come in and pull up a chair!
+232	22	100	{05}Team Deathmatch	\cat\General\desc\Shoot everything... except your teammates\filter\@baseq32team
+233	15	200	{01}Counter-Strike: For Great Justice!	\cat\{02}Mods\desc\All Counter-Strike servers available here!\filter\@cstrike\asvcs\halflife
+234	15	200	{01}Counter-Strike: Clan Battle Room	\cat\{02}Mods\desc\All Counter-Strike servers available here!\filter\@cstrike\asvcs\halflife
+236	15	200	{13}Action Half-Life Room	\cat\{02}Mods\desc\All Action Half-Life servers listed here.\filter\action\asvcs\halflife
+241	15	200	{03}Opposing Force Room	\cat\General\desc\All Opposing Force servers available here!\filter\@gearbox\asvcs\halflife
+242	15	200	{04}PlanetHalfLife Arcade Event Lobby	\cat\General\desc\Beat the staff for fun and prizes!\asvcs\halflife
+243	401	0	{05}Spades Tournament Lobby	\cat\General\desc\Join us for tournament and ladder matches!
+244	402	0	{03}Hearts Tournament Lobby	\cat\General\desc\Join us for tournament and ladder matches!
+245	403	0	{03}Backgammon Tournament Lobby	\cat\General\desc\Join us for tournament and ladder matches!
+246	192	0	Squish Test ladder	
+247	292	0	Main	\cat\General\desc\All games welcome here
+248	292	0	Tournaments	\cat\General\desc\Join us for some competition
+250	361	100	{01}Geral	\cat\(01)level\desc\
+251	361	100	{02}Jogos PC	\cat\(01)level\desc\
+252	15	200	{14}Deathmatch Classic	\cat\{02}Mods\desc\Play Deathmatch Classic here.\filter\dmc\asvcs\halflife
+253	467	50	West Coast 1	
+254	467	50	West Coast 2	
+255	467	50	West Coast 3	
+256	467	50	East Coast 1	
+257	467	50	East Coast 2	
+258	467	50	East Coast 3	
+259	414	500	{01}Everon	\cat\General\desc\Create your own games here!
+260	414	500	{01}Malden	\cat\General\desc\Create your own games here!
+261	414	500	{02}Dedicated Servers	\cat\General\desc\Join dedicated servers from this room.
+262	414	500	{03}Co-op	\cat\General\desc\Band together to save the day
+263	414	500	{04}Capture the Flag	\cat\General\desc\Childhood games with big-boy toys.
+264	414	500	{05}Test Zone	\cat\General\desc\Test your new maps here!
+265	361	100	{03}Jogos Consolas	\cat\(01)level\desc\
+266	361	100	{04}Hardware	\cat\(01)level\desc\
+267	361	100	{05}Torneios e Eventos	\cat\(01)level\desc\
+269	361	100	{06}Comunidade	\cat\(01)level\desc\
+270	483	50	THPS3 Internet	
+271	400	500	Poker Tournament Lobby	\cat\General\desc\High stakes tournaments await you
+272	22	200	{03}Orange Smoothie	\cat\Mods\desc\You will like this - trust me\filter\osp
+273	504	0	Main	\cat\General\desc\All games welcome here
+274	328	500	{01}Action	\cat\General\desc\Action servers are focused heavily on action gaming. Expect very little dialogue and a great number of creatures to fight through.\filter\@01action
+275	328	500	{02}Roleplaying	\cat\General\desc\Roleplaying servers are driven by characters. Expect heavy dialogue and fewer combat situations.  Character development will require more than leveling up.\filter\@02roleplaying
+276	328	500	{03}Team (N vs. N)	\cat\General\desc\Team servers feature group-based combat. This can be dungeon races or simple group vs group combat scenarios.\filter\@03team
+277	328	500	{04}Social	\cat\General\desc\Social servers take many forms, from chat rooms to taverns.  A great place to meet others and create new friendships.\filter\@04social
+278	328	500	{05}Persistent World Action	\cat\General\desc\Persistent World Action servers are driven mainly by character progression. Expect lots of combat within a persistent world.\filter\@05pwaction
+279	328	500	{06}Alternative	\cat\General\desc\Alternative servers are running games which do not adequately fit into the other categories. Expect the unexpected.\filter\@06alternative
+280	292	0	Korean	
+281	509	200	The Downs	\cat\General\desc\These lush fields make a great training area for green players. Novice players only please.\rank\0\pure\0\skill\Training
+288	509	200	Forest Heart	\cat\Ranked\desc\Jovial competition beneath the towering arbors. Novice players only, please.\rank\1\pure\0\skill\Training
+295	509	200	Tharsis	\cat\Pure Ranked\desc\The Forge of the World. Players of all skill levels welcome.\rank\1\pure\1\skill\Any
+299	523	200	Main Lobby	\cat\General\desc\For all players.
+300	523	200	{01}Cadet	\cat\Skill based\desc\For new players.
+301	523	200	{02}Captain	\cat\Skill based\desc\For average players.
+302	523	200	{03}Admiral	\cat\Skill based\desc\For experienced players.
+303	22	200	{03}Capture the Flag	\cat\General\desc\Hardcore Quake 3 players only. No soggy recruits need apply.\filter\@baseq34ctf
+304	22	200	{04}Deathmatch	\cat\General\desc\Hardcore Quake 3 players only. No soggy recruits need apply.\filter\@baseq31ffa
+305	292	0	Français	
+306	292	0	Deutsch	
+307	292	0	KIS	
+308	292	0	KAG	
+309	467	50	Europe	
+310	362	500	{01}Juegos	\cat\(01)Salas de Chat\desc\Todo lo último sobre Juegos
+311	362	0	{02}Adolescentes	\cat\(01)Salas de Chat\desc\El canal más divertido
+312	362	0	{03}Encuentros	\cat\(01)Salas de Chat\desc\El canal para todo tipo de encuentros
+313	362	0	{04}Maduritos	\cat\(01)Salas de Chat\desc\Para mayores de 30, madurez con onda
+314	362	0	{05}Sexo	\cat\(01)Salas de Chat\desc\El canal caliente de CyberXXI
+315	564	500	Tony Hawk 2x	\cat\General\desc\Play Tony Hawk 2x here!
+316	564	500	Halo	\cat\General\desc\Play Halo here!
+317	564	500	NASCAR Heat 2002	\cat\General\desc\Play NASCAR Heat 2002 here!
+318	568	500	{01}Eastern Front	\cat\General\desc\All Servers Available Here
+319	568	500	{01}Western Front	\cat\General\desc\All Servers Available Here
+320	568	500	{01}North African Campaign	\cat\General\desc\All Servers Available Here
+321	568	500	{01}Pacific Campaign	\cat\General\desc\All Servers Available Here
+322	568	500	{01}Guadalcanal Campaign	\cat\General\desc\All Servers Available Here
+323	568	500	{01}Soviet Winter Offensive	\cat\General\desc\All Servers Available Here
+324	363	0	{01}Juegos	\cat\(01)Salas de Chat\desc\Todo lo último sobre Juegos
+325	363	0	{02}Adolescentes	\cat\(01)Salas de Chat\desc\El canal más divertido
+326	363	0	{03}Encuentros	\cat\(01)Salas de Chat\desc\El canal para todo tipo de encuentros
+327	363	0	{04}Maduritos	\cat\(01)Salas de Chat\desc\Para mayores de 30 madurez con onda
+328	363	0	{05}Romance	\cat\(01)Salas de Chat\desc\El canal para encontrar tu media naranja
+329	492	500	{01}Eastern Front	\cat\(01)General\desc\All Servers Available Here
+330	492	500	{01}Western Front	\cat\(01)General\desc\All Servers Available Here
+331	492	500	{02}Round-based Match	\cat\Game Types\desc\Find Round-based games here!\filter\0_3Roundbased
+332	492	500	{04}Objective-based Match	\cat\Game Types\desc\Find Objective-based games here!\filter\0_4Objective
+333	492	500	{01}Deathmatch	\cat\Game Types\desc\Find Deathmatch games here!\filter\0_1Deathmatch
+334	492	500	{03}Team Match	\cat\Game Types\desc\Find Team Match games here!\filter\0_2Teamdeathmatch
+335	492	500	{01}North Africa	\cat\(01)General\desc\All Servers Available Here
+336	492	500	{01}Siegfried Line	\cat\(01)General\desc\All Servers Available Here
+337	492	500	{03}Team Match	\cat\Game Types\desc\Find Team Match games here!\filter\0_2Teamdeathmatch
+338	492	500	{04}Objective-based Match	\cat\Game Types\desc\Find Objective-based games here!\filter\0_4Objective
+339	590	500	(01)Power Plant	\cat\General\desc\All Servers Available Here
+340	590	500	(01)Tiberium Refinery	\cat\General\desc\All Servers Available Here
+341	590	500	(01)Weapons Factory	\cat\General\desc\All Servers Available Here
+342	590	500	(01)Infantry Barracks	\cat\General\desc\All Servers Available Here
+343	590	500	(01)GDI Guard Tower	\cat\General\desc\All Servers Available Here
+344	590	500	(01)Construction Yard	\cat\General\desc\All Servers Available Here
+345	590	500	(01)Hand of Nod	\cat\General\desc\All Servers Available Here
+346	590	500	(01)Nod Airstrip	\cat\General\desc\All Servers Available Here
+347	15	200	{15}Desert Crisis	\cat\{02}Mods\desc\Play Desert Crisis here.\filter\dcrisis\asvcs\halflife
+352	577	500	(01)Power Plant	\cat\General\desc\All Servers Available Here
+353	577	500	(01)Tiberium Refinery	\cat\General\desc\All Servers Available Here
+354	577	500	(01)Weapons Factory	\cat\General\desc\All Servers Available Here
+355	577	500	(01)Infantry Barracks	\cat\General\desc\All Servers Available Here
+356	577	500	(01)GDI Guard Tower	\cat\General\desc\All Servers Available Here
+357	577	500	(01)Construction Yard	\cat\General\desc\All Servers Available Here
+358	577	500	(01)Hand of Nod	\cat\General\desc\All Servers Available Here
+359	577	500	(01)Nod Airstrip	\cat\General\desc\All Servers Available Here
+361	564	0	Tony Hawk 3	\cat\General\desc\Play Tony Hawk 3 here!
+362	564	500	MotoGP	\cat\General\desc\Play MotoGP here!
+363	328	500	{07}Story	\cat\General\desc\Story servers feature full features storytelling. Expect large amounts of dialogue and puzzle solving with medium levels of combat.\filter\@07story
+364	328	500	{08}Story Lite	\cat\General\desc\Story Lite servers feature simple plots with high levels of action. Expect medium levels of dialogue with some simple puzzles.\filter\@08storylite
+365	328	500	{09}Melee (1 vs. N)	\cat\General\desc\Melee servers feature pure anarchy. Find the closest other PC and attack him/her at will.\filter\@09melee
+366	328	500	{10}Arena (1 vs. N)	\cat\General\desc\Arena servers feature one-on-one combat. Fight opponents for glory or other rewards.\filter\@10arena
+367	328	500	{11}Persistent World Story	\cat\General\desc\Persistent World Story servers are driven mainly by story-based events and character interaction. Expect plot driven progression.\filter\@11pwstory
+368	328	500	{12}Solo	\cat\General\desc\Solo servers are great adventures created for single players to adventure through. Expect a handcrafted tale with the focus on only your character.\filter\@12solo
+369	412	500	{05}Romance	\cat\General\desc\Come here to wine and dine - virtually of course!
+370	328	500	{13}Tech Support	\cat\General\desc\Tech support for Neverwinter Nights may be found here.\filter\:Tech Support
+371	15	200	{16}Ricochet	\cat\{02}Mods\desc\Play Ricochet here.\filter\ricochet\asvcs\halflife
+372	564	500	Australia	\cat\Regional\desc\Meet other Australian players here.  All games are available.
+373	564	500	Europe	\cat\Regional\desc\Meet other players in Europe here  All games are available.
+374	564	500	United Kingdom	\cat\Regional\desc\Meet other players from the UK here  All games are available.
+375	610	500	{01}Infantry	\cat\General\desc\All Team Objective Servers Available Here
+376	610	500	{01}Combat Engineering	\cat\General\desc\All Team Objective Servers Available Here
+377	610	500	{01}Combat Operations	\cat\General\desc\All Team Objective Servers Available Here
+378	610	500	{01}Special Forces	\cat\General\desc\All Team Objective Servers Available Here
+379	610	500	{01}Armor	\cat\General\desc\All Team Objective Servers Available Here
+380	610	500	{01}Aviation Operations	\cat\General\desc\All Team Objective Servers Available Here
+381	610	500	{05}MOUT McKenna	\cat\Map\desc\Only MOUT McKenna servers\filter\@01mout
+382	610	0	{05}MOUT McKenna	\cat\Map\desc\Only MOUT McKenna servers\filter\@01mout
+383	610	500	{01}Bridge Crossing	\cat\Map\desc\Only Bridge Crossing servers\filter\@02bridge
+384	610	500	{03}Headquarters Raid	\cat\Map\desc\Only Headquarters Raid servers\filter\@03hqraid
+385	610	500	{04}Insurgent Camp	\cat\Map\desc\Only Insurgent Camp servers\filter\@04insurgent
+386	610	500	{06}Pipeline	\cat\Map\desc\Only Pipeline servers\filter\@05pipeline
+387	610	500	{02}Collapsed Tunnel	\cat\Map\desc\Only Collapsed Tunnel Servers\filter\@06tunnel
+388	610	500	{01}Bridge Crossing	\cat\Map\desc\Only Bridge Crossing servers\filter\@02bridge
+389	675	500	GroupRoom1	
+390	675	500	GroupRoom2	
+391	675	500	GroupRoom3	
+392	675	500	QuickMatch	
+393	564	500	NFL Fever 2003	\cat\General\desc\Play NFL Fever 2003 here!
+394	684	200	Los Angeles (Newbies)	
+395	684	200	Los Angeles (Experts)	
+396	684	0	Tokyo (Newbies)	
+397	684	0	Tokyo (Experts)	
+398	684	0	Paris (Newbies)	
+399	684	0	Paris (Experts)	
+400	684	0	Battle (Newbies)	
+401	684	0	Battle (Experts)	
+402	671	0	(01)Allies Lobby	\cat\General\desc\All Servers Available Here
+403	671	0	(01)Allies Lobby	\cat\General\desc\All Servers Available Here
+404	671	0	(01)Axis Lobby	\cat\General\desc\All Servers Available Here
+405	671	0	(01)Axis Lobby	\cat\General\desc\All Servers Available Here
+407	467	50	Newbies	
+408	467	50	Pros	
+409	617	0	Rookie	\cat\Skill\desc\Only Rookies Here
+410	617	0	Intermediate	\cat\Skill\desc\Only Intermediate Here
+411	617	0	Expert	\cat\Skill\desc\Only Experts Here
+412	541	500	{01}Axis Lobby	\cat\General\desc\All Servers Available Here\
+413	541	500	{01}Allies Lobby	\cat\General\desc\All Servers Available Here
+414	541	500	{03}Pacific Theater	\cat\Maps\desc\Only Pacific Theater Maps\filter\02_map_pacific
+415	541	500	{02}European Theater	\cat\Maps\desc\Only European Theater Maps\filter\02_map_europe
+417	541	500	{04}Russian Theater	\cat\Maps\desc\Only Russian Theater Maps\filter\02_map_russia
+418	541	500	Capture the Flag	\cat\Modes\desc\Only CTF Servers Here\filter\01_gt_capture
+419	541	500	Conquest	\cat\Modes\desc\Only Conquest Servers Here\filter\01_gt_conquest
+420	541	500	Co-Op	\cat\Modes\desc\Only Co-Op Servers Here\filter\01_gt_coop
+421	541	500	Team Deathmatch	\cat\Modes\desc\Only Team Deathmatch\filter\01_gt_teamdm
+422	541	500	{01}African Theater	\cat\Maps\desc\Only African Theater Maps\filter\02_map_africa
+423	636	500	Main Lobby	\cat\General\desc\All Servers Available Here
+424	636	500	ATI Tournament Lobby	\cat\General\desc\Play in the ATI Tournament here!filter\:ati-gamespy;ATI-GameSpy Tournament Server;(hostname=`ATI-GameSpy Tournament`)
+430	600	15	Noobs	\maxplayers\80
+431	600	15	Pros	\maxplayers\80
+432	600	15	West Coast 1	\maxplayers\80
+433	600	15	West Coast 2	\maxplayers\80
+434	600	15	West Coast 3	\maxplayers\80
+435	600	15	West Coast 4	\maxplayers\80
+436	600	15	West Coast 5	\maxplayers\80
+437	600	15	West Coast 6	\maxplayers\80
+438	600	15	East Coast 1	\maxplayers\80
+439	706	20	Newbies 1	\maxplayers\80\minrating\0\maxrating\1000
+440	706	20	Newbies 2	\maxplayers\80\minrating\0\maxrating\1000
+441	564	500	TimeSplitters 2	\cat\General\desc\Play TimeSplitters 2 here!
+442	564	500	Tony Hawk 4	\cat\General\desc\Play Tony Hawk 4 here!
+443	15	500	{17}Natural Selection	\cat\{02}Mods\desc\Play Natural Selection here.\filter\nselection\asvcs\halflife
+444	716	500	GroupRoom1	
+445	716	500	GroupRoom2	
+446	716	500	GroupRoom3	
+447	564	500	Deathrow	\cat\General\desc\Play Deathrow here!
+448	712	500	{01}General Lobby	\cat\General\desc\All servers available here!
+449	712	500	{01}General Lobby	\cat\General\desc\All servers available here!
+450	712	500	Free-For-All Servers	\cat\Modes\desc\Only Free-for-all servers\filter\00_FFA
+451	712	500	Team Deathmatch	\cat\Modes\desc\Only Team Deathmatch servers\filter\00_Teamdeathmatch
+452	712	500	Round-based Match	\cat\Modes\desc\Only Round-based Match servers\filter\00_Roundbased
+453	712	500	Objective Match	\cat\Modes\desc\Only Objective Match servers\filter\00_Objective
+454	712	500	Tug of War	\cat\Modes\desc\Only Tug of War servers\filter\00_Tugofwar
+455	641	500	{01}General Lobby	\cat\General\desc\All servers available here!
+456	641	500	{01}General Lobby	\cat\General\desc\All servers available here!
+457	641	500	Free-For-All Servers	\cat\Modes\desc\Only Free-for-all servers\filter\00_FFA
+458	641	500	Team Deathmatch	\cat\Modes\desc\Only Team Deathmatch servers\filter\00_Teamdeathmatch
+459	641	500	Round-based Match	\cat\Modes\desc\Only Round-based Match servers\filter\00_Roundbased
+460	641	500	Objective Match	\cat\Modes\desc\Only Objective Match servers\filter\00_Objective
+461	641	500	Tug of War	\cat\Modes\desc\Only Tug of War servers\filter\00_Tugofwar
+462	564	500	MechAssault	\cat\General\desc\Play MechAssault here!
+463	564	500	Unreal Championship	\cat\General\desc\Play Unreal Championship here!
+464	564	500	Ghost Recon	\cat\General\desc\Play Ghost Recon here!
+465	600	15	East Coast 2	\maxplayers\80
+466	600	15	East Coast 3	\maxplayers\80
+467	600	15	East Coast 4	\maxplayers\80
+468	600	15	East Coast 5	\maxplayers\80
+469	600	15	East Coast 6	\maxplayers\80
+470	600	15	Europe	\maxplayers\80
+471	617	0	Rated	\cat\General\
+472	617	0	Unrated	\cat\General
+473	617	0	Unrated Expert	\cat\General
+474	617	0	Unrated Intermediate	\cat\General
+475	617	0	Unrated Beginner	\cat\General
+476	730	100	Beginner	
+477	730	100	Intermediate	
+478	730	100	Advanced	
+479	721	200	Rated 0	\cat\General\rated\1\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+480	721	200	Rated 1	\cat\General\rated\2\desc\Play Rated Games Here\asvcs\__NOARCADE__
+481	721	200	Rated 2	\cat\General\rated\3\desc\Play Rated Games Here\asvcs\__NOARCADE__
+483	721	200	Rated 3	\cat\General\rated\4\desc\Play Rated Games Here\asvcs\__NOARCADE__
+485	557	100	Ryan's Room	\cat\General\group\1
+486	557	100	Donnie's Room	\cat\General\group\2
+487	541	500	Desert Combat	\cat\Mods\desc\Only Desert Combat Servers\filter\03_mod_desert_combat
+488	713	500	{01}Allies Lobby	\cat\General\desc\All Servers Available Here
+489	713	500	{01}Axis Lobby	\cat\General\desc\All Servers Available Here
+490	713	500	{01}African Theater	\cat\Maps\desc\Only African Theater Maps\filter\02_map_africa
+491	713	500	{02}European Theater	\cat\Maps\desc\Only European Theater Maps\filter\02_map_europe
+492	713	500	{03}Italian Theater	\cat\Maps\desc\Only European Theater Maps\filter\02_map_italy
+493	713	500	{04}Pacific Theater	\cat\Maps\desc\Only Pacific Theater Maps\filter\02_map_pacific
+494	713	500	{05}Russian Theater	\cat\Maps\desc\Only Pacific Theater Maps\filter\02_map_russia
+495	600	15	Clan Tryouts	\maxplayers\80
+496	675	500	GroupRoom4	
+497	675	500	GroupRoom5	
+498	675	500	GroupRoom6	
+499	675	500	GroupRoom7	
+500	675	500	GroupRoom8	
+501	675	0	GroupRoom9	
+502	675	0	GroupRoom10	
+503	675	0	GroupRoom11	
+504	675	0	GroupRoom12	
+505	600	15	Neversoft HQ	\maxplayers\80\neversoft\1
+506	557	100	Kyle's Room	\cat\General\group\3
+507	557	100	Bobby's Room	\cat\General\group\4
+508	557	100	Nick's Room	\cat\General\group\5
+509	557	100	Linda's Room	\cat\General\group\6
+510	557	100	Melanie's Room	\cat\General\group\7
+511	557	100	Cannonball's Room	\cat\General\group\8
+512	557	100	Paulie's Room	\cat\General\group\9
+513	557	100	Cuban Joe's Room	\cat\General\group\10
+514	541	500	Galactic Conquest	\cat\Mods\desc\Only Galactic Conquest Servers\filter\03_mod_galactic
+515	770	200	Ryan's Room	\cat\General\group\1
+516	770	200	Bobby's Room	\cat\General\group\2
+517	722	200	Anything Goes	\cat\General\group\4
+519	722	200	Team17	\cat\General\group\6
+523	722	200	Professional League	\cat\General\group\2
+524	722	200	Elite League	\cat\General\group\3
+525	721	200	Rated 4	\cat\General\rated\5\desc\Play Rated Games Here\asvcs\__NOARCADE__
+527	721	200	Rated 6	\cat\General\rated\7\desc\Play Rated Games Here\asvcs\__NOARCADE__
+528	721	200	Rated 7	\cat\General\rated\8\desc\Play Rated Games Here\asvcs\__NOARCADE__
+529	721	200	Rated 8	\cat\General\rated\9\desc\Play Rated Games Here\asvcs\__NOARCADE__
+530	721	200	Rated 9	\cat\General\rated\10\desc\Play Rated Games Here\asvcs\__NOARCADE__
+531	721	200	Unrated 0	\cat\General\unrated\1\desc\Play Unrated Games Here
+532	721	200	Unrated 1	\cat\General\unrated\2\desc\Play Unrated Games Here
+533	721	200	Unrated 2	\cat\General\unrated\3\desc\Play Unrated Games Here
+534	721	200	Unrated 3	\cat\General\unrated\4\desc\Play Unrated Games Here
+535	721	200	Unrated 4	\cat\General\unrated\5\desc\Play Unrated Games Here
+536	721	200	Rated 5	\cat\General\rated\6\desc\Play Rated Games Here\asvcs\__NOARCADE__
+537	721	200	Unrated 5	\cat\General\unrated\6\desc\Play Unrated Games Here
+538	721	200	Unrated 6	\cat\General\unrated\7\desc\Play Unrated Games Here
+539	721	200	Unrated 7	\cat\General\unrated\8\desc\Play Unrated Games Here
+540	721	200	Unrated 8	\cat\General\unrated\9\desc\Play Unrated Games Here
+541	721	200	Unrated 9	\cat\General\unrated\10\desc\Play Unrated Games Here
+542	765	200	tier1	
+543	765	200	tier2	
+544	765	200	tier3	
+545	765	200	tier4	
+546	765	200	tier5	
+547	776	200	West	
+548	776	200	East	
+549	776	200	Europe	
+550	776	200	Asia	
+551	776	200	Beginner	
+552	776	200	Expert	
+553	15	500	{18}Vampire Slayer	\cat\{02}Mods\desc\Play Vampire Slayer here.\filter\vampslayer\asvcs\halflife
+554	772	200	Action Room	\cat\General
+555	772	200	Asian Room	\cat\General
+556	772	200	Deathmatch Room	\cat\General
+557	797	500	{01}Main Lobby	\cat\General\desc\All Welcome here!
+558	797	500	{03}Tour Lobby	\cat\General\desc\Play your tournament games here!
+559	797	500	{02}Ladder Lobby	\cat\General\desc\Play your ladder matches here!
+560	564	500	Wolfenstein Tides of War	\cat\General\desc\Play Tides of War here!
+561	564	500	Brute Force	\cat\General\desc\Play Brute Force here!
+562	541	500	Eve of Destruction	\cat\Mods\desc\Only Eve of Destruction Servers\filter\03_mod_eod
+563	564	500	Midnight Club 2	\cat\General\desc\Play Midnight Club 2 here!
+564	564	500	Moto GP 2	\cat\General\desc\Play Moto GP 2 here!
+565	564	500	Inside Pitch 2003	\cat\General\desc\Play Inside Pitch 2003 here!
+566	564	0	Star Wars: The Clone Wars	\cat\General\desc\Play Clone Wars here!
+567	564	500	Midtown Madness 3	\cat\General\desc\Play Midtown Madness 3  here!
+568	541	500	ActionBattlefield	\cat\Mods\desc\Only Action Battlefield Servers\filter\03_mod_action_bf
+569	792	100	Conquest Scenarios	\cat\General\desc\Conquest Scenarios
+570	792	100	Battle Scenarios	\cat\General\desc\Battle Scenarios
+571	823	500	GroupRoom1	
+572	824	200	Unrated 0	\cat\General\unrated\1\desc\Play Unrated Games Here
+573	824	200	Unrated 1	\cat\General\unrated\1\desc\Play Unrated Games Here
+575	824	200	Unrated 2	\cat\General\unrated\1\desc\Play Unrated Games Here
+576	824	200	Unrated 3	\cat\General\unrated\1\desc\Play Unrated Games Here
+577	824	200	Unrated 4	\cat\General\unrated\1\desc\Play Unrated Games Here
+578	824	200	Unrated 5	\cat\General\unrated\1\desc\Play Unrated Games Here
+579	824	200	Unrated 6	\cat\General\unrated\1\desc\Play Unrated Games Here
+580	824	200	Unrated 7	\cat\General\unrated\1\desc\Play Unrated Games Here
+581	824	200	Unrated 8	\cat\General\unrated\1\desc\Play Unrated Games Here
+582	824	200	Unrated 9	\cat\General\unrated\1\desc\Play Unrated Games Here
+583	706	20	West Coast 1	\maxplayers\80\minrating\0\maxrating\10000
+586	823	500	GroupRoom2	
+587	823	500	GroupRoom3	
+588	823	500	GroupRoom4	
+589	823	500	GroupRoom5	
+590	823	500	GroupRoom6	
+591	823	500	GroupRoom7	
+592	823	500	GroupRoom8	
+593	823	500	GroupRoom9	
+594	823	500	GroupRoom10	
+595	823	500	GroupRoom11	
+596	823	500	GroupRoom12	
+597	823	500	QuickMatch	\quickmatch\1
+598	823	500	GroupRoom13	
+599	840	200	Advanced	
+600	840	200	Intermediate	
+601	840	200	Beginner	
+602	823	500	GroupRoom14	
+606	832	200	Social Room	\cat\General
+607	832	200	Beginner Room	\cat\General
+608	832	200	Intermediate Room	\cat\General
+609	832	200	Advanced Room	\cat\General
+610	851	200	West	
+611	851	200	East	
+612	851	200	Europe	
+613	851	200	Asia	
+614	851	200	Beginner	
+615	851	200	Expert	
+616	22	200	{09}Urban Terror Beta 3 Room	\cat\Mods\desc\Feel the terror in Beta 3!\filter\q3ut3
+619	15	500	{19}The Specialists	\cat\{02}Mods\desc\Play The Specialists here.\filter\ts\asvcs\halflife
+620	15	500	{20}MonkeyStrike	\cat\{02}Mods\desc\Play MonkeyStrike here.\filter\monkeystrike\asvcs\halflife
+621	15	500	{21}Earth Special Forces	\cat\{02}Mods\desc\Play Earth Special Forces here.\filter\esf\asvcs\halflife
+622	722	200	Amateur League	\cat\General\group\1
+623	722	200	Shopping	\cat\General\group\5
+624	842	200	Beginner	
+625	842	200	Casual	
+626	842	200	Expert	
+627	842	200	Elite	
+628	832	200	Practice Room	\cat\General
+631	871	15	Newbies	\maxplayers\80
+632	871	15	Pros	\maxplayers\80
+633	871	15	Moto 1	\maxplayers\80
+634	871	15	Moto 2	\maxplayers\80
+635	845	200	Zaramoth	\cat\General
+636	845	200	Zaramoth	\cat\General\registered\1
+637	845	200	Azunai	\cat\General
+638	845	200	Azunai	\cat\General\registered\1
+639	845	200	Xeria	\cat\General
+640	845	200	Xeria	\cat\General\registered\1
+641	845	200	Isteru	\cat\General\
+642	772	200	Empire Builder Room	
+643	772	200	European Room	
+644	772	200	Free For All Room	
+645	772	200	German Room	
+646	772	200	Ladder Room	
+647	772	200	No Rush Room	
+648	772	200	Tournament Room	
+649	843	200	European Public League	\cat\General\region\0\public\1\official\0\default\1
+650	843	200	Massive Test Leauge	\cat\Test\region\0\public\0\official\1\default\0
+651	843	200	North American Public League	\cat\General\region\1\public\1\official\0\default\1
+652	843	200	Asian Public League	\cat\General\region\2\public\1\official\0\default\1
+653	706	20	West Coast 2	\maxplayers\80\minrating\0\maxrating\10000
+654	706	20	West Coast 3	\maxplayers\80\minrating\0\maxrating\10000
+655	706	20	Midwest 1	\maxplayers\80\minrating\0\maxrating\10000
+656	706	20	Midwest 2	\maxplayers\80\minrating\0\maxrating\10000
+657	706	20	East Coast 1	\maxplayers\80\minrating\0\maxrating\10000
+658	706	20	East Coast 2	\maxplayers\80\minrating\0\maxrating\10000
+659	706	20	East Coast 3	\maxplayers\80\minrating\0\maxrating\10000
+660	870	200	LobbyRoom1	\roomType\1
+661	870	200	LobbyRoom2	\roomType\1
+662	870	200	QuickMatch	\roomType\0
+664	891	200	Group Room 2	\cat\Test
+665	564	500	Amped 2	\cat\General\desc\Play Amped 2 here!
+666	564	500	Crimson Skies	\cat\General\desc\Play Crimson Skies here!
+667	564	500	NFL Fever 2004	\cat\General\desc\Play NFL Fever 2004 here!
+668	564	500	Soldier of Fortune II	\cat\General\desc\Play Soldier of Fortune II here!
+669	564	500	Ghost Recon: Island Thunder	\cat\General\desc\Play Ghost Recon: Island Thunder here!
+670	564	500	Rainbow Six 3	\cat\General\desc\Play Rainbow Six 3 here!
+671	564	500	Tony Hawk Underground	\cat\General\desc\Play Tony Hawk Underground here!
+672	564	500	Top Spin	\cat\General\desc\Play Top Spin here!
+673	791	100	Conquest Scenarios	\cat\General\desc\Conquest Scenarios
+674	791	100	Battle Scenarios	\cat\General\desc\Battle Scenarios
+675	15	200	{23}Counter-Strike: Clan Battle Room	\cat\{03}Steam Counter-Strike\desc\All Counter-Strike servers available here!\asvcs\s_cstrike
+676	15	200	{23}Counter-Strike: For Great Justice!	\cat\{03}Steam Counter-Strike\desc\All Steam Counter-Strike servers available here!\asvcs\s_cstrike
+677	15	200	{23}Counter-Strike: GSG-9	\cat\{03}Steam Counter-Strike\desc\All Steam Counter-Strike servers available here!\asvcs\s_cstrike
+678	15	200	{23}Counter-Strike: Counter-Terrorist Force	\cat\{03}Steam Counter-Strike\desc\All Steam Counter-Strike servers available here!\asvcs\s_cstrike
+679	15	200	{23}Counter-Strike: Seal Team 6	\cat\{03}Steam Counter-Strike\desc\All Steam Counter-Strike servers available here!\asvcs\s_cstrike
+680	15	200	{23}Counter-Strike: Special Air Service	\cat\{03}Steam Counter-Strike\desc\All Steam Counter-Strike servers available here!\asvcs\s_cstrike
+684	793	500	{01}Main Lobby	\cat\General\desc\Play Halo here!\filter\-all
+685	793	500	{02}Halo Tournament	\cat\General\desc\Play your tournament games here!\filter\-tourny
+690	706	20	Europe 1	\maxplayers\80\minrating\0\maxrating\10000
+691	706	20	Europe 2	\maxplayers\80\minrating\0\maxrating\10000
+692	706	20	Stats Records	\maxplayers\80\minrating\1000\maxrating\10000
+693	706	20	Clans	\maxplayers\80\minrating\0\maxrating\10000
+694	706	20	tXo	\maxplayers\80\minrating\0\maxrating\10000\neversoft\1
+695	706	20	Tourneys	\maxplayers\80\minrating\0\maxrating\10000\neversoft\1
+696	886	200	Main	\cat\General
+697	886	200	Tournament	\cat\General
+698	868	200	Main	\cat\General
+699	868	200	Tournament	\cat\General
+700	917	15	Newbies 1	\maxplayers\80\minrating\0\maxrating\1000
+701	917	15	Newbies 2	\maxplayers\80\minrating\0\maxrating\1000
+715	852	500	Search and Destroy	\cat\General\desc\All Servers Available Here
+716	852	500	Behind Enemy Lines	\cat\General\desc\All Servers Available Here
+717	852	500	Retrieval	\cat\General\desc\All Servers Available Here
+718	852	500	Deathmatch	\cat\General\desc\All Servers Available Here
+719	924	200	Rated 0	\cat\General\rated\1\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+720	924	200	Rated 1	\cat\General\rated\2\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+721	924	200	Rated 2	\cat\General\rated\3\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+722	924	200	Rated 3	\cat\General\rated\4\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+723	924	200	Rated 4	\cat\General\rated\5\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+724	924	200	Rated 5	\cat\General\rated\6\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+725	924	200	Rated 6	\cat\General\rated\7\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+726	924	200	Rated 7	\cat\General\rated\8\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+727	924	200	Rated 8	\cat\General\rated\9\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+728	924	200	Rated 9	\cat\General\rated\10\desc\Play Ranked Games Here\asvcs\__NOARCADE__
+729	924	200	Unrated 0	\cat\General\unrated\1\desc\Play Unrated Games Here
+730	924	200	Unrated 1	\cat\General\unrated\2\desc\Play Unrated Games Here
+731	924	200	Unrated 2	\cat\General\unrated\3\desc\Play Unrated Games Here
+732	924	200	Unrated 3	\cat\General\unrated\4\desc\Play Unrated Games Here
+733	924	200	Unrated 4	\cat\General\unrated\5\desc\Play Unrated Games Here
+734	924	200	Unrated 5	\cat\General\unrated\6\desc\Play Unrated Games Here
+735	924	200	Unrated 6	\cat\General\unrated\7\desc\Play Unrated Games Here
+736	924	200	Unrated 7	\cat\General\unrated\8\desc\Play Unrated Games Here
+737	924	200	Unrated 8	\cat\General\unrated\9\desc\Play Unrated Games Here
+738	924	200	Unrated 9	\cat\General\unrated\10\desc\Play Unrated Games Here
+739	806	200	Headquarters	
+740	806	200	Briefing Room	
+741	806	200	The Bunker	
+742	806	200	Mess Hall	
+743	946	200	Room 1	\id\1
+744	946	200	Room 2	\id\2
+745	922	500	Competitive	\Cat\General
+746	922	500	Friendly	\Cat\General
+747	918	100	US - Eastern	\regionid\1
+748	918	100	US - Central	\regionid\1
+749	918	100	US - Western	\regionid\1
+750	918	100	Europe - English	\regionid\2
+751	918	100	Europe - French	\regionid\2
+752	918	100	Europe - Italian	\regionid\2
+753	918	100	Europe - German	\regionid\2
+754	918	100	Europe - Spanish	\regionid\2
+755	976	100	Beginners	
+756	976	100	Intermediate	
+757	908	100	Beginners	\Cat\General
+758	908	100	Experts	\Cat\General
+759	908	100	Europe	\Cat\General
+760	908	100	America	\Cat\General
+761	908	100	Asia	\Cat\General
+764	1005	200	Beenox	\maxplayers\200\minrating\0\maxrating\100000
+765	1003	200	Beenox	\maxplayers\200\minrating\0\maxrating\100000
+766	960	100	Casual Play	
+767	960	100	Rated Play	
+768	960	100	Can of Spam	
+769	1008	200	Public Demo League	\cat\General\region\0\public\1\official\0\default\1
+770	1008	200	Public Demo League	\cat\General\region\1\public\1\official\0\default\1
+771	1008	200	Public Demo League	\cat\General\region\2\public\1\official\0\default\1
+776	1004	20	Amateur	
+786	1004	20	Rookie	
+796	1004	20	Pro	
+812	1004	20	Legend	
+816	946	200	Room 3	\id\3
+817	1030	200	Beginner	\id\1
+818	1030	200	Intermediate	\id\2
+819	1030	200	Expert	\id\3
+820	878	200	News and Events#1	
+821	878	200	News and Events#2	
+822	878	200	News and Events#3	
+823	878	200	News and Events#4	
+824	878	200	News and Events#5	
+830	878	200	Medal of Honor Chat#1	
+831	878	200	Medal of Honor Chat#2	
+832	878	200	Medal of Honor Chat#3	
+833	878	200	Medal of Honor Chat#4	
+834	878	200	Medal of Honor Chat#5	
+840	878	200	EA Chat#1	
+841	878	200	EA Chat#2	
+850	878	200	Tech Support & Help#1	
+851	878	200	Tech Support & Help#2	
+860	878	200	Clan Arena#1	
+861	878	200	Clan Arena#2	
+862	878	200	Clan Arena#3	
+863	878	200	Clan Arena#4	
+864	878	200	Clan Arena#5	
+865	878	200	Clan Arena#6	
+866	878	200	Clan Arena#7	
+867	878	200	Clan Arena#8	
+868	878	200	Clan Arena#9	
+869	878	200	Clan Arena#10	
+870	878	200	Boot Camp Training#1	
+871	878	200	Boot Camp Training#2	
+872	878	200	Boot Camp Training#3	
+873	878	200	Boot Camp Training#4	
+874	878	200	Boot Camp Training#5	
+880	878	200	Officers Club#1	
+881	878	200	Officers Club#2	
+882	878	200	Officers Club#3	
+883	878	200	Officers Club#4	
+886	878	200	Officers Club#5	
+890	878	200	The War Room#1	
+891	878	200	The War Room#2	
+892	878	200	The War Room#3	
+893	878	200	The War Room#4	
+894	878	200	The War Room#5	
+900	878	200	Off Topic Discussion#1	
+901	878	200	Off Topic Discussion#2	
+902	878	200	Off Topic Discussion#3	
+903	878	200	Off Topic Discussion#4	
+904	878	200	Off Topic Discussion#5	
+916	1043	20	Amateur	
+925	1043	20	Rookie	
+935	1043	20	Pro	
+951	1043	20	Legend	
+955	1042	100	Conquest	\rated\0\conquest\1\dispName\tx_gs_conquest
+956	1042	100	King of the Hill	\rated\0\kingOfHill\1\dispName\tx_gs_kingOfHill
+957	1042	100	Territory Control	\rated\0\territoryControl\1\dispName\tx_gs_territoryControl
+960	843	200	Reliance WebWorld Tournament	\cat\General\region\2\public\1\official\1\default\0\
+963	946	200	Room 4	\id\4
+964	946	200	Room 5	\id\5
+965	946	200	Room 6	\id\6
+966	946	200	Room 7	\id\7
+967	946	200	Room 8	\id\8
+968	946	200	Room 9	\id\9
+969	946	200	Room 10	\id\10
+970	1064	200	Main	\cat\General
+971	1064	200	Tournament	\cat\General
+972	955	200	Airliners	\id\1
+973	955	200	Adventures	\id\2
+974	955	200	Bush Flying	\id\3
+975	955	200	Competitions	\id\4
+976	955	200	Flight Training	\id\5
+977	955	200	Fly-Ins	\id\6
+978	955	200	Free Flight	\id\7
+979	955	200	Helicopter Ops	\id\8
+983	827	200	AoX chat	
+984	827	200	AoX AUS	
+985	827	200	AoX CAN	
+986	827	200	AoX CHN	
+987	827	200	AoX CZE	
+988	827	200	AoX DEU	
+989	827	200	AoX ESP	
+990	827	200	AoX FRA	
+991	827	200	AoX GBR	
+992	827	200	AoX HUN	
+993	827	200	AoX ITA	
+994	827	200	AoX KOR	
+995	827	200	AoX POL	
+996	827	200	AoX RUS	
+997	827	200	AoX USA	
+998	827	200	AoX AFRICA	\regionid\32
+999	827	200	AoX AMERICA	\regionid\1
+1000	827	200	AoX ASIA	\regionid\2048
+1001	827	200	AoX EUROPE	\regionid\65536
+1002	870	200	LobbyRoom3	\roomType\1
+1003	870	200	LobbyRoom4	\roomType\1
+1004	870	200	LobbyRoom5	\roomType\1
+1005	870	200	LobbyRoom6	\roomType\1
+1006	870	200	LobbyRoom7	\roomType\1
+1007	870	200	LobbyRoom8	\roomType\1
+1008	870	200	LobbyRoom9	\roomType\1
+1009	870	200	ChatRoom1	\roomType\2
+1010	870	200	ChatRoom2	\roomType\2
+1011	870	200	ChatRoom3	\roomType\2
+1012	870	200	ChatRoom4	\roomType\2
+1013	870	200	ChatRoom5	\roomType\2
+1014	870	200	ChatRoom6	\roomType\2
+1015	870	200	ChatRoom7	\roomType\2
+1016	870	200	ChatRoom8	\roomType\2
+1017	870	200	ChatRoom9	\roomType\2
+1018	870	200	ChatRoom10	\roomType\2
+1019	1070	20	Amateur 01	
+1020	1070	20	Amateur 02	
+1021	1070	20	Amateur 03	
+1022	1070	20	Amateur 04	
+1023	1070	20	Amateur 05	
+1029	1070	20	Rookie 01	
+1030	1070	20	Rookie 02	
+1031	1070	20	Rookie 03	
+1032	1070	20	Rookie 04	
+1033	1070	20	Rookie 05	
+1034	1070	20	Pro 01	
+1035	1070	20	Pro 02	
+1036	1070	20	Pro 03	
+1037	1070	20	Pro 04	
+1038	1070	20	Pro 05	
+1049	1070	20	Legend 01	
+1050	1070	20	Legend 02	
+1051	1070	20	Legend 03	
+1052	1070	20	Legend 04	
+1053	1070	20	Legend 05	
+1057	1071	20	Amateur 01	
+1058	1071	20	Amateur 02	
+1059	1071	20	Amateur 03	
+1060	1071	20	Amateur 04	
+1061	1071	20	Amateur 05	
+1062	1071	20	Amateur 06	
+1063	1071	20	Amateur 07	
+1064	1071	20	Amateur 08	
+1065	1071	20	Amateur 09	
+1066	1071	20	Amateur 10	
+1067	1071	20	Rookie 01	
+1068	1071	20	Rookie 02	
+1069	1071	20	Rookie 03	
+1070	1071	20	Rookie 04	
+1071	1071	20	Rookie 05	
+1072	1071	20	Rookie 06	
+1073	1071	20	Rookie 07	
+1074	1071	20	Rookie 08	
+1075	1071	20	Rookie 09	
+1076	1071	20	Rookie 10	
+1077	1071	20	Pro 01	
+1078	1071	20	Pro 02	
+1079	1071	20	Pro 03	
+1080	1071	20	Pro 04	
+1081	1071	20	Pro 05	
+1082	1071	20	Pro 06	
+1083	1071	20	Pro 07	
+1084	1071	20	Pro 08	
+1085	1071	20	Pro 09	
+1086	1071	20	Pro 10	
+1087	1071	20	Pro 11	
+1088	1071	20	Pro 12	
+1089	1071	20	Pro 13	
+1090	1071	20	Pro 14	
+1091	1071	20	Pro 15	
+1092	1071	20	Pro 16	
+1093	1071	20	Legend 01	
+1094	1071	20	Legend 02	
+1095	1079	20	Amateur 01	
+1096	1079	20	Amateur 02	
+1097	1079	20	Amateur 03	
+1098	1079	20	Amateur 04	
+1099	1079	20	Amateur 05	
+1100	1079	20	Amateur 06	
+1105	1079	20	Rookie 01	
+1106	1079	20	Rookie 02	
+1107	1079	20	Rookie 03	
+1108	1079	20	Rookie 04	
+1109	1079	20	Rookie 05	
+1110	1079	20	Rookie 06	
+1115	1079	20	Pro 01	
+1116	1079	20	Pro 02	
+1117	1079	20	Pro 03	
+1118	1079	20	Pro 04	
+1119	1079	20	Pro 05	
+1120	1079	20	Pro 06	
+1131	1079	20	Legend 01	
+1132	1079	20	Legend 02	
+1133	1079	20	Legend 03	
+1134	1079	20	Legend 04	
+1135	922	10	Chat Lobby	\Cat\General
+1136	1080	200	Main	
+1137	1080	200	Tournament	
+1138	917	15	Newbies 3	\maxplayers\80\minrating\0\maxrating\1000
+1139	917	15	Newbies 4	\maxplayers\80\minrating\0\maxrating\1000
+1140	917	15	West Coast 1	\maxplayers\80\minrating\0\maxrating\10000
+1141	917	15	West Coast 2	\maxplayers\80\minrating\0\maxrating\10000
+1142	917	15	West Coast 3	\maxplayers\80\minrating\0\maxrating\10000
+1143	917	15	West Coast 4	\maxplayers\80\minrating\0\maxrating\10000
+1144	917	15	Midwest 1	\maxplayers\80\minrating\0\maxrating\10000
+1145	917	15	Midwest 2	\maxplayers\80\minrating\0\maxrating\10000
+1146	917	15	East Coast 1	\maxplayers\80\minrating\0\maxrating\10000
+1147	917	15	East Coast 2	\maxplayers\80\minrating\0\maxrating\10000
+1148	917	15	East Coast 3	\maxplayers\80\minrating\0\maxrating\10000
+1149	917	15	Europe 1	\maxplayers\80\minrating\0\maxrating\10000
+1150	917	15	Europe 2	\maxplayers\80\minrating\0\maxrating\10000
+1151	1088	200	Welcome	
+1152	1094	200	AoX chat	
+1153	1094	200	AoX AUS	
+1154	1094	200	AoX CAN	
+1155	1094	200	AoX CHN	
+1156	1094	200	AoX CZE	
+1157	1094	200	AoX DEU	
+1158	1094	200	AoX ESP	
+1159	1094	200	AoX FRA	
+1160	1094	200	AoX GBR	
+1161	1094	200	AoX HUN	
+1162	1094	200	AoX ITA	
+1163	1094	200	AoX KOR	
+1164	1094	200	AoX POL	
+1165	1094	200	AoX RUS	
+1166	1094	200	AoX USA	
+1167	1094	200	AoX AFRICA	\regionid\32
+1168	1094	200	AoX AMERICA	\regionid\1
+1169	1094	200	AoX ASIA	\regionid\2048
+1170	1094	200	AoX EUROPE	\regionid\65536
+1171	1071	20	Legend 03	
+1172	1071	20	Legend 04	
+1173	976	100	Advanced	
+1174	1092	200	Beginner	
+1175	1092	200	Intermediate	
+1176	1092	200	Advanced	
+1177	845	200	Isteru	\cat\General\registered\1
+1178	845	200	Gregor	\cat\General
+1179	845	200	Gregor	\cat\General\registered\1
+1180	845	200	Rahvan	\cat\General
+1181	845	200	Rahvan	\cat\General\registered\1
+1182	845	200	Feandan	\cat\General
+1183	845	200	Feandan	\cat\General\registered\1
+1184	845	200	Dalziel	\cat\General
+1185	845	200	Dalziel	\cat\General\registered\1
+1186	845	200	Istaura	\cat\General
+1187	845	200	Istaura	\cat\General\registered\1
+1188	845	200	Agarrus	\cat\General
+1189	845	200	Agarrus	\cat\General\registered\1
+1190	845	200	Lorethal	\cat\General
+1191	845	200	Lorethal	\cat\General\registered\1
+1192	845	200	Vistira	\cat\General
+1193	845	200	Vistira	\cat\General\registered\1
+1194	845	200	Keh	\cat\General
+1195	845	200	Keh	\cat\General\registered\1
+1196	845	200	Soranith	\cat\General
+1197	845	200	Soranith	\cat\General\registered\1
+1198	845	200	Rubicon	\cat\General
+1199	845	200	Rubicon	\cat\General\registered\1
+1200	845	200	Thena	\cat\General
+1201	845	200	Thena	\cat\General\registered\1
+1202	845	200	Artech	\cat\General
+1203	845	200	Artech	\cat\General\registered\1
+1204	845	200	Ethaniel	\cat\General
+1205	845	200	Ethaniel	\cat\General\registered\1
+1206	845	200	Kale	\cat\General
+1207	845	200	Kale	\cat\General\registered\1
+1208	845	200	Calix	\cat\General
+1209	845	200	Calix	\cat\General\registered\1
+1210	845	200	Culahn	\cat\General
+1211	845	200	Culahn	\cat\General\registered\1
+1212	845	200	Rowain	\cat\General
+1213	845	200	Rowain	\cat\General\registered\1
+1214	845	200	Kelis Carthok	\cat\General
+1215	845	200	Kelis Carthok	\cat\General\registered\1
+1222	1128	20	Newbies 1	\maxplayers\80\minrating\0\maxrating\1000
+1223	1035	100	Main	\group\online
+1224	1035	100	Asia	\group\online
+1225	1035	100	Europe	\group\online
+1226	1035	100	US	\group\online
+1227	1035	100	Main	\group\warroom
+1228	1035	100	Asia	\group\warroom
+1229	1035	100	Europe	\group\warroom
+1230	1035	100	US	\group\warroom
+1231	1035	100	Main	\group\fortirwin
+1232	1035	100	Asia	\group\fortirwin
+1233	1035	100	Europe	\group\fortirwin
+1234	1035	100	US	\group\fortirwin
+1235	1135	100	Novices	\region\1\default\1
+1236	1135	100	Veterans	\region\1\default\0
+1237	1135	100	English	\region\2\lang\en\default\1
+1238	1135	100	French	\region\2\lang\fr\default\0
+1239	1135	100	German	\region\2\lang\ge\default\0
+1240	1135	100	Italian	\region\2\lang\it\default\0
+1241	1135	100	Spanish	\region\2\lang\sp\default\0
+1250	952	100	US - Eastern	
+1251	952	100	US - Central	
+1253	952	100	US - Western	
+1254	952	100	Europe - English	
+1255	952	100	Europe - French	
+1256	952	100	Europe - Italian	
+1257	952	100	Europe - German	
+1258	952	100	Europe - Spanish	
+1259	1042	100	Conquest 2	\rated\0\conquest\1\dispName\tx_gs_conquest
+1260	1042	100	Conquest 3	\rated\0\conquest\1\dispName\tx_gs_conquest
+1261	1156	100	Main	\group\online
+1262	1156	100	Main	\group\warroom
+1263	1156	100	Main	\group\fortirwin
+1264	1042	100	Territory Control 2	\rated\0\territoryControl\1\dispName\tx_gs_territoryControl
+1265	1042	100	Territory Control 3	\rated\0\territoryControl\1\dispName\tx_gs_territoryControl
+1266	1042	100	King of the Hill 2	\rated\0\kingOfHill\1\dispName\tx_gs_kingOfHill
+1267	1042	100	King of the Hill 3	\rated\0\kingOfHill\1\dispName\tx_gs_kingOfHill
+1269	1042	100	Conquest	\rated\1\conquest\1\dispName\tx_gs_conquest
+1270	1042	100	King of the Hill	\rated\1\kingOfHill\1\dispName\tx_gs_kingOfHill
+1271	1042	100	Territory Control	\rated\1\territoryControl\1\dispName\tx_gs_territoryControl
+1272	1042	100	Conquest 2	\rated\1\conquest\1\dispName\tx_gs_conquest
+1273	1042	100	Conquest 3	\rated\1\conquest\1\dispName\tx_gs_conquest
+1274	1042	100	Territory Control 3	\rated\1\territoryControl\1\dispName\tx_gs_territoryControl
+1275	1042	100	King of the Hill 2	\rated\1\kingOfHill\1\dispName\tx_gs_kingOfHill
+1276	1042	100	King of the Hill 3	\rated\1\kingOfHill\1\dispName\tx_gs_kingOfHill
+1277	1042	100	Territory Control 2	\rated\1\territoryControl\1\dispName\tx_gs_territoryControl
+1278	1159	200	West	\id\1
+1279	1159	200	East	\id\2
+1282	1173	200	General	
+1283	1173	200	OnlineBattle	
+1284	1181	200	General	
+1285	1181	200	OnlineBattle	
+1286	917	80	Tourney	\maxplayers\80\minrating\0\maxrating\10000\neversoft\1
+1287	1191	200	Beginner	
+1288	1191	200	Intermediate	
+1289	1191	200	Advanced	
+1290	948	200	North America	\dispName\north_america\language\north_america
+1291	948	200	Europe	\dispName\europe\language\europe
+1292	948	200	Asia Pacific	\dispName\asia_pacific\language\asia_pacific
+1301	948	200	Unpatched	\dispName\unpatched\rated\1
+1302	1195	200	Beginner	
+1303	1195	200	Intermediate	
+1304	1195	200	Advanced	
+1330	1212	200	West	\id\1
+1331	1212	200	East	\id\2
+1334	1190	200	Generak	
+1335	1190	200	OnlineBattle	
+1336	1213	200	West	\id\1
+1337	1213	200	East	\id\2
+1340	1128	20	Newbies 2	\maxplayers\80\minrating\0\maxrating\1000
+1341	1128	20	Newbies 3	\maxplayers\80\minrating\0\maxrating\1000
+1342	1128	20	Newbies 4	\maxplayers\80\minrating\0\maxrating\1000
+1343	1128	20	West Coast 1	\maxplayers\80\minrating\0\maxrating\10000
+1344	1128	20	West Coast 2	\maxplayers\80\minrating\0\maxrating\10000
+1345	1128	20	Weat Coast 3	\maxplayers\80\minrating\0\maxrating\10000
+1346	1128	20	West Coast 4	\maxplayers\80\minrating\0\maxrating\10000
+1347	1128	20	Midwest 1	\maxplayers\80\minrating\0\maxrating\10000
+1348	1128	20	Midwest 2	\maxplayers\80\minrating\0\maxrating\10000
+1349	1128	20	East Coast 1	\maxplayers\80\minrating\0\maxrating\10000
+1350	1128	20	East Coast 2	\maxplayers\80\minrating\0\maxrating\10000
+1351	1128	20	East Coast 3	\maxplayers\80\minrating\0\maxrating\10000
+1352	1128	20	East Coast 4	\maxplayers\80\minrating\0\maxrating\10000
+1353	1128	20	Europe 1	\maxplayers\80\minrating\0\maxrating\10000
+1354	1207	200	Room 1	\id\1
+1355	1207	200	Room 2	\id\2
+1356	1207	200	Room 3	\id\3
+1357	1207	200	Room 4	\id\4
+1358	1207	200	Room 5	\id\5
+1359	1207	200	Room 6	\id\6
+1360	1207	200	Room 7	\id\7
+1361	1207	200	Room 8	\id\8
+1362	1207	200	Room 9	\id\9
+1363	1207	200	Room 10	\id\10
+1367	1128	20	Europe 2	\maxplayers\80\minrating\0\maxrating\10000
+1369	0	100	TestGroupRoom	\test\4
+1370	1224	200	North America	\dispName\north_america
+1371	1224	200	Europe	\dispName\europe
+1372	1224	200	Asia Pacific	\dispName\asia_pacific
+1381	1231	200	English	\region\1
+1382	1231	200	French	\region\1
+1383	1231	200	German	\region\1
+1384	1231	200	Italian	\region\1
+1385	1231	200	Spanish	\region\1
+1386	1231	200	Eastern US	\region\2
+1387	1231	200	Central US	\region\2
+1388	1231	200	Western US	\region\2
+1390	1196	20	Exhibition Single 00	
+1391	1196	20	Exhibition Single 01	
+1392	1196	20	Exhibition Single 02	
+1393	1196	20	Exhibition Single 03	
+1394	1196	20	Exhibition Single 04	
+1395	1196	20	Exhibition Single 05	
+1396	1196	20	Exhibition Single 06	
+1397	1196	20	Exhibition Single 07	
+1398	1196	20	Exhibition Single 08	
+1399	1196	20	Exhibition Single 09	
+1410	1196	20	Exhibition Tag 00	
+1411	1196	20	Exhibition Tag 01	
+1412	1196	20	Exhibition Tag 02	
+1413	1196	20	Exhibition Tag 03	
+1414	1196	20	Exhibition Tag 04	
+1415	1196	20	Exhibition Tag 05	
+1416	1196	20	Exhibition Tag 06	
+1417	1196	20	Exhibition Tag 07	
+1418	1196	20	Exhibition Tag 08	
+1419	1196	20	Exhibition Tag 09	
+1430	1196	20	Exhibition Main 00	
+1431	1196	20	Exhibition Main 01	
+1432	1196	20	Exhibition Main 02	
+1433	1196	20	Exhibition Main 03	
+1434	1196	20	Exhibition Main 04	
+1435	1196	20	Exhibition Main 05	
+1436	1196	20	Exhibition Main 06	
+1437	1196	20	Exhibition Main 07	
+1438	1196	20	Exhibition Main 08	
+1439	1196	20	Exhibition Main 09	
+1450	1196	20	Exhibition Voice 00	
+1451	1196	20	Exhibition Voice 01	
+1452	1196	20	Exhibition Voice 02	
+1453	1196	20	Exhibition Voice 03	
+1454	1196	20	Exhibition Voice 04	
+1455	1196	20	Exhibition Voice 05	
+1456	1196	20	Exhibition Voice 06	
+1457	1196	20	Exhibition Voice 07	
+1458	1196	20	Exhibition Voice 08	
+1459	1196	20	Exhibition Voice 09	
+1470	1196	20	TitleMatch Single 00	
+1471	1196	20	TitleMatch Single 01	
+1472	1196	20	TitleMatch Single 02	
+1473	1196	20	TitleMatch Single 03	
+1474	1196	20	TitleMatch Single 04	
+1475	1196	20	TitleMatch Single 05	
+1476	1196	20	TitleMatch Single 06	
+1477	1196	20	TitleMatch Single 07	
+1478	1196	20	TitleMatch Single 08	
+1479	1196	20	TitleMatch Single 09	
+1490	1196	20	TitleMatch Tag 00	
+1491	1196	20	TitleMatch Tag 01	
+1492	1196	20	TitleMatch Tag 02	
+1493	1196	20	TitleMatch Tag 03	
+1494	1196	20	TitleMatch Tag 04	
+1495	1196	20	TitleMatch Tag 05	
+1496	1196	20	TitleMatch Tag 06	
+1497	1196	20	TitleMatch Tag 07	
+1498	1196	20	TitleMatch Tag 08	
+1499	1196	20	TitleMatch Tag 09	
+1510	1196	20	TitleMatch Main 00	
+1511	1196	20	TitleMatch Main 01	
+1512	1196	20	TitleMatch Main 02	
+1513	1196	20	TitleMatch Main 03	
+1514	1196	20	TitleMatch Main 04	
+1515	1196	20	TitleMatch Main 05	
+1516	1196	20	TitleMatch Main 06	
+1517	1196	20	TitleMatch Main 07	
+1518	1196	20	TitleMatch Main 08	
+1519	1196	20	TitleMatch Main 09	
+1530	1196	20	TitleMatch Voice 00	
+1531	1196	20	TitleMatch Voice 01	
+1532	1196	20	TitleMatch Voice 02	
+1533	1196	20	TitleMatch Voice 03	
+1534	1196	20	TitleMatch Voice 04	
+1535	1196	20	TitleMatch Voice 05	
+1536	1196	20	TitleMatch Voice 06	
+1537	1196	20	TitleMatch Voice 07	
+1538	1196	20	TitleMatch Voice 08	
+1539	1196	20	TitleMatch Voice 09	
+1590	1196	20	Trade 00	
+1591	1196	20	Trade 01	
+1592	1196	20	Trade 02	
+1593	1196	20	Trade 03	
+1594	1196	20	Trade 04	
+1595	1196	20	Trade 05	
+1596	1196	20	Trade 06	
+1597	1196	20	Trade 07	
+1598	1196	20	Trade 08	
+1599	1196	20	Trade 09	
+1610	1228	100	Group Room 1	
+1611	1228	100	Group Room 2	
+1612	1228	100	Group Room 3	
+1613	1122	200	Noodlers	\id\1
+1614	1265	200	West Coast	\id\1
+1616	1265	200	East Coast	\id\2
+1620	1266	200	QuickMatch	\roomType\0
+1621	1266	200	ChatRoom2	\roomType\2
+1622	1266	200	ChatRoom1	\roomType\2
+1623	1266	200	LobbyRoom1	\roomType\1
+1624	1266	200	LobbyRoom2	\roomType\1
+1652	237	200	First New One	
+1653	237	200	Second New One	
+1654	237	200	Third New One	
+1655	237	200	Fourth New One	
+1656	1197	20	Exhibition Single 00	
+1657	1197	20	Exhibition Single 01	
+1658	1197	20	Exhibition Single 02	
+1659	1197	20	Exhibition Single 03	
+1660	1197	20	Exhibition Single 04	
+1661	1197	20	Exhibition Single 05	
+1662	1197	20	Exhibition Single 06	
+1663	1197	20	Exhibition Single 07	
+1664	1197	20	Exhibition Single 08	
+1665	1197	20	Exhibition Single 09	
+1666	1197	20	Exhibition Tag 00	
+1667	1197	20	Exhibition Tag 01	
+1668	1197	20	Exhibition Tag 02	
+1669	1197	20	Exhibition Tag 03	
+1670	1197	20	Exhibition Tag 04	
+1671	1197	20	Exhibition Tag 05	
+1672	1197	20	Exhibition Tag 06	
+1673	1197	20	Exhibition Tag 07	
+1674	1197	20	Exhibition Tag 08	
+1675	1197	20	Exhibition Tag 09	
+1676	1197	20	Exhibition Main 00	
+1677	1197	20	Exhibition Main 01	
+1678	1197	20	Exhibition Main 02	
+1679	1197	20	Exhibition Main 03	
+1680	1197	20	Exhibition Main 04	
+1681	1197	20	Exhibition Main 05	
+1682	1197	20	Exhibition Main 06	
+1683	1197	20	Exhibition Main 07	
+1684	1197	20	Exhibition Main 08	
+1685	1197	20	Exhibition Main 09	
+1686	1197	20	Exhibition Voice 00	
+1687	1197	20	Exhibition Voice 01	
+1688	1197	20	Exhibition Voice 02	
+1689	1197	20	Exhibition Voice 03	
+1690	1197	20	Exhibition Voice 04	
+1691	1197	20	Exhibition Voice 05	
+1692	1197	20	Exhibition Voice 06	
+1693	1197	20	Exhibition Voice 07	
+1694	1197	20	Exhibition Voice 08	
+1695	1197	20	Exhibition Voice 09	
+1696	1197	20	TitleMatch Single 00	
+1697	1197	20	TitleMatch Single 01	
+1698	1197	20	TitleMatch Single 02	
+1699	1197	20	TitleMatch Single 03	
+1700	1197	20	TitleMatch Single 04	
+1701	1197	20	TitleMatch Single 05	
+1702	1197	20	TitleMatch Single 06	
+1703	1197	20	TitleMatch Single 07	
+1704	1197	20	TitleMatch Single 08	
+1705	1197	20	TitleMatch Single 09	
+1706	1197	20	TitleMatch Tag 00	
+1707	1197	20	TitleMatch Tag 01	
+1708	1197	20	TitleMatch Tag 02	
+1709	1197	20	TitleMatch Tag 03	
+1710	1197	20	TitleMatch Tag 04	
+1711	1197	20	TitleMatch Tag 05	
+1712	1197	20	TitleMatch Tag 06	
+1713	1197	20	TitleMatch Tag 07	
+1714	1197	20	TitleMatch Tag 08	
+1715	1197	20	TitleMatch Tag 09	
+1716	1197	20	TitleMatch Main 00	
+1717	1197	20	TitleMatch Main 01	
+1718	1197	20	TitleMatch Main 02	
+1719	1197	20	TitleMatch Main 03	
+1720	1197	20	TitleMatch Main 04	
+1721	1197	20	TitleMatch Main 05	
+1722	1197	20	TitleMatch Main 06	
+1723	1197	20	TitleMatch Main 07	
+1724	1197	20	TitleMatch Main 08	
+1725	1197	20	TitleMatch Main 09	
+1726	1197	20	TitleMatch Voice 00	
+1727	1197	20	TitleMatch Voice 01	
+1728	1197	20	TitleMatch Voice 02	
+1729	1197	20	TitleMatch Voice 03	
+1730	1197	20	TitleMatch Voice 04	
+1731	1197	20	TitleMatch Voice 05	
+1732	1197	20	TitleMatch Voice 06	
+1733	1197	20	TitleMatch Voice 07	
+1734	1197	20	TitleMatch Voice 08	
+1735	1197	20	TitleMatch Voice 09	
+1736	1197	20	Trade 00	
+1737	1197	20	Trade 01	
+1738	1197	20	Trade 02	
+1739	1197	20	Trade 03	
+1740	1197	20	Trade 04	
+1741	1197	20	Trade 05	
+1742	1197	20	Trade 06	
+1743	1197	20	Trade 07	
+1744	1197	20	Trade 08	
+1745	1197	20	Trade 09	
+1746	1198	20	Exhibition Single 00	
+1747	1198	20	Exhibition Single 01	
+1748	1198	20	Exhibition Single 02	
+1749	1198	20	Exhibition Single 03	
+1750	1198	20	Exhibition Single 04	
+1751	1198	20	Exhibition Tag 00	
+1752	1198	20	Exhibition Tag 01	
+1753	1198	20	Exhibition Tag 02	
+1754	1198	20	Exhibition Tag 03	
+1755	1198	20	Exhibition Tag 04	
+1756	1198	20	Exhibition Main 00	
+1757	1198	20	Exhibition Main 01	
+1758	1198	20	Exhibition Main 02	
+1759	1198	20	Exhibition Main 03	
+1760	1198	20	Exhibition Main 04	
+1761	1198	20	Exhibition Voice 00	
+1762	1198	20	Exhibition Voice 01	
+1763	1198	20	Exhibition Voice 02	
+1764	1198	20	Exhibition Voice 03	
+1765	1198	20	Exhibition Voice 04	
+1766	1198	20	TitleMatch Single 00	
+1767	1198	20	TitleMatch Single 01	
+1768	1198	20	TitleMatch Single 02	
+1769	1198	20	TitleMatch Single 03	
+1770	1198	20	TitleMatch Single 04	
+1771	1198	20	TitleMatch Tag 00	
+1772	1198	20	TitleMatch Tag 01	
+1773	1198	20	TitleMatch Tag 02	
+1774	1198	20	TitleMatch Tag 03	
+1775	1198	20	TitleMatch Tag 04	
+1776	1198	20	TitleMatch Main 00	
+1777	1198	20	TitleMatch Main 01	
+1778	1198	20	TitleMatch Main 02	
+1779	1198	20	TitleMatch Main 03	
+1780	1198	20	TitleMatch Main 04	
+1781	1198	20	TitleMatch Voice 00	
+1782	1198	20	TitleMatch Voice 01	
+1783	1198	20	TitleMatch Voice 02	
+1784	1198	20	TitleMatch Voice 03	
+1785	1198	20	TitleMatch Voice 04	
+1786	1198	20	Trade 00	
+1787	1198	20	Trade 01	
+1788	1198	20	Trade 02	
+1789	1198	20	Trade 03	
+1790	1198	20	Trade 04	
+1791	1128	20	Tourney	\maxplayers\80\minrating\0\maxrating\10000\neversoft\1
+1793	1122	200	Jammers	\id\2
+1795	1066	200	Rebellion	\locale\ENGUK\index\1
+1796	1066	200	Empire	\locale\ENGUK\index\2
+1797	1066	200	Versus (1vs1)	\locale\ENGUK\index\3
+1798	1066	200	Team Games	\locale\ENGUK\index\4
+1799	1066	200	General	\locale\ENGUK\index\5
+1800	1066	200	Rebellion	\locale\ENGUS\index\1
+1801	1066	200	Empire	\locale\ENGUS\index\2
+1802	1066	200	Versus (1vs1)	\locale\ENGUS\index\3
+1803	1066	200	Team Games	\locale\ENGUS\index\4
+1804	1066	200	General	\locale\ENGUS\index\5
+1805	1066	200	Rebellion	\locale\FRE\index\1
+1806	1066	200	Empire	\locale\FRE\index\2
+1807	1066	200	Versus (1vs1)	\locale\FRE\index\3
+1808	1066	200	Team Games	\locale\FRE\index\4
+1809	1066	200	General	\locale\FRE\index\5
+1810	1066	200	Rebellion	\locale\GER\index\1
+1811	1066	200	Empire	\locale\GER\index\2
+1812	1066	200	Versus (1vs1)	\locale\GER\index\3
+1813	1066	200	Team Games	\locale\GER\index\4
+1814	1066	200	General	\locale\GER\index\5
+1815	1066	200	Rebellion	\locale\SPA\index\1
+1816	1066	200	Empire	\locale\SPA\index\2
+1817	1066	200	Versus (1vs1)	\locale\SPA\index\3
+1818	1066	200	Team Games	\locale\SPA\index\4
+1819	1066	200	General	\locale\SPA\index\5
+1820	1066	200	Rebellion	\locale\ITA\index\1
+1821	1066	200	Empire	\locale\ITA\index\2
+1822	1066	200	Versus (1vs1)	\locale\ITA\index\3
+1823	1066	200	Team Games	\locale\ITA\index\4
+1824	1066	200	General	\locale\ITA\index\5
+1825	1066	200	Rebellion	\locale\RUS\index\1
+1826	1066	200	Empire	\locale\RUS\index\2
+1827	1066	200	Versus (1vs1)	\locale\RUS\index\3
+1828	1066	200	Team Games	\locale\RUS\index\4
+1829	1066	200	General	\locale\RUS\index\5
+1830	1066	200	Rebellion	\locale\JAP\index\1
+1831	1066	200	Empire	\locale\JAP\index\2
+1832	1307	20	Europe	\maxplayers\80\minrating\0\maxrating\10000
+1833	1307	20	West Coast	\maxplayers\80\minrating\0\maxrating\10000
+1834	1307	20	Midwest	\maxplayers\80\minrating\0\maxrating\10000
+1835	1307	20	East Coast	\maxplayers\80\minrating\0\maxrating\10000
+1836	1307	20	Newbies	\maxplayers\80\minrating\0\maxrating\10000
+1837	1309	200	West	\id\2
+1838	1309	200	East	\id\1
+1839	1321	200	QuickMatch	\roomType\0
+1840	1321	200	ChatRoom1	\roomType\2
+1842	1321	200	LobbyRoom1	\roomType\1
+1843	1321	200	LobbyRoom2	\roomType\1
+1844	1321	200	LobbyRoom3	\roomType\1
+1845	1321	200	LobbyRoom4	\roomType\1
+1846	1321	200	LobbyRoom5	\roomType\1
+1847	1321	200	LobbyRoom6	\roomType\1
+1848	1321	200	LobbyRoom7	\roomType\1
+1849	1321	200	LobbyRoom8	\roomType\1
+1850	1283	200	Western US	\region\2
+1851	1283	200	Central US	\region\2
+1852	1283	200	Eastern US	\region\2
+1853	1283	200	German	\region\1
+1854	1283	200	Spanish	\region\1
+1855	1283	200	English	\region\1
+1856	1283	200	Italian	\region\1
+1857	1283	200	French	\region\1
+1858	1321	200	LobbyRoom9	\roomType\1
+1859	1122	200	Chop Masters	\id\3
+1860	1160	200	USA	
+1861	1160	200	Europe	
+1862	1190	200	Debug	
+1863	1354	200	Larry	
+1864	1354	200	Curly	
+1865	1354	200	Moe	
+1866	1376	200	West	\id\1
+1867	1376	200	East	\id\2
+1868	1391	200	Action	
+1869	1391	200	Story	
+1870	1391	200	Story Lite	
+1871	1391	200	Role Play	
+1872	1391	200	Team	
+1873	1391	200	Melee	
+1874	1391	200	Arena	
+1875	1391	200	Social	
+1876	1391	200	Alternative	
+1877	1391	200	PW Story	
+1878	1391	200	PW Action	
+1879	1391	200	Solo	
+1880	1391	200	Tech Support	
+1881	1122	200	eJamming Test	\id\0
+1882	1401	100	Novices	\region\1\default\1
+1883	1401	100	Veterans	\region\1\default\0
+1884	1401	100	English	\region\2\lang\en\default\1
+1885	1401	100	French	\region\2\lang\fr\default\0
+1886	1401	100	German	\region\2\lang\ge\default\0
+1887	1401	100	Italian	\region\2\lang\it\default\0
+1888	1401	100	Spanish	\region\2\lang\sp\default\0
+1889	1396	200	Africa	
+1890	1396	200	America	
+1891	1396	200	Asia	
+1892	1396	200	Europe	
+1893	1396	200	Pacific	
+1894	1396	200	The Empire	
+1895	1396	200	Hordes of Chaos	
+1896	1396	200	High Elves	
+1897	1396	200	Skaven	
+1898	1396	200	Other	
+1899	1396	200	Kicked	/type/kicked
+1900	1396	200	Banned	/type/banned
+1901	1422	200	QuickMatch	\roomType\0
+1902	1422	250	ChatRoom1	\roomType\2
+1904	1426	200	Beginner	
+1905	1426	200	Intermediate	
+1906	1426	200	Advanced	
+1907	1411	200	Room 1	\id\1
+1908	1411	200	Room 2	\id\2
+1909	1411	200	Room 3	\id\3
+1910	1411	200	Room 4	\id\4
+1911	1411	200	Room 5	\id\5
+1912	1411	200	Room 6	\id\6
+1913	1411	200	Room 7	\id\7
+1914	1411	200	Room 8	\id\8
+1915	1411	200	Room 9	\id\9
+1916	1411	200	Room 10	\id\10
+1917	1463	200	QuickMatch	\roomType\0
+1918	1463	200	ChatRoom1	\roomType\2
+1919	1463	200	LobbyRoom1	\roomType\1
+1920	1463	200	LobbyRoom2	\roomType\1
+1921	1463	200	LobbyRoom3	\roomType\1
+1922	1463	200	LobbyRoom4	\roomType\1
+1923	1463	200	LobbyRoom5	\roomType\1
+1924	1463	200	LobbyRoom6	\roomType\1
+1925	1463	200	LobbyRoom7	\roomType\1
+1926	1463	200	LobbyRoom8	\roomType\1
+1927	1463	200	LobbyRoom9	\roomType\1
+1928	1398	200	Africa	
+1929	1398	200	America	
+1930	1398	200	Asia	
+1931	1398	200	Europe	
+1932	1398	200	Pacific	
+1933	1398	200	The Empire	
+1934	1398	200	Hordes of Chaos	
+1935	1398	200	High Elves	
+1936	1398	200	Skaven	
+1937	1398	200	Other	
+1938	1398	200	Kicked	/type/kicked
+1939	1398	200	Banned	/type/banned
+1940	1479	200	West	\id\2
+1941	1479	200	East	\id\1
+1942	1481	200	East	\id\2
+1943	1481	200	West	\id\1
+1944	1463	200	QuickMatch2	\roomType\0
+1945	1483	200	America	
+1946	1483	200	Asia	
+1947	1483	200	Europe	
+1948	1321	200	QuickMatch2	\roomType\0
+1956	1514	200	Newbies	
+1957	1514	200	Experienced Players	
+1958	1514	200	Strategists	
+1959	1515	200	Newbies	
+1960	1515	200	Experienced Players	
+1961	1515	200	Strategists	
+1962	1523	200	Skirmish	
+1963	1523	200	World Domination	
+1964	1524	200	Skirmish	
+1965	1524	200	World Domination	
+1966	1577	200	Rebellion	\locale\ENGUK\index\1
+1967	1577	200	Empire	\locale\ENGUK\index\2
+1968	1577	200	Versus (1vs1)	\locale\ENGUK\index\3
+1969	1577	200	Team Games	\locale\ENGUK\index\4
+1970	1577	200	General	\locale\ENGUK\index\5
+1971	1577	200	Rebellion	\locale\ENGUS\index\1
+1972	1577	200	Empire	\locale\ENGUS\index\2
+1973	1577	200	Versus (1vs1)	\locale\ENGUS\index\3
+1974	1577	200	Team Games	\locale\ENGUS\index\4
+1975	1577	200	General	\locale\ENGUS\index\5
+1976	1577	200	Rebellion	\locale\FRE\index\1
+1977	1577	200	Empire	\locale\FRE\index\2
+1978	1577	200	Versus (1vs1)	\locale\FRE\index\3
+1979	1577	200	Team Games	\locale\FRE\index\4
+1980	1577	200	General	\locale\FRE\index\5
+1981	1577	200	Rebellion	\locale\GER\index\1
+1982	1577	200	Empire	\locale\GER\index\2
+1983	1577	200	Versus (1vs1)	\locale\GER\index\3
+1984	1577	200	Team Games	\locale\GER\index\4
+1985	1577	200	General	\locale\GER\index\5
+1986	1577	200	Rebellion	\locale\SPA\index\1
+1987	1577	200	Empire	\locale\SPA\index\2
+1988	1577	200	Versus (1vs1)	\locale\SPA\index\3
+1989	1577	200	Team Games	\locale\SPA\index\4
+1990	1577	200	General	\locale\SPA\index\5
+1991	1577	200	Rebellion	\locale\ITA\index\1
+1992	1577	200	Empire	\locale\ITA\index\2
+1993	1577	200	Versus (1vs1)	\locale\ITA\index\3
+1994	1577	200	Team Games	\locale\ITA\index\4
+1995	1577	200	General	\locale\ITA\index\5
+1996	1577	200	Rebellion	\locale\RUS\index\1
+1997	1577	200	Empire	\locale\RUS\index\2
+1998	1577	200	Versus (1vs1)	\locale\RUS\index\3
+1999	1577	200	Team Games	\locale\RUS\index\4
+2000	1577	200	General	\locale\RUS\index\5
+2001	1577	200	Rebellion	\locale\JAP\index\1
+2002	1577	200	Empire	\locale\JAP\index\2
+2003	1631	200	Skirmish	
+2004	1631	200	World Domination	
+2027	1714	150	ChatRoom1	\roomType\2
+2028	1714	200	QuickMatch	\roomType\0
+2029	1714	150	LobbyRoom:1	\roomType\1
+2030	1714	150	LobbyRoom:2	\roomType\1
+2031	1714	150	LobbyRoom:3	\roomType\1
+2032	1714	150	LobbyRoom:4	\roomType\1
+2033	1714	150	LobbyRoom:5	\roomType\1
+2034	1714	150	LobbyRoom:6	\roomType\1
+2035	1714	150	LobbyRoom:7	\roomType\1
+2036	1714	150	LobbyRoom:8	\roomType\1
+2037	1714	150	LobbyRoom:9	\roomType\1
+2038	1714	150	LobbyRoom:10	\roomType\1
+2039	1714	150	LobbyRoom:11	\roomType\1
+2040	1714	150	LobbyRoom:12	\roomType\1
+2041	1714	150	LobbyRoom:13	\roomType\1
+2042	1714	150	LobbyRoom:14	\roomType\1
+2043	1714	150	LobbyRoom:15	\roomType\1
+2044	1714	150	LobbyRoom:16	\roomType\1
+2045	1714	150	LobbyBeginners:1	\roomType\1
+2046	1714	150	LobbyHardcore:1	\roomType\1
+2047	1714	150	LobbyClan:1	\roomType\1
+2048	1714	150	LobbyClan:2	\roomType\1
+2049	1714	150	LobbyTournaments:1	\roomType\1
+2050	1714	150	LobbyTournaments:2	\roomType\1
+2051	1714	150	LobbyBattlecast:1	\roomType\1
+2052	1714	150	LobbyCustomMap:1	\roomType\1
+2053	1714	150	LobbyCustomMap:2	\roomType\1
+2054	1714	150	LobbyCompStomp:1	\roomType\1
+2055	1714	150	LobbyGerman:1	\roomType\1
+2056	1714	150	LobbyGerman:2	\roomType\1
+2057	1714	150	LobbyKorean:1	\roomType\1
+2058	1714	150	LobbyFrench:1	\roomType\1
+2059	1422	250	LobbyRoom:1	\roomType\1
+2060	1422	250	LobbyRoom:2	\roomType\1
+2061	1422	250	LobbyRoom:3	\roomType\1
+2062	1422	250	LobbyRoom:4	\roomType\1
+2063	1422	250	LobbyRoom:5	\roomType\1
+2064	1422	250	LobbyRoom:6	\roomType\1
+2065	1422	250	LobbyRoom:7	\roomType\1
+2066	1422	250	LobbyRoom:8	\roomType\1
+2067	1422	250	LobbyRoom:9	\roomType\1
+2068	1422	250	LobbyRoom:10	\roomType\1
+2069	1422	250	LobbyRoom:11	\roomType\1
+2070	1422	250	LobbyRoom:12	\roomType\1
+2071	1422	250	LobbyRoom:13	\roomType\1
+2072	1422	250	LobbyRoom:14	\roomType\1
+2073	1422	250	LobbyRoom:15	\roomType\1
+2074	1422	250	LobbyRoom:16	\roomType\1
+2075	1422	250	LobbyBeginners:1	\roomType\1
+2076	1422	250	LobbyHardcore:1	\roomType\1
+2077	1422	250	LobbyClan:1	\roomType\1
+2078	1422	250	LobbyClan:2	\roomType\1
+2079	1422	250	LobbyTournaments:1	\roomType\1
+2080	1422	250	LobbyTournaments:2	\roomType\1
+2081	1422	250	LobbyBattlecast:1	\roomType\1
+2082	1422	250	LobbyCustomMap:1	\roomType\1
+2083	1422	250	LobbyCustomMap:2	\roomType\1
+2084	1422	250	LobbyCompStomp:1	\roomType\1
+2085	1422	250	LobbyGerman:1	\roomType\1
+2086	1422	250	LobbyGerman:2	\roomType\1
+2087	1422	250	LobbyKorean:1	\roomType\1
+2088	1422	250	LobbyFrench:1	\roomType\1
+2089	1774	200	Room 1	\id\1
+2090	1774	200	Room 2	\id\2
+2091	1774	200	Room 3	\id\3
+2092	1774	200	Room 4	\id\4
+2093	1774	200	Room 5	\id\5
+2094	1774	200	Room 6	\id\6
+2095	1774	200	Room 7	\id\7
+2096	1774	200	Room 8	\id\8
+2097	1774	200	Room 9	\id\9
+2098	1774	200	Room 10	\id\10
+2099	1814	150	ChatRoom1	\roomType\2
+2100	1814	200	QuickMatch	\roomType\0
+2101	1814	150	LobbyRoom:1	\roomType\1
+2102	1814	150	LobbyRoom:2	\roomType\1
+2103	1814	150	LobbyRoom:3	\roomType\1
+2104	1814	150	LobbyRoom:4	\roomType\1
+2105	1814	150	LobbyRoom:5	\roomType\1
+2106	1814	150	LobbyRoom:6	\roomType\1
+2107	1814	150	LobbyRoom:7	\roomType\1
+2108	1814	150	LobbyRoom:8	\roomType\1
+2109	1814	150	LobbyRoom:9	\roomType\1
+2110	1814	150	LobbyRoom:10	\roomType\1
+2111	1814	150	LobbyRoom:11	\roomType\1
+2112	1814	150	LobbyRoom:12	\roomType\1
+2113	1814	150	LobbyRoom:13	\roomType\1
+2114	1814	150	LobbyRoom:14	\roomType\1
+2115	1814	150	LobbyRoom:15	\roomType\1
+2116	1814	150	LobbyRoom:16	\roomType\1
+2117	1814	150	LobbyBeginners:1	\roomType\1
+2118	1814	150	LobbyHardcore:1	\roomType\1
+2119	1814	150	LobbyClan:1	\roomType\1
+2120	1814	150	LobbyClan:2	\roomType\1
+2121	1814	150	LobbyTournaments:1	\roomType\1
+2122	1814	150	LobbyTournaments:2	\roomType\1
+2123	1814	150	LobbyBattlecast:1	\roomType\1
+2124	1814	150	LobbyCustomMap:1	\roomType\1
+2125	1814	150	LobbyCustomMap:2	\roomType\1
+2126	1814	150	LobbyCompStomp:1	\roomType\1
+2127	1814	150	LobbyGerman:1	\roomType\1
+2128	1814	150	LobbyGerman:2	\roomType\1
+2129	1814	150	LobbyKorean:1	\roomType\1
+2130	1814	150	LobbyFrench:1	\roomType\1
+2131	1884	200	Room 1	\id\1
+2132	1884	200	Room 2	\id\2
+2133	1884	200	Room 3	\id\3
+2134	1884	200	Room 4	\id\4
+2135	1884	200	Room 5	\id\5
+2136	1884	200	Room 6	\id\6
+2137	1884	200	Room 7	\id\7
+2138	1884	200	Room 8	\id\8
+2139	1884	200	Room 9	\id\9
+2140	1884	200	Room 10	\id\10
+2141	1923	200	Africa	
+2142	1923	200	America	
+2143	1923	200	Asia	
+2144	1923	200	Europe	
+2145	1923	200	Pacific	
+2146	1923	200	The Empire	
+2147	1923	200	Hordes of Chaos	
+2148	1923	200	High Elves	
+2149	1923	200	Skaven	
+2150	1923	200	Other	
+2151	1923	200	Dark Elf	
+2152	1923	200	Orc	
+2153	1923	200	Kicked	/type/kicked
+2154	1923	200	Banned	/type/banned
+2155	1514	200	Sparta FX	
+2156	1979	250	QuickMatch	\roomType\0
+2157	1979	250	LobbyRoom:1	\roomType\1
+2158	1979	250	ChatRoom1	\roomType\2
+2159	2100	250	QuickMatch	\roomType\0
+2160	2100	250	LobbyRoom:1	\roomType\1
+2161	2100	250	ChatRoom1	\roomType\2
+2162	2094	250	QuickMatch	\roomType\0
+2163	2094	250	LobbyRoom:1	\roomType\1
+2164	2094	250	ChatRoom1	\roomType\2
+2166	2128	150	LobbyRoom:1	\roomType\1
+2167	2128	150	LobbyRoom:2	\roomType\1
+2168	2128	150	LobbyRoom:3	\roomType\1
+2169	2128	150	LobbyRoom:4	\roomType\1
+2170	2128	150	LobbyRoom:5	\roomType\1
+2171	2128	150	LobbyKorean:1	\roomType\1
+2172	2128	150	LobbyFrench:1	\roomType\1
+2173	2128	150	LobbyGerman:2	\roomType\1
+2174	2128	150	LobbyGerman:1	\roomType\1
+2175	2128	150	LobbyBattlecast:1	\roomType\1
+2176	2128	150	LobbyRoom:6	\roomType\1
+2177	2128	150	ChatRoom1	\roomType\1
+2178	2128	150	LobbyRoom:8	\roomType\1
+2179	2128	150	LobbyRoom:11	\roomType\1
+2180	2128	150	LobbyRoom:7	\roomType\1
+2181	2128	150	LobbyRoom:9	\roomType\1
+2182	2128	150	LobbyRoom:12	\roomType\1
+2183	2128	150	LobbyRoom:10	\roomType\1
+2184	2128	150	LobbyClan:1	\roomType\1
+2185	2128	150	LobbyRoom:13	\roomType\1
+2186	2128	150	LobbyClan:2	\roomType\1
+2187	2128	150	LobbyRoom:14	\roomType\1
+2188	2128	150	LobbyRoom:16	\roomType\1
+2189	2128	150	LobbyRoom:15	\roomType\1
+2190	2128	150	LobbyBeginners:1	\roomType\1
+2191	2128	150	LobbyTournaments:1	\roomType\1
+2192	2128	150	LobbyCompStomp:1	\roomType\1
+2193	2128	150	LobbyHardcore:1	\roomType\1
+2194	2128	150	LobbyCustomMap:1	\roomType\1
+2195	2128	150	LobbyCustomMap:2	\roomType\1
+2196	2128	150	LobbyTournaments:2	\roomType\1
+2198	2128	150	ChatRoom1	\roomType\2
+2200	2130	150	LobbyRoom:1	\roomType\1
+2201	2130	150	LobbyRoom:2	\roomType\1
+2202	2130	150	LobbyRoom:3	\roomType\1
+2203	2130	150	LobbyRoom:4	\roomType\1
+2204	2130	150	LobbyRoom:5	\roomType\1
+2205	2130	150	LobbyKorean:1	\roomType\1
+2206	2130	150	LobbyFrench:1	\roomType\1
+2207	2130	150	LobbyGerman:2	\roomType\1
+2208	2130	150	LobbyGerman:1	\roomType\1
+2209	2130	150	LobbyBattlecast:1	\roomType\1
+2210	2130	150	LobbyRoom:6	\roomType\1
+2211	2130	150	ChatRoom1	\roomType\1
+2212	2130	150	LobbyRoom:8	\roomType\1
+2213	2130	150	LobbyRoom:11	\roomType\1
+2214	2130	150	LobbyRoom:7	\roomType\1
+2215	2130	150	LobbyRoom:9	\roomType\1
+2216	2130	150	LobbyRoom:12	\roomType\1
+2217	2130	150	LobbyRoom:10	\roomType\1
+2218	2130	150	LobbyClan:1	\roomType\1
+2219	2130	150	LobbyRoom:13	\roomType\1
+2220	2130	150	LobbyClan:2	\roomType\1
+2221	2130	150	LobbyRoom:14	\roomType\1
+2222	2130	150	LobbyRoom:16	\roomType\1
+2223	2130	150	LobbyRoom:15	\roomType\1
+2224	2130	150	LobbyBeginners:1	\roomType\1
+2225	2130	150	LobbyTournaments:1	\roomType\1
+2226	2130	150	LobbyCompStomp:1	\roomType\1
+2227	2130	150	LobbyHardcore:1	\roomType\1
+2228	2130	150	LobbyCustomMap:1	\roomType\1
+2229	2130	150	LobbyCustomMap:2	\roomType\1
+2230	2130	150	LobbyTournaments:2	\roomType\1
+2232	2130	150	ChatRoom1	\roomType\2
+2233	2160	200	QuickMatch	\roomType\0
+2234	2160	250	LobbyTournaments:2	\roomType\1
+2235	2160	250	LobbyTournaments:1	\roomType\1
+2236	2160	250	LobbyRoom:9	\roomType\1
+2237	2160	250	LobbyRoom:8	\roomType\1
+2238	2160	250	LobbyRoom:7	\roomType\1
+2239	2160	250	LobbyRoom:6	\roomType\1
+2240	2160	250	LobbyRoom:5	\roomType\1
+2241	2160	250	LobbyRoom:4	\roomType\1
+2242	2160	250	LobbyRoom:3	\roomType\1
+2243	2160	250	LobbyRoom:2	\roomType\1
+2244	2160	250	LobbyRoom:16	\roomType\1
+2245	2160	250	LobbyRoom:15	\roomType\1
+2246	2160	250	LobbyRoom:14	\roomType\1
+2247	2160	250	LobbyRoom:13	\roomType\1
+2248	2160	250	LobbyRoom:12	\roomType\1
+2249	2160	250	LobbyRoom:11	\roomType\1
+2250	2160	250	LobbyRoom:10	\roomType\1
+2251	2160	250	LobbyRoom:1	\roomType\1
+2252	2160	250	LobbyKorean:1	\roomType\1
+2253	2160	250	LobbyHardcore:1	\roomType\1
+2254	2160	250	LobbyGerman:2	\roomType\1
+2255	2160	250	LobbyGerman:1	\roomType\1
+2256	2160	250	LobbyFrench:1	\roomType\1
+2257	2160	250	LobbyCustomMap:2	\roomType\1
+2258	2160	250	LobbyCustomMap:1	\roomType\1
+2259	2160	250	LobbyCompStomp:1	\roomType\1
+2260	2160	250	LobbyClan:2	\roomType\1
+2261	2160	250	LobbyClan:1	\roomType\1
+2262	2160	250	LobbyBeginners:1	\roomType\1
+2263	2160	250	LobbyBattlecast:1	\roomType\1
+2264	2160	250	ChatRoom1	\roomType\2
+2265	1979	150	Russia:1	\roomType\1
+2266	2238	150	LobbyRoom:1	\roomType\1
+2267	2238	150	LobbyRoom:2	\roomType\1
+2268	2238	150	LobbyRoom:3	\roomType\1
+2269	2238	150	LobbyRoom:4	\roomType\1
+2270	2238	150	LobbyRoom:5	\roomType\1
+2271	2238	150	LobbyRoom:6	\roomType\1
+2272	2238	150	LobbyRoom:7	\roomType\1
+2273	2238	150	LobbyRoom:8	\roomType\1
+2274	2238	150	LobbyRoom:9	\roomType\1
+2275	2238	150	LobbyRoom:10	\roomType\1
+2276	2238	150	LobbyRoom:11	\roomType\1
+2277	2238	150	LobbyRoom:12	\roomType\1
+2278	2238	150	LobbyRoom:13	\roomType\1
+2279	2238	150	LobbyRoom:14	\roomType\1
+2280	2238	150	LobbyRoom:15	\roomType\1
+2281	2238	150	LobbyRoom:16	\roomType\1
+2282	2238	150	LobbyBeginners:1	\roomType\1
+2283	2238	150	LobbyHardcore:1	\roomType\1
+2284	2238	150	LobbyClan:1	\roomType\1
+2285	2238	150	LobbyClan:2	\roomType\1
+2286	2238	150	LobbyTournaments:1	\roomType\1
+2287	2238	150	LobbyTournaments:2	\roomType\1
+2288	2238	150	LobbyBattlecast:1	\roomType\1
+2289	2238	150	LobbyCustomMap:1	\roomType\1
+2290	2238	150	LobbyCustomMap:2	\roomType\1
+2291	2238	150	LobbyCompStomp:1	\roomType\1
+2292	2238	150	LobbyGerman:1	\roomType\1
+2293	2238	150	LobbyGerman:2	\roomType\1
+2294	2238	150	LobbyKorean:1	\roomType\1
+2295	2238	150	LobbyFrench:1	\roomType\1
+2296	2238	150	ChatRoom1	\roomType\2
+2297	1814	150	Russia:1	\roomType\1
+2298	2298	150	Deathmatch	
+2299	2298	150	RopeRace	
+2300	2298	150	Forts	
+2301	2298	150	Triathlon	
+2302	2313	250	Beginner	
+2303	2313	250	Intermediate	
+2304	2313	250	Expert	
+2305	2374	150	ChatRoom1	\roomType\2
+2306	2374	150	LobbyRoom:1	\roomType\1
+2307	2374	150	LobbyRoom:2	\roomType\1
+2308	2374	150	LobbyRoom:3	\roomType\1
+2309	2374	150	LobbyRoom:4	\roomType\1
+2310	2374	150	LobbyRoom:5	\roomType\1
+2311	2374	150	LobbyKorean:1	\roomType\1
+2312	2374	150	LobbyFrench:1	\roomType\1
+2313	2374	150	LobbyGerman:2	\roomType\1
+2314	2374	150	LobbyGerman:1	\roomType\1
+2315	2374	150	LobbyBattlecast:1	\roomType\1
+2316	2374	150	LobbyRoom:6	\roomType\1
+2317	2374	150	ChatRoom1	\roomType\1
+2318	2374	150	LobbyRoom:8	\roomType\1
+2319	2374	150	LobbyRoom:11	\roomType\1
+2320	2374	150	LobbyRoom:7	\roomType\1
+2321	2374	150	LobbyRoom:9	\roomType\1
+2322	2374	150	LobbyRoom:12	\roomType\1
+2323	2374	150	LobbyRoom:10	\roomType\1
+2324	2374	150	LobbyClan:1	\roomType\1
+2325	2374	150	LobbyRoom:13	\roomType\1
+2326	2374	150	LobbyClan:2	\roomType\1
+2327	2374	150	LobbyRoom:14	\roomType\1
+2328	2374	150	LobbyRoom:16	\roomType\1
+2329	2374	150	LobbyRoom:15	\roomType\1
+2330	2374	150	LobbyBeginners:1	\roomType\1
+2331	2374	150	LobbyTournaments:1	\roomType\1
+2332	2374	150	LobbyCompStomp:1	\roomType\1
+2333	2374	150	LobbyHardcore:1	\roomType\1
+2334	2374	150	LobbyCustomMap:1	\roomType\1
+2335	2374	150	LobbyCustomMap:2	\roomType\1
+2336	2374	150	LobbyTournaments:2	\roomType\1
+2337	2130	150	LobbyRussian:1	\roomType\1
+2338	2130	150	LobbyTaiwan:1	\roomType\1
+2339	2128	150	LobbyRoom:17	\roomType\1
+2340	2128	150	LobbyRoom:18	\roomType\1
+2341	2128	150	LobbyRoom:19	\roomType\1
+2342	2128	150	LobbyRoom:20	\roomType\1
+2343	2128	150	LobbyRoom:21	\roomType\1
+2344	2128	150	LobbyCoop:1	\roomType\1
+2345	2128	150	LobbyCoop:2	\roomType\1
+2346	2128	150	LobbyCoop:3	\roomType\1
+2347	2128	150	LobbyCoop:4	\roomType\1
+2348	2128	150	LobbyCoop:5	\roomType\1
+2349	2128	150	LobbyRussian:1	\roomType\1
+2350	2128	150	LobbyTaiwan:1	\roomType\1
+2351	2298	150	WarRoom	
+2352	2298	150	TacticsMode	
+2353	2259	150	room1	
+2354	2259	150	room2	
+2355	2259	150	room3	
+2356	2259	150	room4	
+2357	2128	150	LobbySpanish:1	\roomType\1
+2358	2714	250	room1	
+2359	2714	250	room2	
+2360	2714	250	room3	
+2361	2714	250	room4	
+2362	2246	200	ChatMonTesting	
+2363	2712	250	room1	
+2364	2712	250	room2	
+2365	2712	250	room3	
+2366	2712	250	room4	
+2367	2705	200	North America	
+2368	2705	200	Europe	
+2369	2705	200	Brazil	
+2370	2840	200	FX Sparta II	
+2371	2706	200	North America	
+2372	2706	200	Europe	
+2373	2706	200	Brazil	
+2374	2707	200	North America	
+2375	2707	200	Europe	
+2376	2707	200	Brazil	
+2377	2032	200	North America	
+2378	2032	200	Europe	
+2379	2032	200	Brazil	
+2380	2034	200	North America	
+2381	2034	200	Europe	
+2382	2034	200	Brazil	
+2383	2035	200	North America	
+2384	2035	200	Europe	
+2385	2035	200	Brazil	
+2386	2987	1000	General	\maxplayers\1000\minrating\0\maxrating\100000
+2387	2987	200	Newbies	\maxplayers\1000\minrating\0\maxrating\100000

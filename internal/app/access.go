@@ -1,0 +1,163 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"net/netip"
+	"sync"
+	"time"
+)
+
+const (
+	rateTableSize   = 8192
+	attemptLimit    = 60
+	attemptWindow   = 10 * time.Second
+	authLimit       = 20
+	authWindow      = 60 * time.Second
+	hashConcurrency = 8
+)
+
+// Limits are the connection limits (RESPY_MAX_CONNECTIONS and
+// RESPY_CONNECTIONS_PER_IP).
+type Limits struct {
+	Total, PerIP int
+}
+
+// Acquire's refusal reasons, logged as the `reason` field.
+var (
+	errNotAllowed   = errors.New("address not allowed")
+	errTotalLimit   = errors.New("connection limit")
+	errAddressLimit = errors.New("per-address connection limit")
+	errAttemptRate  = errors.New("connection attempt rate")
+)
+
+// AccessPolicy bounds connections, attempts and authentications per address,
+// and concurrent password checks. Safe for concurrent use.
+type AccessPolicy struct {
+	allowed       []netip.Prefix
+	maxConns      int
+	perIP         int
+	now           func() time.Time
+	hashSlots     chan struct{}
+	mu            sync.Mutex
+	total         int
+	active        map[netip.Addr]int
+	attempts      map[netip.Addr][]time.Time
+	authenticated map[netip.Addr][]time.Time
+}
+
+// NewAccessPolicy returns a policy admitting the allowed networks.
+func NewAccessPolicy(allowed []netip.Prefix, limits Limits) *AccessPolicy {
+	return &AccessPolicy{
+		allowed:       allowed,
+		maxConns:      limits.Total,
+		perIP:         limits.PerIP,
+		now:           time.Now,
+		hashSlots:     make(chan struct{}, hashConcurrency),
+		active:        map[netip.Addr]int{},
+		attempts:      map[netip.Addr][]time.Time{},
+		authenticated: map[netip.Addr][]time.Time{},
+	}
+}
+
+// Allowed reports whether ip is an IPv4 address inside an allowed network.
+func (p *AccessPolicy) Allowed(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	if !ip.Is4() {
+		return false
+	}
+	for _, network := range p.allowed {
+		if network.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+// Acquire admits a new connection from ip, or returns why it was refused.
+// Every nil result must be paired with one Release.
+func (p *AccessPolicy) Acquire(ip netip.Addr) error {
+	if !p.Allowed(ip) {
+		return errNotAllowed
+	}
+	ip = ip.Unmap()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.total >= p.maxConns {
+		return errTotalLimit
+	}
+	if p.active[ip] >= p.perIP {
+		return errAddressLimit
+	}
+	if !p.take(p.attempts, ip, attemptLimit, attemptWindow) {
+		return errAttemptRate
+	}
+	p.active[ip]++
+	p.total++
+	return nil
+}
+
+// Release ends a connection admitted by Acquire.
+func (p *AccessPolicy) Release(ip netip.Addr) {
+	ip = ip.Unmap()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	n, ok := p.active[ip]
+	if !ok {
+		return
+	}
+	p.total--
+	if n > 1 {
+		p.active[ip] = n - 1
+	} else {
+		delete(p.active, ip)
+	}
+}
+
+// AllowAuthentication records an authentication attempt from ip and reports
+// whether it is within the limit.
+func (p *AccessPolicy) AllowAuthentication(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.take(p.authenticated, ip, authLimit, authWindow)
+}
+
+// AcquireHash waits for one of the password-check slots. The returned
+// release must be called exactly once.
+func (p *AccessPolicy) AcquireHash(ctx context.Context) (release func(), err error) {
+	select {
+	case p.hashSlots <- struct{}{}:
+		var once sync.Once
+		return func() { once.Do(func() { <-p.hashSlots }) }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// take is a sliding-window limit; p.mu must be held.
+func (p *AccessPolicy) take(table map[netip.Addr][]time.Time, ip netip.Addr, limit int, window time.Duration) bool {
+	now := p.now()
+	cutoff := now.Add(-window)
+	expired := func(t time.Time) bool { return !t.After(cutoff) }
+	for key, entries := range table {
+		if len(entries) == 0 || expired(entries[len(entries)-1]) {
+			delete(table, key)
+		}
+	}
+	entries, ok := table[ip]
+	if !ok && len(table) >= rateTableSize {
+		return false
+	}
+	i := 0
+	for i < len(entries) && expired(entries[i]) {
+		i++
+	}
+	entries = entries[i:]
+	if len(entries) >= limit {
+		table[ip] = entries
+		return false
+	}
+	table[ip] = append(entries, now)
+	return true
+}

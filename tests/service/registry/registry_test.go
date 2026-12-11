@@ -54,7 +54,8 @@ func TestEventOrderAndReport(t *testing.T) {
 	g, _ := rt.Catalog.ByName("gmtest")
 	srv := reg.Ensure("gmtest:7:")
 	srv.ID, srv.Game = 7, g
-	srv.Keys = map[string]string{"hostname": "secret name", "numplayers": "3", "gamemode": "openwaiting"}
+	srv.Keys = map[string]string{"hostname": "secret name", "numplayers": "3", "gamemode": "openstaging",
+		"gamever": "1.2", "haspass": "1", "localip0": "192.0.2.100"}
 	reg.Publish(registry.NewServer, srv)
 	assert.Equal(t, []string{"annotator", "listener:ZZ"}, order)
 
@@ -67,5 +68,13 @@ func TestEventOrderAndReport(t *testing.T) {
 	assert.Equal(t, stats.Waiting, l.State)
 	assert.Equal(t, 3, l.Players)
 	assert.Nil(t, l.MaxPlayers)
+	assert.Equal(t, map[string]any{"version": "1.2", "password": true}, l.Attributes)
 	assert.Equal(t, 3, title.PlayersOnline)
+	assert.Equal(t, 3, title.PlayersInLobbies, "players on a hosted server are in a game")
+
+	// A server shutting down is no longer a hosted game.
+	srv.Keys["gamemode"] = "exiting"
+	r = stats.NewReport()
+	reg.Report(r)
+	assert.Empty(t, r.Games())
 }

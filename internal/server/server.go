@@ -245,7 +245,7 @@ func (p *process) stats(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			continue
 		}
-		doc.Games = append(doc.Games, report.Title(g.Name, g.Description, ""))
+		doc.Games = append(doc.Games, report.Title(g.Name, g.DisplayName(), g.Platform().Label))
 	}
 	body, err := json.Marshal(doc)
 	if err != nil {

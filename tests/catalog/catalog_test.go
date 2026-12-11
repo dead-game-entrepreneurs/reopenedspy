@@ -41,3 +41,21 @@ func TestParseRejectsDuplicateIDs(t *testing.T) {
 	_, err := catalog.Parse([]byte(row+row), nil)
 	assert.Error(t, err)
 }
+
+func TestPlatformAndDisplayName(t *testing.T) {
+	c := catalog.MustLoad()
+	for _, tc := range []struct{ gamename, platform, name string }{
+		{"blkhwkdnps2", "PS2", "Delta Force: Black Hawk Down"},
+		{"mclub3ps2", "PS2", "Midnight Club 3 DUB Edition"},
+		{"bf2142", "PC", "Battlefield 2142"},
+		{"gmtest", "PC", "TEST"},
+	} {
+		g, ok := c.ByName(tc.gamename)
+		require.True(t, ok, tc.gamename)
+		assert.Equal(t, tc.platform, g.Platform().Label, tc.gamename)
+		assert.Equal(t, tc.name, g.DisplayName(), tc.gamename)
+	}
+	for _, g := range c.Games() {
+		require.NotEmpty(t, g.Platform().Label, g.Name)
+	}
+}

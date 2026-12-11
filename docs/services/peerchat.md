@@ -190,12 +190,11 @@ timeout 60 s, ping timeout 300 s.
   and the per-IP authentication limit.
 - **Storage** (`Deps.Store`, default the runtime's store): the `peerchat`
   domain.
-- **Stats**: `Report` counts registered users with a `CRYPT` game
-  (`pid:<profileid>` once logged in, else `peerchat:<conn>`), and lists group
-  and staging rooms with members as lobbies of the creator's game
-  (`peerchat-<channel id>`, attribute `room` = `group` or `staging`,
-  `max_players` from the channel limit or the group's `maxwaiting`). Their
-  members count as in a lobby. Channel names, topics and keys never appear.
+- **Stats**: `Report` counts registered users with a `CRYPT` game as online
+  (`pid:<profileid>` once logged in, else `peerchat:<conn>`). Chat rooms are
+  not listed: a player in a group or staging room is only online, and a game
+  someone hosts appears through its QR server ([registry](registry.md#stats)).
+  Channel names, topics and keys never appear.
 
 ## Logging
 

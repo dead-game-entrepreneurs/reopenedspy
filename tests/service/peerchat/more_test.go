@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/protocol/peerchat"
 	pc "github.com/dead-game-entrepreneurs/reopenedspy/internal/service/peerchat"
@@ -222,14 +221,7 @@ func TestReport(t *testing.T) {
 	s.rt.Mu.Unlock()
 	assert.Equal(t, []string{"gmtest"}, r.Games())
 	title := r.Title("gmtest", "Test", "pc")
-	assert.Equal(t, 2, title.PlayersOnline)
-	assert.Equal(t, 2, title.PlayersInLobbies)
-	require.Len(t, title.Lobbies, 2)
-	assert.Equal(t, "peerchat-1", title.Lobbies[0].ID)
-	assert.Equal(t, map[string]any{"room": "group"}, title.Lobbies[0].Attributes)
-	require.NotNil(t, title.Lobbies[0].MaxPlayers)
-	assert.Equal(t, 100, *title.Lobbies[0].MaxPlayers)
-	assert.Equal(t, map[string]any{"room": "staging"}, title.Lobbies[1].Attributes)
-	assert.Equal(t, 1, title.Lobbies[1].Players)
-	assert.Nil(t, title.Lobbies[1].MaxPlayers)
+	assert.Equal(t, 2, title.PlayersOnline, "CRYPT users of the game are online")
+	assert.Zero(t, title.PlayersInLobbies, "chat rooms are not hosted games")
+	assert.Empty(t, title.Lobbies)
 }

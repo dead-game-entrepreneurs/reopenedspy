@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -89,6 +90,23 @@ func (u *user) name() string {
 
 func (u *user) origin() origin {
 	return origin{id: u.id, nick: u.nick, username: u.username, host: u.host}
+}
+
+// peerProfileID is the logged-in profile, or else the profile ID the Peer
+// SDK puts in the username ("X<ip>X|<pid>"), which is not proved.
+func (u *user) peerProfileID() int {
+	if u.profileID != 0 {
+		return u.profileID
+	}
+	i := strings.LastIndexByte(u.username, '|')
+	if i < 0 {
+		return 0
+	}
+	n, err := strconv.Atoi(u.username[i+1:])
+	if err != nil || n <= 0 {
+		return 0
+	}
+	return n
 }
 
 // summary is nick!username@ip (UserSummary::ToString).

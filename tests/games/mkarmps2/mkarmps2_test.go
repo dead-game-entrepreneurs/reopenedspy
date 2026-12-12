@@ -163,9 +163,47 @@ func TestDisconnect(t *testing.T) {
 	require.Equal(t, mkarmps2.Mode{}, rec(f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus]), "no win for the player left")
 	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Games())
 
-	// pro naming the reporter falls back to the opponent.
+	// pro names whoever dropped, even the sender (observed in a desync, both
+	// reports naming the same player); a pro that is no player blames the opponent.
 	f.report(t, mkarmps2.GameID, "-1352004782", f.a, f.b, "000", "000", map[string]string{"dsc": "1", "pro": id(f.a)})
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus].Disconnects)
+	f.report(t, mkarmps2.GameID, "-1352004781", f.a, f.b, "000", "000", map[string]string{"dsc": "1", "pro": "0"})
 	require.Equal(t, 2, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Disconnects)
+}
+
+// swapped is a report whose sender is listed second, as the game sometimes
+// lists players (observed 2026-12-12): pi_0 is the opponent, pid_0 the sender.
+func (f *fixture) swapped(t *testing.T, ugi string, sender, first int64, firstRounds, senderRounds string, extra map[string]string) {
+	t.Helper()
+	d := map[string]string{"sst": "1", "gty": "0", "ugi": ugi, "gab": "0", "dsc": "0", "dct": "0", "pro": id(first),
+		"pid_0": id(sender), "pi_0": id(first), "pi_1": id(sender), "pn_0": "P" + id(first), "pn_1": "P" + id(sender),
+		"ft_0": "0", "ft_1": "0"}
+	for r := range 3 {
+		d["r"+strconv.Itoa(r)+"w_0"] = firstRounds[r : r+1]
+		d["r"+strconv.Itoa(r)+"w_1"] = senderRounds[r : r+1]
+	}
+	for k, v := range extra {
+		d[k] = v
+	}
+	f.snapshot(t, mkarmps2.GameID, d)
+}
+
+func TestSenderInAnySlot(t *testing.T) {
+	f := setup(t)
+	// b's report lists a first; b won two rounds.
+	f.swapped(t, "70", f.b, f.a, "100", "011", nil)
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Wins)
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus].Losses)
+
+	// The desync seen in production: both reports list a first and name b in pro.
+	f.swapped(t, "71", f.b, f.a, "000", "000", map[string]string{"dsc": "1", "dct": "1", "pro": id(f.b)})
+	f.report(t, mkarmps2.GameID, "71", f.a, f.b, "000", "000", map[string]string{"dsc": "1", "dct": "1", "pro": id(f.b)})
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Disconnects, "counted once, against b")
+	require.Zero(t, f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus].Disconnects)
+
+	// Still only a player's own report: a stranger signing as c is not counted.
+	f.swapped(t, "72", f.c, f.a, "100", "011", map[string]string{"pi_1": id(f.b), "aut_0": md5hex(pw(f.c) + f.challenge)})
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Wins)
 }
 
 func TestReportsNotCounted(t *testing.T) {
@@ -556,4 +594,30 @@ func TestProofsOff(t *testing.T) {
 	v, err = (mkarmps2.Rules{Proofs: passwords{}}).Verify(context.Background(), r)
 	require.NoError(t, err)
 	require.Equal(t, snapstats.Rejected, v)
+}
+
+func TestLobbyKeys(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+	lobby := mkarmps2.NewLobbyKeys(nil, f.store, 0)
+	require.NoError(t, lobby.Refresh(ctx))
+	require.Nil(t, lobby.ChannelKeys(mkarmps2.GameID, int(f.a)), "no page, no overlay: the client's own keys stand")
+
+	f.report(t, mkarmps2.GameID, "50", f.a, f.b, "110", "000", nil)
+	require.NoError(t, lobby.Refresh(ctx))
+	a := lobby.ChannelKeys(mkarmps2.GameID, int(f.a))
+	require.Equal(t, map[string]string{
+		"b_0_0": "1", "b_0_1": "1", "b_0_2": "1", "b_0_3": "0", "b_0_4": "1", "b_0_5": "0", // rank, position, W, L, streak, disconnects
+		"b_1_0": "-1", "b_1_1": "-1", "b_1_2": "0", "b_1_3": "0", "b_1_4": "0", "b_1_5": "0", // unranked: N/A
+	}, a)
+	b := lobby.ChannelKeys(mkarmps2.GameID, int(f.b))
+	require.Equal(t, []string{"2", "2", "0", "1", "-1", "0"},
+		[]string{b["b_0_0"], b["b_0_1"], b["b_0_2"], b["b_0_3"], b["b_0_4"], b["b_0_5"]})
+	require.Nil(t, lobby.ChannelKeys(mkarmps2.PALGameID, int(f.a)), "PAL is its own game")
+
+	// The same numbers GetPlayerStats sends.
+	gs := f.doc(t, "/mkarmps2/GetPlayerStats.asp?profile_id="+id(f.b)).all("GAME_STATS")[0]
+	for i, name := range mkarmps2.GameStatsNames {
+		require.Equal(t, gs.attr(name), b["b_0_"+strconv.Itoa(i)], name)
+	}
 }

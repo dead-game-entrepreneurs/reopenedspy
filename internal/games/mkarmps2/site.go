@@ -298,6 +298,17 @@ func (s *Site) rankings(ctx context.Context, gameID int, hof bool) (*jsvalue.XML
 	return root, nil
 }
 
+// GameStatsNames are GAME_STATS' attributes in the order the client reads
+// them (table 0x5e6150) and publishes them as lobby keys b_<type>_<i>.
+var GameStatsNames = [6]string{"rank", "position", "wins", "losses", "streak", "disconnects"}
+
+// gameStats are a standing's GAME_STATS values, in GameStatsNames order.
+func gameStats(st Standing) [6]string {
+	m := st.Mode
+	return [6]string{strconv.Itoa(st.Place), strconv.Itoa(st.Place), strconv.Itoa(m.Wins), strconv.Itoa(m.Losses),
+		strconv.Itoa(m.Streak), strconv.Itoa(m.Disconnects)}
+}
+
 // playerStats is GetPlayerStats: the PLAYER the game looks up by its own
 // profile_id (0x3caf60), GAME_STATS per game type (rank, position, wins,
 // losses, streak, disconnects), and its own ranking row per game type.
@@ -331,12 +342,10 @@ func (s *Site) playerStats(ctx context.Context, gameID int, pid int64) (*jsvalue
 		}
 		m := st.Mode
 		gs := root.Add("GAME_STATS").Attr("game_type", strconv.Itoa(gt))
-		for _, kv := range [][2]string{{"rank", strconv.Itoa(st.Place)}, {"position", strconv.Itoa(st.Place)},
-			{"wins", strconv.Itoa(m.Wins)}, {"losses", strconv.Itoa(m.Losses)}, {"streak", strconv.Itoa(m.Streak)},
-			{"disconnects", strconv.Itoa(m.Disconnects)}, {"total_games", strconv.Itoa(m.Games())},
-			{"best_streak", strconv.Itoa(m.BestStreak)}} {
-			gs.Attr(kv[0], kv[1])
+		for i, v := range gameStats(st) {
+			gs.Attr(GameStatsNames[i], v)
 		}
+		gs.Attr("total_games", strconv.Itoa(m.Games())).Attr("best_streak", strconv.Itoa(m.BestStreak))
 		var rows [][]string
 		if st.Place > 0 {
 			rows = append(rows, rankingRow(st))

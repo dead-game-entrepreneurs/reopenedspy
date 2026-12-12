@@ -65,6 +65,12 @@ type server struct {
 
 func start(t *testing.T, opts pc.Options) *server {
 	t.Helper()
+	return startWith(t, opts, nil)
+}
+
+// startWith starts the service with edit applied to its dependencies.
+func startWith(t *testing.T, opts pc.Options, edit func(*pc.Deps)) *server {
+	t.Helper()
 	store := storage.NewMemory()
 	rt := servicetest.Runtime(t, "chat", store)
 	accounts := &fakeAccounts{profiles: map[string]pc.Profile{
@@ -72,7 +78,11 @@ func start(t *testing.T, opts pc.Options) *server {
 		"tester": {UserID: 2, ProfileID: 200, Uniquenick: "Tester"},
 	}}
 	require.NoError(t, store.SetPeerchatOper(context.Background(), 100, (1<<3)|(1<<7)|(1<<9)))
-	svc := pc.New(rt, pc.Deps{Accounts: accounts}, opts)
+	deps := pc.Deps{Accounts: accounts}
+	if edit != nil {
+		edit(&deps)
+	}
+	svc := pc.New(rt, deps, opts)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() {

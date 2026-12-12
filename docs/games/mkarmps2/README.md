@@ -22,7 +22,8 @@ gamename (**candidate**).
 **Client** (`0x344a70`): at the end of a match each console sends its own
 gstats snapshot (`\updgame\` with `done`). Keys come from function tables
 (`0x5e5c80` game, `0x5e5d00` per player, `0x5e5db8` per mode, `0x64cd40`
-per round). Player 0 is always the console's own player.
+per round). The sender is `pid_0`. Player 0 (`pi_0`) is usually the
+console's own player, but not always (observed below).
 
 | Key | Meaning |
 | --- | --- |
@@ -50,8 +51,13 @@ per round). Player 0 is always the console's own player.
   is result field 0).
 - In finished matches, `pro` named the sender in 13 pairs and the opponent
   in one, so it is not the winner.
-- The one disconnect (`dsc` = `dct` = 1) has a single report, from the
-  player still connected, and its `pro` names the opponent.
+- The first disconnect (`dsc` = `dct` = 1) had a single report, from the
+  player still connected, and its `pro` named the opponent.
+- A desync on 2026-12-12 (US emulator against a console in Chile, direct
+  connection): both consoles reported `dsc` = `dct` = 1 with no rounds won,
+  listed the same player first (`pi_0`), so one report's sender was
+  `pi_1`, and both named the same player in `pro`, including that
+  player's own report.
 - The aborted Motor Kombat race had `gab` 1 and places −1.
 
 Profile snapshot (`sst` 2, `0x345750`): unsuffixed `pi`, `pn`, `pc`, `ps`,
@@ -71,8 +77,8 @@ game type:
   is written, and the other player's report names the other winner and is
   processed before the retry, both players keep a win for that match.
   Closing it needs one stored result per match or an atomic two-page update.
-- **Only the sender's own report counts.** A report counts only if player 0
-  is its sender (`pid_0` = `pi_0`). Aborted matches (`gab`), unknown game
+- **Only a player's own report counts.** A report counts only if its
+  sender (`pid_0`) is one of its players (`pi_<n>`), in any slot. Aborted matches (`gab`), unknown game
   types and draws are marked processed and not counted.
 - **Who sent it.** Every report must carry its sender's proof (below). A
   report whose proof fails is marked processed and not counted.
@@ -82,13 +88,14 @@ game type:
   tie for first counts nothing (**candidate**: only an aborted race has been
   seen).
 - **Disconnect:** the player who dropped gets a disconnect and their streak
-  goes to 0. That's `pro`, or the opponent if `pro` names the sender. Nobody
-  gets a win or a loss.
-  - That `pro` names the player who dropped is a **candidate**, from one
-    observed report (production, US disc, 2026-12-12): `dsc` = `dct` = 1,
-    sent only by the player still connected, with `pro` naming the
-    opponent. The client code shows only that `pro` is the player result
-    field `+0x60` names.
+  goes to 0. That's `pro` when it names one of the players, whoever sent
+  the report; otherwise the sender's opponent. Nobody gets a win or a loss.
+  A desync counts the same way: the game flags it as a disconnect too.
+  - That `pro` names the player who dropped is a **candidate**, from the
+    observed disconnects above: one report from the remaining player naming
+    the opponent, and a desync whose two reports both named the same
+    player. The client code shows only that `pro` is the player result field
+    `+0x60` names.
   - Why: the client totals games as wins + losses + disconnects (lobby panel,
     `0x34b110`), so a disconnect is its own outcome.
   - A sender could claim the opponent dropped. That costs the opponent a
@@ -290,6 +297,38 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   in Latin-1, with other characters as `?`.
 - With no stored messages the game gets the built-in welcome (`msg0.txt`).
 
+## Lobby keys
+
+**Client:**
+- **Publishing:** each player's lobby panel (rank, W/L, streak,
+  disconnects) comes from peerchat channel keys the player's own console
+  publishes: `b_<type>_0`..`b_<type>_5`, set from `GAME_STATS`, plus `b_cl`
+  and `b_sl`.
+- **Where they come from:**
+  - At lobby sign-in the game copies the whole account object, key table
+    included, into the lobby layer's player object (`0x361700`, copying
+    `+0x1b4`/`+0x274` into `gp-0x51a0`).
+  - On each room join it publishes the `b_*` keys from that copy
+    (`0x364370` → `0x3653c0`, `SETCKEY`).
+- **No refresh:** later `GetPlayerStats` fetches (`0x3cc0c0` after
+  matches, `0x3cfde0` periodically) update only the account object, which
+  is why the main menu is current. The call that follows them (`0x367bb0`)
+  is empty in this build. So within a session the lobby keeps the stats it
+  had at sign-in.
+- **Observed** on 2026-12-12: a player's console fetched its new record
+  after a match and kept publishing the old one until it signed in again.
+
+**Server:** `mkarmps2.LobbyKeys` is peerchat's
+[key overlay](../../services/peerchat.md#key-overlay) for both games:
+- **Values:** each profile's `b_<type>_0..5`, with the same values as
+  `GetPlayerStats`' `GAME_STATS` (rank and position −1 when unranked).
+- **Refresh:** held in memory and rebuilt from the stats pages every 15
+  seconds.
+- **Effect:** other players see current stats when the game next reads
+  keys, at a room join or its periodic `GETCKEY` of the room.
+- **The player's own panel** may still show the sign-in values
+  (**candidate**: it may also take the server's `BCAST`).
+
 ## Retail tests
 
 - **Candidate:** the stats screens show the ladder, the hall of fame pages,
@@ -301,6 +340,8 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   finished race reports them.
 - **Candidate:** what the six-field `page_type` 2 record is for.
 - **Candidate:** the PAL disc matches the US one.
+- **Candidate:** other players' lobby panels show current stats from the
+  key overlay, and whether the player's own panel updates too.
 - **Candidate:** `pro` in a disconnect report names the player who dropped.
 - **Read from client code, not yet seen verified:** a real console's
   `aut_0` matches the password and session challenge (a new profile's first

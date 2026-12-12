@@ -196,6 +196,26 @@ timeout 60 s, ping timeout 300 s.
   someone hosts appears through its QR server ([registry](registry.md#stats)).
   Channel names, topics and keys never appear.
 
+### Key overlay
+
+`Deps.KeyOverlay` (`ChannelKeys(gameID, profileID) map[string]string`) lets
+a game supply current values for a member's channel keys. **ReOpenedSpy
+addition**; upstream has no equivalent.
+- **`SETCKEY`:** pairs the overlay supplies are stored and broadcast
+  (`702 … BCAST`) with the overlay's value, not the client's.
+- **`GETCKEY`:** they are answered with the overlay's value, for plain and
+  wildcard keys.
+- **Other keys** pass through unchanged.
+- **The member's profile** is its logged-in profile. A client that never
+  sends `LOGIN` uses the ID GameSpy's Peer SDK puts at the end of the
+  username (`X<encoded ip>X|<profileid>`). That ID is not proved, so an
+  overlay should serve only public values.
+- **Locking:** the overlay runs with the runtime lock held and must answer
+  from memory.
+
+Mortal Kombat: Armageddon uses it for lobby stats
+([lobby keys](../games/mkarmps2/README.md#lobby-keys)).
+
 ## Logging
 
 At info: `peerchat crypt` (gamename), `peerchat registered`, `peerchat

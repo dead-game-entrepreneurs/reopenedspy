@@ -344,7 +344,14 @@ func (p *process) wireChat(w *wiring) error {
 		return nil
 	}
 	rt := p.newRuntime("chat")
-	c := peerchat.New(rt, peerchat.Deps{Store: p.o.Store, Accounts: peerchatAccounts{w.accounts}}, peerchat.Options{
+	deps := peerchat.Deps{Store: p.o.Store, Accounts: peerchatAccounts{w.accounts}}
+	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
+		// MK publishes lobby stats from its sign-in copy; serve current ones instead.
+		lobby := mkarmps2.NewLobbyKeys(rt.Log, p.o.Store, 0)
+		deps.KeyOverlay = lobby
+		p.task("mkarmps2 lobby keys", lobby.Run)
+	}
+	c := peerchat.New(rt, deps, peerchat.Options{
 		ServerName: w.set.str("REOPENEDSPY_PEERCHAT_SERVER_NAME", ""),
 	})
 	p.report(rt, c)

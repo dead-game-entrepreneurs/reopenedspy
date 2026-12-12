@@ -389,6 +389,9 @@ func round(at time.Time, host int, me, them int64, mine, theirs string) snapstat
 		p1.Keys["r"+strconv.Itoa(k)+"w"] = theirs[k : k+1]
 	}
 	r.Players = []snapstats.Player{p0, p1}
+	if host != 0 {
+		r.Challenge = "ghijk" // only snapshots with a challenge record a proved host
+	}
 	return r
 }
 
@@ -435,8 +438,12 @@ func TestVerifiedSender(t *testing.T) {
 	require.True(t, (mkarmps2.Rules{}).Accept(round(at, 0, 1, 2, "110", "000")), "no proved profile: unverified, accepted")
 
 	prof := func(host int, city string) snapstats.Round {
-		return snapstats.Round{GameID: mkarmps2.GameID, HostProfileID: host, Time: at,
+		r := snapstats.Round{GameID: mkarmps2.GameID, HostProfileID: host, Time: at,
 			Game: map[string]string{"sst": "2", "pi": "1", "pn": "P1", "pc": city, "ps": "NY", "pdm": "2", "pdd": "7", "pdy": "1990"}}
+		if host != 0 {
+			r.Challenge = "ghijk"
+		}
+		return r
 	}
 	require.False(t, (mkarmps2.Rules{}).Accept(prof(3, "X")), "another profile's snapshot from a proved session")
 	page := apply(t, nil, prof(0, "FIRST"), 1)
@@ -520,6 +527,15 @@ func TestProofs(t *testing.T) {
 	require.Equal(t, 2, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Losses)
 	f.snapshot(t, mkarmps2.GameID, prof("LEGACY", nil))
 	require.Equal(t, "MOVED", f.page(t, mkarmps2.GameID, f.c).City, "an unverified snapshot cannot change a set profile")
+
+	// An older snapshot's host profile may come from getpid, unproved: it
+	// does not make the sender verified.
+	ctx := context.Background()
+	sid, err := f.store.CreateGameSnapshot(ctx, mkarmps2.GameID, int(f.c), "192.0.2.30:6500", "")
+	require.NoError(t, err)
+	require.NoError(t, f.store.AppendGameSnapshot(ctx, sid, storage.GameSnapshotUpdate{GameID: mkarmps2.GameID, Data: prof("GETPID", nil), Completed: true}))
+	require.NoError(t, f.proc.ProcessSnapshot(ctx, sid))
+	require.Equal(t, "MOVED", f.page(t, mkarmps2.GameID, f.c).City)
 }
 
 func TestProofsOff(t *testing.T) {

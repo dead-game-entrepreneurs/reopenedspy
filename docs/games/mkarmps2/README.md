@@ -155,7 +155,9 @@ ReOpenedSpy checks it:
   processed report of a match still decides it. Disagreeing reports are
   limited to players cheating against themselves or each other.
 - **Unverified reports** (older snapshots, or with the check off) may fill a
-  profile but not change one, and only fill an empty name.
+  profile but not change one, and only fill an empty name. A host profile counts as proved only on
+  snapshots with a challenge: older ones may hold a profile `\getpid\` only
+  looked up.
 
 `REOPENEDSPY_MKA_PROOFS=false` turns the check off; every report then counts
 unverified, as before.

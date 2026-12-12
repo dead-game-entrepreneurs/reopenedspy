@@ -180,7 +180,7 @@ func readMatch(r snapstats.Round) (m match, ok bool) {
 		return match{}, false
 	}
 	// A session that proved a profile may only report as that profile.
-	if r.HostProfileID != 0 && int64(r.HostProfileID) != m.players[0].ProfileID {
+	if hostProved(r) && int64(r.HostProfileID) != m.players[0].ProfileID {
 		return match{}, false
 	}
 	slices.Sort(ids)
@@ -249,6 +249,11 @@ func readMatch(r snapstats.Round) (m match, ok bool) {
 	return m, true
 }
 
+// hostProved reports a snapshot recorded with a proved session profile: only
+// snapshots with a challenge (migration 0009) come from gstats that records
+// none it did not prove; older ones may hold one getpid merely looked up.
+func hostProved(r snapstats.Round) bool { return r.HostProfileID != 0 && r.Challenge != "" }
+
 // profile reads a profile snapshot (sst 2): unsuffixed pi, pn, pc, ps,
 // pdm, pdd, pdy for the player who sent it.
 func profile(r snapstats.Round) (int64, bool) {
@@ -256,7 +261,7 @@ func profile(r snapstats.Round) (int64, bool) {
 		return 0, false
 	}
 	pid := profileID(r.Game["pi"])
-	if r.HostProfileID != 0 && int64(r.HostProfileID) != pid {
+	if hostProved(r) && int64(r.HostProfileID) != pid {
 		return 0, false
 	}
 	return pid, pid != 0
@@ -353,7 +358,7 @@ func (Rules) Add(old json.RawMessage, r snapstats.Round, p snapstats.Player) (js
 	// Only the sender is proved, by aut_0 or a proved session; an unproved
 	// report may fill a profile but not change it (docs/games/mkarmps2/README.md#proofs).
 	sid, _ := sender(r)
-	verified := (r.Verified || r.HostProfileID != 0) && p.ProfileID == sid
+	verified := (r.Verified || hostProved(r)) && p.ProfileID == sid
 	if _, ok := profile(r); ok {
 		if page.ProfileSet && !verified {
 			return json.Marshal(page)

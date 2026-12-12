@@ -27,7 +27,7 @@ it unchanged and the mux routes by `Host` and path.
 | GameSpy Arcade | `gsa` | MOTD, version check, software catalog, portraits, user files, chat clubs (gsa-motd-web) |
 | BF2142 stella | `games/bf2142/stats` | Stats site (`*.aspx`) and news XML |
 | Black Hawk Down news | `games/blkhwkdnps2` | ANNOUNCEMENTS list and messages (text) |
-| Mortal Kombat: Armageddon site | `games/mkarmps2` | Server info, player stats, rankings and news (XML and text) |
+| Mortal Kombat sites | `games/kombat` (Armageddon `games/mkarmps2`, Deception `games/mkdeceptionps2`) | Server info, player stats, rankings and news (XML and text) |
 
 ## Host names and routes
 
@@ -42,9 +42,10 @@ comments in gsa-motd-web `index.js`). A `*.` pattern matches any subdomain
 | `*.d2g.pubsvs.gamespy.com` | all (`/commerce/1.0/...`) | `commerce` |
 | `*.comp.pubsvs.gamespy.com` | all (`/ATLAS/...`) | `competition` |
 | `*.sake.gamespy.com` | `/SakeFileServer/upload.aspx`, `/SakeFileServer/download.aspx`, any other path for SOAP (`/SakeStorageServer/StorageServer.asmx`) | `sake` |
-| `motd.gamespy.com`, `*.motd.gamespy.com`, `gamespyarcade.com`, `www.gamespyarcade.com`, `www.gamespyid.com`, `webservices.gamespyid.com` | `/thug/`, `/thug2/`, `/thps7ps2/web/thaw_`, `/thugpc/`, `/thug2pc/`, `/thawpc/web/thaw_`, `/mkdeceptionps2/`, `/mkdeceppalps2/` (and `/mkarmps2/`, `/mkarmpalps2/` with `REOPENEDSPY_MKA_STATS=false`) | `gamestats` |
+| `motd.gamespy.com`, `*.motd.gamespy.com`, `gamespyarcade.com`, `www.gamespyarcade.com`, `www.gamespyid.com`, `webservices.gamespyid.com` | `/thug/`, `/thug2/`, `/thps7ps2/web/thaw_`, `/thugpc/`, `/thug2pc/`, `/thawpc/web/thaw_`, and the Mortal Kombat folders whose site is off (`/mkarmps2/`, `/mkarmpalps2/` with `REOPENEDSPY_MKA_STATS=false`; `/mkdeceptionps2/`, `/mkdeceppalps2/` with `REOPENEDSPY_MKD_STATS=false`) | `gamestats` |
 | `gamestats.gamespy.com`, `*.gamestats.gamespy.com` | the same prefixes, `/blkhwkdnps2/bhd_score2.asp`, `/blkhwkdntsps2/bhdts_score2.asp` (on the MOTD hosts too) | `gamestats` |
 | `gamestats.gamespy.com`, `*.gamestats.gamespy.com` | `/mkarmps2/`, `/mkarmpalps2/` | Mortal Kombat: Armageddon's site ([mkarmps2](../games/mkarmps2/README.md#stats-site)), through `Handlers.Extra` |
+| `gamestats.gamespy.com`, `*.gamestats.gamespy.com` | `/mkdeceptionps2/`, `/mkdeceppalps2/` | Mortal Kombat: Deception's site ([mkdeceptionps2](../games/mkdeceptionps2/README.md#stats-site)), through `Handlers.Extra` |
 | MOTD hosts | everything else (`/motd/`, `/software/`, `/users/`, `/aunit1.asp`, `/bundle.asp`, `/`) | `gsa` |
 | `stella.prod.gamespy.com` | all | BF2142 stella |
 | `www.novalogic.com`, `novalogic.com` | `/rebellion/...` | Black Hawk Down news ([announcements](../games/blkhwkdnps2/announcements.md)), a game route added through `Handlers.Extra` |
@@ -224,9 +225,9 @@ XML; `GetServerInfo.asp` the date (zero-based month, year minus 1900) and
 age limits 13; `GetPlayerStats.asp` upstream's fixed stub player;
 `news/news.html` and `news/news_file_1.txt` the news options. No upstream
 code fills these documents; operators or another processor must. Armageddon
-cannot use these stubs (the stub player's ID never matches, and the news
-index needs `articles="10"`), so its folders are its own site unless
-`REOPENEDSPY_MKA_STATS=false`.
+and Deception cannot use these stubs (the stub player's ID never matches,
+and the news index needs `articles="10"`), so their folders are their own
+sites unless `REOPENEDSPY_MKA_STATS=false` or `REOPENEDSPY_MKD_STATS=false`.
 
 `Options.Pages` adds games' own pages by exact path; the web wiring adds
 Black Hawk Down's two leaderboards there

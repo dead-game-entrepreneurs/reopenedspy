@@ -4,8 +4,12 @@ Mortal Kombat: Armageddon on PlayStation 2 (`mkarmps2`, game 1372; PAL
 `mkarmpalps2`, 1430) uses GameSpy for everything online: GP sign-in,
 peerchat lobbies (`#mka_1_anykombat`), the master server, NAT negotiation,
 gstats match reports, and a stats and news site on `gamestats.gamespy.com`.
-Package `internal/games/mkarmps2` holds its match stats ruleset (in the shared
-[snapshot stats processor](../../services/snapstats.md)) and that site.
+Package `internal/games/mkarmps2` reads its reports for the Mortal Kombat
+engine it shares with [Deception](../mkdeceptionps2/README.md)
+(`internal/games/kombat`): the match stats ruleset (in the shared
+[snapshot stats processor](../../services/snapstats.md)), that site and the
+lobby key overlay. The rules, site and lobby keys below are the engine's,
+for both games.
 
 Evidence labels:
 - **client:** read from client code, `SLUS_214.10` addresses.
@@ -65,7 +69,7 @@ Profile snapshot (`sst` 2, `0x345750`): unsuffixed `pi`, `pn`, `pc`, `ps`,
 
 ## Stats rules
 
-`mkarmps2.Rules` keeps one `sake` player progress page, `mkstats`, per
+`kombat.Rules` keeps one `sake` player progress page, `mkstats`, per
 profile and game. It holds the profile the game reported and a record per
 game type:
 
@@ -172,7 +176,7 @@ unverified, as before.
 ## Stats site
 
 **Client:** `http://gamestats.gamespy.com/mkarmps2/` (`0x6336f0`), fetched
-with GameSpy's HTTP SDK. `mkarmps2.Site` serves both folders (`/mkarmps2/`,
+with GameSpy's HTTP SDK. `kombat.Site` serves both folders (`/mkarmps2/`,
 `/mkarmpalps2/`) on the gamestats hosts. This replaces OpenSpy's stubs
 ([web](../../services/web.md#stats-files-os-gamestats-web)), which the game
 could not use:
@@ -318,8 +322,9 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
 - **Observed** on 2026-12-12: a player's console fetched its new record
   after a match and kept publishing the old one until it signed in again.
 
-**Server:** `mkarmps2.LobbyKeys` is peerchat's
-[key overlay](../../services/peerchat.md#key-overlay) for both games:
+**Server:** `kombat.LobbyKeys` is peerchat's
+[key overlay](../../services/peerchat.md#key-overlay) for both games and
+Deception's:
 - **Values:** each profile's `b_<type>_0..5`, with the same values as
   `GetPlayerStats`' `GAME_STATS` (rank and position −1 when unranked).
 - **Refresh:** held in memory and rebuilt from the stats pages every 15

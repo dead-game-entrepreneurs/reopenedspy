@@ -190,9 +190,10 @@ func TestStatsDocumentMatchesSchema(t *testing.T) {
 	assert.Equal(t, "reopenedspy", doc.(map[string]any)["service"])
 }
 
-// Mortal Kombat: Armageddon's folders are its own site; Deception keeps
-// OpenSpy's stubs (docs/games/mkarmps2/README.md#stats-site).
-func TestMKArmageddonSite(t *testing.T) {
+// Mortal Kombat: Armageddon's and Deception's folders are their own sites
+// (docs/games/mkarmps2/README.md#stats-site); each setting brings back
+// OpenSpy's stubs for its game alone.
+func TestMKSites(t *testing.T) {
 	get := func(r running, path string) (int, string) {
 		req, _ := http.NewRequest("GET", "http://"+r.addr("REOPENEDSPY_WEB_PORT")+path, nil)
 		req.Host = "gamestats.gamespy.com"
@@ -209,10 +210,22 @@ func TestMKArmageddonSite(t *testing.T) {
 	code, body = get(r, "/mkarmpalps2//news/news.html")
 	require.Equal(t, http.StatusOK, code)
 	assert.Contains(t, body, `articles="10"`)
-	_, body = get(r, "/mkdeceptionps2/GetPlayerStats.asp")
-	assert.Contains(t, body, `profile_id="10000"`, "Deception keeps upstream's stub player")
+	code, body = get(r, "/mkdeceptionps2/GetPlayerStats.asp?profile_id=78")
+	require.Equal(t, http.StatusOK, code)
+	assert.Contains(t, body, `<PLAYER profile_id="78"`)
+	assert.Contains(t, body, `column_0="CHESS KOMBAT"`)
+	code, body = get(r, "/mkdeceppalps2/news/news.html")
+	require.Equal(t, http.StatusOK, code)
+	assert.Contains(t, body, `articles="10"`)
 
 	off := start(t, "REOPENEDSPY_MKA_STATS", "false")
 	_, body = get(off, "/mkarmps2/GetPlayerStats.asp?profile_id=77")
 	assert.Contains(t, body, `profile_id="10000"`, "off: OpenSpy's stub again")
+	_, body = get(off, "/mkdeceptionps2/GetPlayerStats.asp?profile_id=78")
+	assert.Contains(t, body, `<PLAYER profile_id="78"`, "Deception keeps its site")
+	off = start(t, "REOPENEDSPY_MKD_STATS", "false")
+	_, body = get(off, "/mkdeceptionps2/GetPlayerStats.asp?profile_id=78")
+	assert.Contains(t, body, `profile_id="10000"`)
+	_, body = get(off, "/mkarmps2/GetPlayerStats.asp?profile_id=77")
+	assert.Contains(t, body, `<PLAYER profile_id="77"`)
 }

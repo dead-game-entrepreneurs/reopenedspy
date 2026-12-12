@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"slices"
 	"strconv"
 	"time"
 
@@ -16,7 +17,9 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142"
 	bfstats "github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142/stats"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/blkhwkdnps2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/kombat"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/mkarmps2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/mkdeceptionps2"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/srow2pc"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2003"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2004"
@@ -323,7 +326,7 @@ func (p *process) wireGStats(w *wiring) error {
 	}
 	if w.natneg != nil {
 		// A game's report means its players connected (docs/services/natneg.md#adaptive-signals).
-		procs = append(procs, matchReports{w.natneg, p.o.Catalog})
+		procs = append(procs, matchReports{w.natneg, p.o.Catalog, w.snapstats})
 	}
 	if len(procs) > 0 {
 		deps.Processor = procs
@@ -349,6 +352,18 @@ func (p *process) wireCDKey(w *wiring) error {
 	return err
 }
 
+// kombatGames are the Mortal Kombat games whose stats are on.
+func (w *wiring) kombatGames() []*kombat.Game {
+	var games []*kombat.Game
+	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
+		games = append(games, mkarmps2.Game)
+	}
+	if w.set.boolean("REOPENEDSPY_MKD_STATS", true) {
+		games = append(games, mkdeceptionps2.Game)
+	}
+	return games
+}
+
 func (p *process) wireChat(w *wiring) error {
 	cfg := p.o.Config
 	if !cfg.Enabled[app.ServicePeerchat] {
@@ -356,11 +371,11 @@ func (p *process) wireChat(w *wiring) error {
 	}
 	rt := p.newRuntime("chat")
 	deps := peerchat.Deps{Store: p.o.Store, Accounts: peerchatAccounts{w.accounts}}
-	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
+	if games := w.kombatGames(); len(games) > 0 {
 		// MK publishes lobby stats from its sign-in copy; serve current ones instead.
-		lobby := mkarmps2.NewLobbyKeys(rt.Log, p.o.Store, 0)
+		lobby := kombat.NewLobbyKeys(rt.Log, p.o.Store, 0, games...)
 		deps.KeyOverlay = lobby
-		p.task("mkarmps2 lobby keys", lobby.Run)
+		p.task("mortal kombat lobby keys", lobby.Run)
 	}
 	c := peerchat.New(rt, deps, peerchat.Options{
 		ServerName: w.set.str("REOPENEDSPY_PEERCHAT_SERVER_NAME", ""),
@@ -444,11 +459,18 @@ func (p *process) wireSnapStats(w *wiring) {
 		maps.Copy(rules, blkhwkdnps2.Rulesets())
 	}
 	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
-		var proofs mkarmps2.ProofChecker
+		var proofs kombat.ProofChecker
 		if w.set.boolean("REOPENEDSPY_MKA_PROOFS", true) {
-			proofs = mkaProofs{w.accounts}
+			proofs = mkProofs{w.accounts}
 		}
 		maps.Copy(rules, mkarmps2.Rulesets(proofs))
+	}
+	if w.set.boolean("REOPENEDSPY_MKD_STATS", true) {
+		var proofs kombat.ProofChecker
+		if w.set.boolean("REOPENEDSPY_MKD_PROOFS", true) {
+			proofs = mkProofs{w.accounts}
+		}
+		maps.Copy(rules, mkdeceptionps2.Rulesets(proofs))
 	}
 	if len(rules) == 0 {
 		return
@@ -496,16 +518,19 @@ func (p *process) wireWeb(w *wiring) error {
 		}
 	}
 	statsOpts := gamestats.Options{Pages: statsPages}
-	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
-		// Armageddon's folders move from OpenSpy's stubs to the game's own site.
+	if games := w.kombatGames(); len(games) > 0 {
+		// Mortal Kombat folders move from OpenSpy's stubs to each game's own site.
 		statsOpts.THPS = gamestats.UpstreamTHPS
+		statsOpts.MK = []gamestats.MKSite{}
 		for _, site := range gamestats.UpstreamMK {
-			if _, own := mkarmps2.Prefixes["/"+site.Prefix+"/"]; !own {
+			if !slices.ContainsFunc(games, func(g *kombat.Game) bool { _, own := g.Prefixes["/"+site.Prefix+"/"]; return own }) {
 				statsOpts.MK = append(statsOpts.MK, site)
 			}
 		}
-		extra = append(extra, web.Route{Name: "mkarmps2", Hosts: web.GameStatsHosts, Prefixes: mkarmps2.PrefixList(),
-			Handler: mkarmps2.NewSite(rt.Log, p.o.Store, nil)})
+		for _, g := range games {
+			extra = append(extra, web.Route{Name: g.Name, Hosts: web.GameStatsHosts, Prefixes: g.PrefixList(),
+				Handler: kombat.NewSite(g, rt.Log, p.o.Store, nil)})
+		}
 	}
 	authSvc := auth.New(rt, auth.Deps{Accounts: acct}, auth.Options{
 		SigningKey: signing, PeerKey: peer,

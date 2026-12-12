@@ -219,7 +219,10 @@ code `0x284c8`-`0x295f8`, read from client code):
 **Success signal.** A game report proves a direct introduction worked:
 - **What counts:** a completed gstats snapshot from one of the pair's
   addresses, for the same game, within 10 min of that pair's direct
-  introduction (`MatchReported`, fed by gstats).
+  introduction (`MatchReported`, fed by gstats). Games with stats rules
+  count only match reports, finished or not: Mortal Kombat: Deception
+  sends a profile snapshot at every sign-in, which proves nothing about a
+  pair (`snapstats.Matcher`).
 - **Effect:** the pair is marked connected for 10 min. Its next
   negotiations are direct, with no `retry` or `symmetric-nat` relay, and an
   earlier failure report is cleared.

@@ -126,7 +126,8 @@ func (f *fixture) page(t *testing.T, game int, pid int64) mkarmps2.Page {
 	pg, err := f.store.PlayerProgress(context.Background(), game, pid, mkarmps2.PageKey)
 	if err != nil {
 		require.ErrorIs(t, err, storage.ErrNotFound)
-		return mkarmps2.Page{}
+		p, _ := mkarmps2.DecodePage(nil)
+		return p
 	}
 	p, err := mkarmps2.DecodePage(pg.Data)
 	require.NoError(t, err)
@@ -444,9 +445,9 @@ func round(at time.Time, host int, me, them int64, mine, theirs string) snapstat
 
 func apply(t *testing.T, page json.RawMessage, r snapstats.Round, pid int64) json.RawMessage {
 	t.Helper()
-	for _, p := range (mkarmps2.Rules{}).Players(r) {
+	for _, p := range mkarmps2.NewRules(nil).Players(r) {
 		if p.ProfileID == pid {
-			out, err := (mkarmps2.Rules{}).Add(page, r, p)
+			out, err := mkarmps2.NewRules(nil).Add(page, r, p)
 			require.NoError(t, err)
 			return out
 		}
@@ -480,9 +481,9 @@ func TestStreaksFollowMatchTime(t *testing.T) {
 
 func TestVerifiedSender(t *testing.T) {
 	at := time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)
-	require.True(t, (mkarmps2.Rules{}).Accept(round(at, 1, 1, 2, "110", "000")), "the session's own profile")
-	require.False(t, (mkarmps2.Rules{}).Accept(round(at, 3, 1, 2, "110", "000")), "a session proving profile 3 cannot report for 1")
-	require.True(t, (mkarmps2.Rules{}).Accept(round(at, 0, 1, 2, "110", "000")), "no proved profile: unverified, accepted")
+	require.True(t, mkarmps2.NewRules(nil).Accept(round(at, 1, 1, 2, "110", "000")), "the session's own profile")
+	require.False(t, mkarmps2.NewRules(nil).Accept(round(at, 3, 1, 2, "110", "000")), "a session proving profile 3 cannot report for 1")
+	require.True(t, mkarmps2.NewRules(nil).Accept(round(at, 0, 1, 2, "110", "000")), "no proved profile: unverified, accepted")
 
 	prof := func(host int, city string) snapstats.Round {
 		r := snapstats.Round{GameID: mkarmps2.GameID, HostProfileID: host, Time: at,
@@ -492,7 +493,7 @@ func TestVerifiedSender(t *testing.T) {
 		}
 		return r
 	}
-	require.False(t, (mkarmps2.Rules{}).Accept(prof(3, "X")), "another profile's snapshot from a proved session")
+	require.False(t, mkarmps2.NewRules(nil).Accept(prof(3, "X")), "another profile's snapshot from a proved session")
 	page := apply(t, nil, prof(0, "FIRST"), 1)
 	page = apply(t, page, prof(0, "FORGED"), 1)
 	p, _ := mkarmps2.DecodePage(page)
@@ -588,10 +589,10 @@ func TestProofs(t *testing.T) {
 func TestProofsOff(t *testing.T) {
 	r := round(time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), 0, 1, 2, "110", "000")
 	r.Challenge = "ghijk"
-	v, err := (mkarmps2.Rules{}).Verify(context.Background(), r)
+	v, err := mkarmps2.NewRules(nil).Verify(context.Background(), r)
 	require.NoError(t, err)
 	require.Equal(t, snapstats.Unchecked, v, "no checker (REOPENEDSPY_MKA_PROOFS=false): unverified, counted")
-	v, err = (mkarmps2.Rules{Proofs: passwords{}}).Verify(context.Background(), r)
+	v, err = mkarmps2.NewRules(passwords{}).Verify(context.Background(), r)
 	require.NoError(t, err)
 	require.Equal(t, snapstats.Rejected, v)
 }

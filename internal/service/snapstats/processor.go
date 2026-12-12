@@ -47,6 +47,12 @@ type Verifier interface {
 	Verify(ctx context.Context, r Round) (Verdict, error)
 }
 
+// Matcher is an optional Ruleset hook telling a played match from other
+// snapshots (a profile update), for NAT negotiation's success signal.
+type Matcher interface {
+	IsMatch(r Round) bool
+}
+
 // Verdict is a Verifier's answer.
 type Verdict int
 
@@ -147,6 +153,17 @@ func New(log *slog.Logger, deps Deps, opts Options) *Processor {
 
 // Handles reports whether gameID has a ruleset.
 func (p *Processor) Handles(gameID int) bool { _, ok := p.opts.Rulesets[gameID]; return ok }
+
+// IsMatch reports whether a completed snapshot is a played match: its
+// ruleset's Matcher says so, and any snapshot counts without one.
+func (p *Processor) IsMatch(s storage.GameSnapshot) bool {
+	m, ok := p.opts.Rulesets[s.GameID].(Matcher)
+	if !ok {
+		return true
+	}
+	r, ok := ParseRound(s)
+	return ok && m.IsMatch(r)
+}
 
 // SnapshotCompleted queues a completed snapshot (gstats.SnapshotProcessor);
 // it never blocks the connection that reported it.

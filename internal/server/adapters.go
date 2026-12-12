@@ -16,6 +16,7 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/natneg"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/peerchat"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/snapstats"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
@@ -319,11 +320,12 @@ func (u utPublisher) ServerRemoved(l utmaster.Listing) {
 	}
 }
 
-// mkaProofs checks Mortal Kombat: Armageddon's aut_0 proofs with the same
-// check as gstats' \authp\ by profile ID (docs/games/mkarmps2/README.md#proofs).
-type mkaProofs struct{ a *accounts.Service }
+// mkProofs checks Mortal Kombat's report proofs (Armageddon aut_0, Deception
+// auth_0) with the same check as gstats' \authp\ by profile ID
+// (docs/games/mkarmps2/README.md#proofs).
+type mkProofs struct{ a *accounts.Service }
 
-func (m mkaProofs) CheckProof(ctx context.Context, profileID int64, challenge, proof string) (bool, error) {
+func (m mkProofs) CheckProof(ctx context.Context, profileID int64, challenge, proof string) (bool, error) {
 	_, _, err := m.a.PersistProfileAuthChallenge(ctx, profileID, challenge, proof)
 	if errors.Is(err, accounts.ErrInvalidCredentials) || errors.Is(err, accounts.ErrNoSuchUser) || errors.Is(err, storage.ErrNotFound) {
 		return false, nil
@@ -341,16 +343,18 @@ func (ps snapshotProcessors) SnapshotCompleted(ctx context.Context, s storage.Ga
 }
 
 // matchReports tells NAT negotiation that a snapshot's sender played a game,
-// so its direct introductions worked (natneg.Service.MatchReported).
+// so its direct introductions worked (natneg.Service.MatchReported). Stats
+// rules may say a snapshot is no match (a profile update sent at sign-in).
 type matchReports struct {
 	nn      *natneg.Service
 	catalog *catalog.Catalog
+	stats   *snapstats.Processor // nil: every snapshot counts
 }
 
 func (m matchReports) SnapshotCompleted(_ context.Context, s storage.GameSnapshot) {
 	g, ok := m.catalog.ByID(s.GameID)
 	addr, err := netip.ParseAddrPort(s.IP)
-	if !ok || err != nil {
+	if !ok || err != nil || (m.stats != nil && !m.stats.IsMatch(s)) {
 		return
 	}
 	m.nn.MatchReported(addr.Addr(), g.Name)

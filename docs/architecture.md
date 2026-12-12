@@ -18,7 +18,8 @@ share, and keeps the games themselves as data: the embedded
 [catalog](../internal/catalog) of 2,816 games and 1,766 lobby groups,
 converted from OpenSpy's Gamemaster database ([list by platform](games.md)). Code under
 `internal/games/<slug>` exists only for games with their own listeners or
-quirks: Battlefield 2142 (FESL) and UT2003/UT2004 (master server clients).
+quirks: Battlefield 2142 (FESL), UT2003/UT2004 (master server clients), and
+the stats and news of Black Hawk Down and Mortal Kombat: Armageddon (PS2).
 
 ## Process
 

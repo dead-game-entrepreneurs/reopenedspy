@@ -35,6 +35,12 @@ const (
 	appliedKeep = 32
 )
 
+// PlayerLister is an optional Ruleset hook naming the players a round updates,
+// for games that name them by other keys than pid_<n> (Mortal Kombat: Armageddon).
+type PlayerLister interface {
+	Players(r Round) []Player
+}
+
 // Slot is one server-written gstats persist slot of the page's profile.
 type Slot struct {
 	Type, Index int
@@ -232,7 +238,11 @@ func (p *Processor) handle(ctx context.Context, s storage.GameSnapshot) error {
 func (p *Processor) apply(ctx context.Context, rules Ruleset, r Round) error {
 	added := 0
 	seen := map[int64]bool{}
-	for _, pl := range r.Players {
+	players := r.Players
+	if l, ok := rules.(PlayerLister); ok {
+		players = l.Players(r)
+	}
+	for _, pl := range players {
 		if pl.ProfileID == 0 || seen[pl.ProfileID] {
 			continue
 		}

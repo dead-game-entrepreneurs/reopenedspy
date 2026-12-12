@@ -74,6 +74,10 @@ type Ruleset interface {
   `Refresh`. Slots are written with `storage.Persist.SetPersistData` for the
   page's profile and game, typically public read-only (type 2), which clients
   read with `\getpd\`.
+- A ruleset that also implements `PlayerLister` (`Players(r Round) []Player`)
+  names the players a round updates, for games whose snapshots identify
+  players by other keys than `pid_<n>`. Mortal Kombat: Armageddon's reports
+  name both players with `pi_<n>`, but only the sender has a `pid`.
 - Rules decide what a round means. Keep formulas that are not in the client
   (merit, ranks) computed from stored totals, so a change applies to every
   past round.
@@ -81,6 +85,7 @@ type Ruleset interface {
 | Game | Ruleset | Page | Persist slots |
 | --- | --- | --- | --- |
 | Black Hawk Down, Team Sabre (PS2) | `blkhwkdnps2.Rules` | `stats` | rank, merit and medals, type 2 index 0 ([rank slot](../games/blkhwkdnps2/leaderboards.md#rank-slot)) |
+| Mortal Kombat: Armageddon (PS2, NTSC and PAL) | `mkarmps2.Rules` | `mkstats` | none: the game reads its stats over HTTP ([stats site](../games/mkarmps2/README.md#stats-site)) |
 
 BF2142 keeps its own processor (`internal/games/bf2142/stats`) for its
 Stella stats site.

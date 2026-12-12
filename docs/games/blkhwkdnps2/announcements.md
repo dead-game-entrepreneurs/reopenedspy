@@ -93,6 +93,9 @@ docker compose exec -T game-service /reopenedspy-news add -game blkhwkdnps2 -fil
 docker compose exec game-service /reopenedspy-news remove -game blkhwkdnps2 -id 3
 ```
 
+The same table and command hold Mortal Kombat: Armageddon's news
+(`-game mkarmps2`, [mkarmps2](../mkarmps2/README.md#news)).
+
 `-game` takes catalog gamenames and may be repeated on `add` (one message per
 game). `-date` defaults to today (UTC); the first line of the text is the
 list's headline. Keep to ASCII and Latin-1 (see the retail tests).

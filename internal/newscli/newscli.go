@@ -1,5 +1,5 @@
-// Package newscli is reopenedspy-news: it lists, adds and removes the
-// operator messages games fetch (docs/games/blkhwkdnps2/announcements.md).
+// Package newscli is reopenedspy-news: it lists, adds and removes the operator
+// messages games fetch (docs/games/blkhwkdnps2/announcements.md, docs/games/mkarmps2).
 package newscli
 
 import (

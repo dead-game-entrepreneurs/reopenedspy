@@ -189,3 +189,30 @@ func TestStatsDocumentMatchesSchema(t *testing.T) {
 	require.NoError(t, schema.Validate(doc))
 	assert.Equal(t, "reopenedspy", doc.(map[string]any)["service"])
 }
+
+// Mortal Kombat: Armageddon's folders are its own site; Deception keeps
+// OpenSpy's stubs (docs/games/mkarmps2/README.md#stats-site).
+func TestMKArmageddonSite(t *testing.T) {
+	get := func(r running, path string) (int, string) {
+		req, _ := http.NewRequest("GET", "http://"+r.addr("REOPENEDSPY_WEB_PORT")+path, nil)
+		req.Host = "gamestats.gamespy.com"
+		resp, err := http.DefaultClient.Do(req)
+		require.NoError(t, err)
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(body)
+	}
+	r := start(t)
+	code, body := get(r, "/mkarmps2/GetPlayerStats.asp?profile_id=77&lang=eng")
+	require.Equal(t, http.StatusOK, code)
+	assert.Contains(t, body, `<PLAYER profile_id="77"`)
+	code, body = get(r, "/mkarmpalps2//news/news.html")
+	require.Equal(t, http.StatusOK, code)
+	assert.Contains(t, body, `articles="10"`)
+	_, body = get(r, "/mkdeceptionps2/GetPlayerStats.asp")
+	assert.Contains(t, body, `profile_id="10000"`, "Deception keeps upstream's stub player")
+
+	off := start(t, "REOPENEDSPY_MKA_STATS", "false")
+	_, body = get(off, "/mkarmps2/GetPlayerStats.asp?profile_id=77")
+	assert.Contains(t, body, `profile_id="10000"`, "off: OpenSpy's stub again")
+}

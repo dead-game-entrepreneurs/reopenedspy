@@ -1,0 +1,298 @@
+// Package mkarmps2 is Mortal Kombat: Armageddon on PlayStation 2 (NTSC
+// mkarmps2, PAL mkarmpalps2): its match stats ruleset and its stats site on
+// gamestats.gamespy.com (docs/games/mkarmps2/README.md).
+package mkarmps2
+
+import (
+	"encoding/json"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/snapstats"
+)
+
+// Catalog game IDs and the player progress page holding a profile's stats.
+const (
+	GameID    = 1372
+	PALGameID = 1430
+	PageKey   = "mkstats"
+)
+
+// Game types (gty, game_type): the two online modes.
+const (
+	Versus    = 0
+	Motor     = 1
+	GameTypes = 2
+)
+
+// Snapshot types (sst): a match report or a profile.
+const (
+	snapMatch   = 1
+	snapProfile = 2
+)
+
+// recentMatches is how many match keys a page keeps, so the second report
+// of a match (each player sends one) is not counted again.
+const recentMatches = 64
+
+// Mode is a profile's record in one game type. A disconnect is neither a
+// win nor a loss: the game shows disconnects out of wins+losses+disconnects.
+type Mode struct {
+	Wins        int `json:"wins"`
+	Losses      int `json:"losses"`
+	Streak      int `json:"streak"` // positive: wins in a row; negative: losses
+	BestStreak  int `json:"best_streak"`
+	Disconnects int `json:"disconnects"`
+	Fatalities  int `json:"fatalities"`
+}
+
+// Games is every counted match, as the game totals them.
+func (m Mode) Games() int { return m.Wins + m.Losses + m.Disconnects }
+
+// Page is a profile's stats page: the profile the game reported (name, city,
+// state, birth date) and its record per game type.
+type Page struct {
+	Name    string          `json:"name,omitempty"`
+	City    string          `json:"city,omitempty"`
+	State   string          `json:"state,omitempty"`
+	DOB     [3]int          `json:"dob"` // month, day, year
+	Modes   [GameTypes]Mode `json:"modes"`
+	Matches []string        `json:"matches,omitempty"`
+	Updated int64           `json:"updated,omitempty"` // Unix time of the last change
+}
+
+// DecodePage reads a stored page; nil is an empty page.
+func DecodePage(raw json.RawMessage) (Page, error) {
+	var p Page
+	if raw == nil {
+		return p, nil
+	}
+	err := json.Unmarshal(raw, &p)
+	return p, err
+}
+
+type outcome int
+
+const (
+	noResult outcome = iota
+	won
+	lost
+	dropped
+)
+
+// match is one match report read from a snapshot.
+type match struct {
+	key      string
+	gameType int
+	players  []snapstats.Player // ProfileID from pi_<n>
+	result   map[int64]outcome
+	fatality bool
+}
+
+func atoi(s string) (int, bool) {
+	n, err := strconv.Atoi(strings.TrimSpace(s))
+	return n, err == nil
+}
+
+func profileID(s string) int64 {
+	n, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
+	if err != nil || n <= 0 || n > 1<<31-1 {
+		return 0
+	}
+	return n
+}
+
+// readMatch reads a match report (sst 1). Each player reports separately and
+// from their own side: player 0 is the reporter (pid_0 = pi_0), and round
+// wins are r<round>w_<player>. ok is false for anything not counted: an
+// aborted match (gab), a draw, or a report that does not name its sender first.
+func readMatch(r snapstats.Round) (m match, ok bool) {
+	if sst, _ := atoi(r.Game["sst"]); sst != snapMatch || r.Game["gab"] != "0" {
+		return match{}, false
+	}
+	gt, ok := atoi(r.Game["gty"])
+	ugi, ugiOK := atoi(r.Game["ugi"])
+	if !ok || !ugiOK || gt < 0 || gt >= GameTypes {
+		return match{}, false
+	}
+	m = match{gameType: gt, result: map[int64]outcome{}}
+	var ids []string
+	for _, p := range r.Players {
+		pid := profileID(p.Keys["pi"])
+		if pid == 0 || slices.ContainsFunc(m.players, func(q snapstats.Player) bool { return q.ProfileID == pid }) {
+			continue
+		}
+		p.ProfileID = pid
+		m.players = append(m.players, p)
+		ids = append(ids, strconv.FormatInt(pid, 10))
+	}
+	if len(m.players) < 2 || m.players[0].Index != 0 || profileID(m.players[0].Keys["pid"]) != m.players[0].ProfileID {
+		return match{}, false
+	}
+	slices.Sort(ids)
+	m.key = strconv.Itoa(gt) + ":" + strconv.Itoa(ugi) + ":" + strings.Join(ids, ",")
+	if r.Game["dsc"] == "1" || r.Game["dct"] == "1" {
+		// The report comes from the player still connected; pro names the one
+		// who dropped (observed, docs/games/mkarmps2/README.md#match-reports).
+		quitter := profileID(r.Game["pro"])
+		if quitter == m.players[0].ProfileID || !slices.ContainsFunc(m.players, func(q snapstats.Player) bool { return q.ProfileID == quitter }) {
+			if len(m.players) != 2 {
+				return match{}, false
+			}
+			quitter = m.players[1].ProfileID
+		}
+		m.result[quitter] = dropped
+		return m, true
+	}
+	switch gt {
+	case Versus:
+		if len(m.players) != 2 {
+			return match{}, false
+		}
+		var wins [2]int
+		for i, p := range m.players {
+			for round := range 3 {
+				if p.Keys["r"+strconv.Itoa(round)+"w"] == "1" {
+					wins[i]++
+				}
+			}
+		}
+		if wins[0] == wins[1] {
+			return match{}, false
+		}
+		winner := 0
+		if wins[1] > wins[0] {
+			winner = 1
+		}
+		m.result[m.players[winner].ProfileID] = won
+		m.result[m.players[1-winner].ProfileID] = lost
+		m.fatality = m.players[0].Keys["ft"] == "1"
+	case Motor:
+		best, bestCount := -1, 0
+		for _, p := range m.players {
+			place, ok := atoi(p.Keys["pp"])
+			if !ok || place < 0 {
+				return match{}, false
+			}
+			switch {
+			case best < 0 || place < best:
+				best, bestCount = place, 1
+			case place == best:
+				bestCount++
+			}
+		}
+		if bestCount != 1 {
+			return match{}, false
+		}
+		for _, p := range m.players {
+			place, _ := atoi(p.Keys["pp"])
+			m.result[p.ProfileID] = lost
+			if place == best {
+				m.result[p.ProfileID] = won
+			}
+		}
+	}
+	return m, true
+}
+
+// profile reads a profile snapshot (sst 2): unsuffixed pi, pn, pc, ps,
+// pdm, pdd, pdy for the player who sent it.
+func profile(r snapstats.Round) (int64, bool) {
+	if sst, _ := atoi(r.Game["sst"]); sst != snapProfile {
+		return 0, false
+	}
+	pid := profileID(r.Game["pi"])
+	return pid, pid != 0
+}
+
+// Rules is both games' snapstats.Ruleset.
+type Rules struct{}
+
+var (
+	_ snapstats.Ruleset      = Rules{}
+	_ snapstats.PlayerLister = Rules{}
+)
+
+// Rulesets maps both games to Rules.
+func Rulesets() map[int]snapstats.Ruleset {
+	return map[int]snapstats.Ruleset{GameID: Rules{}, PALGameID: Rules{}}
+}
+
+// PageKey is the stats page.
+func (Rules) PageKey() string { return PageKey }
+
+// Accept counts match reports with a result and profile snapshots.
+func (Rules) Accept(r snapstats.Round) bool {
+	if _, ok := profile(r); ok {
+		return true
+	}
+	_, ok := readMatch(r)
+	return ok
+}
+
+// Players are everyone a match report names, or a profile's sender.
+func (Rules) Players(r snapstats.Round) []snapstats.Player {
+	if pid, ok := profile(r); ok {
+		return []snapstats.Player{{ProfileID: pid, Keys: r.Game}}
+	}
+	m, _ := readMatch(r)
+	return m.players
+}
+
+// Add applies a round to one player's page; a match already on the page (the
+// other player's report of it) leaves the page as it was.
+func (Rules) Add(old json.RawMessage, r snapstats.Round, p snapstats.Player) (json.RawMessage, error) {
+	page, err := DecodePage(old)
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := profile(r); ok {
+		page.setProfile(p.Keys)
+		page.Updated = r.Time.Unix()
+		return json.Marshal(page)
+	}
+	m, ok := readMatch(r)
+	if !ok || slices.Contains(page.Matches, m.key) {
+		return json.Marshal(page)
+	}
+	if name := strings.TrimSpace(p.Keys["pn"]); name != "" {
+		page.Name = name
+	}
+	mode := &page.Modes[m.gameType]
+	switch m.result[p.ProfileID] {
+	case won:
+		mode.Wins++
+		mode.Streak = max(mode.Streak, 0) + 1
+		mode.BestStreak = max(mode.BestStreak, mode.Streak)
+		if m.fatality {
+			mode.Fatalities++
+		}
+	case lost:
+		mode.Losses++
+		mode.Streak = min(mode.Streak, 0) - 1
+	case dropped:
+		mode.Disconnects++
+		mode.Streak = 0
+	}
+	page.Matches = append(page.Matches, m.key)
+	page.Matches = page.Matches[max(0, len(page.Matches)-recentMatches):]
+	page.Updated = r.Time.Unix()
+	return json.Marshal(page)
+}
+
+func (p *Page) setProfile(keys map[string]string) {
+	p.Name = strings.TrimSpace(keys["pn"])
+	p.City = strings.TrimSpace(keys["pc"])
+	p.State = strings.TrimSpace(keys["ps"])
+	for i, k := range []string{"pdm", "pdd", "pdy"} {
+		p.DOB[i], _ = atoi(keys[k])
+	}
+}
+
+// Refresh changes nothing: every value is derived when it is served.
+func (Rules) Refresh(json.RawMessage, time.Time) (json.RawMessage, error) { return nil, nil }
+
+// Persist writes no slots: the game reads its stats over HTTP.
+func (Rules) Persist(json.RawMessage) ([]snapstats.Slot, error) { return nil, nil }

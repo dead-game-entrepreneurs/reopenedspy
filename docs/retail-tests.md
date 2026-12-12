@@ -24,6 +24,9 @@ candidate). Record results there, with the game, disc or build, and date.
   the list and message formats on both games.
 - [Black Hawk Down leaderboards](games/blkhwkdnps2/leaderboards.md#retail-tests):
   the reply format and the server's merit and rank
+- [Mortal Kombat: Armageddon](games/mkarmps2/README.md#retail-tests): the
+  stats screens and news with the served XML, and what `ft`, `dto` and Motor
+  Kombat places mean
 - [Server stats](services/registry.md#stats): the names behind games' numbered
   settings, such as Midnight Club 3's `city` and `type` (observed in a retail
   heartbeat on 2026-12-11: `gamemode` `openstaging`, `city` 3, `type` 4)

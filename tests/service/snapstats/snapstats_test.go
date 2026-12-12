@@ -281,3 +281,65 @@ func TestBacklogBeforePushed(t *testing.T) {
 	require.NoError(t, json.Unmarshal(pg.Data, &got))
 	require.Equal(t, want, got.IDs, "oldest first, the pushed one last")
 }
+
+// verifyRules answers Verify with whatever *verdict holds.
+type verifyRules struct {
+	countRules
+	verdict *snapstats.Verdict
+}
+
+func (v verifyRules) Verify(context.Context, snapstats.Round) (snapstats.Verdict, error) {
+	return *v.verdict, nil
+}
+
+func TestRetryKeepsAnEarlierVerdict(t *testing.T) {
+	ctx := context.Background()
+	verdict := snapstats.Verified
+	f := setup(t, verifyRules{verdict: &verdict})
+	id := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10), "k_0": "2",
+		"pid_1": strconv.FormatInt(f.b, 10), "k_1": "1"}, true)
+	f.flaky.failPersist = 1 // a's page is written, then its slot write fails
+	require.ErrorIs(t, f.proc.ProcessSnapshot(ctx, id), errFlaky)
+	require.False(t, f.processed(t, id))
+
+	verdict = snapstats.Rejected // say a's password changed before the retry
+	require.NoError(t, f.proc.ProcessSnapshot(ctx, id))
+	require.True(t, f.processed(t, id))
+	require.Equal(t, page{K: 2, Rounds: 1}, f.page(t, f.a))
+	require.Equal(t, page{K: 1, Rounds: 1}, f.page(t, f.b), "the retry finishes b instead of dropping it")
+
+	other := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10), "k_0": "5"}, true)
+	require.NoError(t, f.proc.ProcessSnapshot(ctx, other))
+	require.True(t, f.processed(t, other))
+	require.Equal(t, page{K: 2, Rounds: 1}, f.page(t, f.a), "a fresh rejected round still does not count")
+}
+
+func TestDrainPastAbandoned(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, orderRules{})
+	for range 8 {
+		f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, false) // never finished
+	}
+	older := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true)
+	live := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true)
+	later := time.Now().Add(7 * time.Hour) // every unfinished snapshot is past Abandon
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: orderRules{}}, Batch: 2, PollInterval: time.Hour,
+			Now: func() time.Time { return later }})
+	s, err := f.store.GameSnapshot(ctx, live)
+	require.NoError(t, err)
+	f.proc.SnapshotCompleted(ctx, s)
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	require.Eventually(t, func() bool { return f.processed(t, live) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, []int64{older, live}, got.IDs, "the drain gets past a window of abandoned snapshots")
+}

@@ -345,9 +345,12 @@ func (s *Site) news(ctx context.Context, gameID int) ([]storage.NewsMessage, err
 	return msgs[:min(len(msgs), maxNews)], nil
 }
 
+// headline is the first line, cut to maxField characters before it becomes
+// Latin-1 (one byte each), so clip's UTF-8 rule never sees it.
 func headline(body string) string {
 	h, _, _ := strings.Cut(body, "\n")
-	return clip(latin1(strings.TrimSpace(h)))
+	r := []rune(strings.TrimSpace(h))
+	return latin1(string(r[:min(len(r), maxField)]))
 }
 
 // newsIndex lists the newest messages. The game finds the index by its

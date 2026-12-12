@@ -352,6 +352,12 @@ func TestServerInfoAndNews(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, code, "another game's message")
 	require.Equal(t, "PAL ONLY", f.doc(t, "/mkarmpalps2//news/news.html").all("ARTICLE")[0].attr("subject"))
 
+	// Headlines are Latin-1: 19 characters, one byte each.
+	_, err = f.store.AddNews(ctx, storage.NewsMessage{GameID: mkarmps2.PALGameID, Published: f.now.Add(time.Hour), Body: strings.Repeat("\u00a3", 20)})
+	require.NoError(t, err)
+	_, raw := f.get(t, "/mkarmpalps2//news/news.html")
+	require.Contains(t, raw, `subject="`+strings.Repeat("\xa3", 19)+`"`)
+
 	for _, path := range []string{"/mkarmps2/nope.asp", "/mkarmps2/news/msgx.txt", "/other/GetServerInfo.asp"} {
 		code, _ := f.get(t, path)
 		require.Equal(t, http.StatusNotFound, code, path)

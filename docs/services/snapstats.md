@@ -108,8 +108,9 @@ under (empty for snapshots stored before migration `0009`). Games make
 their players' proofs with it (the SDK's `GetChallenge`).
 
 Mortal Kombat: Armageddon checks `aut_0`
-([proofs](../games/mkarmps2/README.md#proofs)). Black Hawk Down's `auth_<n>`
-keys are presumably the same kind of proof, but nothing checks them yet.
+([proofs](../games/mkarmps2/README.md#proofs)). That Black Hawk Down's
+`auth_<n>` keys are the same kind of proof is a **candidate** (not read from
+its client yet), and nothing checks them.
 
 ### Adding a game
 

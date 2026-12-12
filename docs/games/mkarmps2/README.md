@@ -84,6 +84,11 @@ game type:
 - **Disconnect:** the player who dropped gets a disconnect and their streak
   goes to 0. That's `pro`, or the opponent if `pro` names the sender. Nobody
   gets a win or a loss.
+  - That `pro` names the player who dropped is a **candidate**, from one
+    observed report (production, US disc, 2026-12-12): `dsc` = `dct` = 1,
+    sent only by the player still connected, with `pro` naming the
+    opponent. The client code shows only that `pro` is the player result
+    field `+0x60` names.
   - Why: the client totals games as wins + losses + disconnects (lobby panel,
     `0x34b110`), so a disconnect is its own outcome.
   - A sender could claim the opponent dropped. That costs the opponent a
@@ -162,10 +167,16 @@ with GameSpy's HTTP SDK. `mkarmps2.Site` serves both folders (`/mkarmps2/`,
 `/mkarmpalps2/`) on the gamestats hosts. This replaces OpenSpy's stubs
 ([web](../../services/web.md#stats-files-os-gamestats-web)), which the game
 could not use:
-- The rankings documents were never filled, so the pages answered 500.
-- The stub player had a fixed `profile_id` of 10000, which never matches
-  the player.
-- The news index was `articles="1"`.
+- **Rankings never filled** (read from upstream code: os-gamestats-web
+  `MK_PS2/StatsFormatter.js` formats a document nothing writes). Observed on
+  production on 2026-12-12, requesting `GetOnlineStats.asp` and
+  `GetHOFStats.asp` directly (not from a console): both answered 500.
+- **A fixed stub player** with `profile_id` 10000 (read from upstream code:
+  os-gamestats-web `GetPlayerStats.js`), which never matches the player the
+  client looks up (client, `0x3caf60`).
+- **A news index of `articles="1"`** (read from upstream code: the news
+  option in os-gamestats-web `Main.js`), which the client's exact
+  `articles="10"` match never finds (client, `0x349aa0`).
 
 `REOPENEDSPY_MKA_STATS=false` turns the ruleset and the site off, and the
 stubs come back.
@@ -274,6 +285,7 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   finished race reports them.
 - **Candidate:** what the six-field `page_type` 2 record is for.
 - **Candidate:** the PAL disc matches the US one.
+- **Candidate:** `pro` in a disconnect report names the player who dropped.
 - **Read from client code, not yet seen verified:** a real console's
   `aut_0` matches the password and session challenge (a new profile's first
   snapshot is the quickest check).

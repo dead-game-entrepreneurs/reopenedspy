@@ -74,6 +74,7 @@ type Snapshots interface {
 // Pages store totals (storage.Sake satisfies it).
 type Pages interface {
 	UpdatePlayerProgress(ctx context.Context, gameID int, profileID int64, pageKey string, update func(old json.RawMessage) (json.RawMessage, error)) error
+	PlayerProgress(ctx context.Context, gameID int, profileID int64, pageKey string) (storage.PlayerProgressPage, error)
 	PlayerProgressPages(ctx context.Context, gameID int, pageKey string) ([]storage.PlayerProgressPage, error)
 }
 
@@ -115,7 +116,13 @@ type Processor struct {
 	log   *slog.Logger
 	deps  Deps
 	opts  Options
-	queue chan int64
+	queue chan pushed
+}
+
+// pushed is a completed snapshot handed over by gstats.
+type pushed struct {
+	id     int64
+	gameID int
 }
 
 // New returns a processor.
@@ -135,7 +142,7 @@ func New(log *slog.Logger, deps Deps, opts Options) *Processor {
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Processor{log: log.With("component", "snapstats"), deps: deps, opts: opts, queue: make(chan int64, queueSize)}
+	return &Processor{log: log.With("component", "snapstats"), deps: deps, opts: opts, queue: make(chan pushed, queueSize)}
 }
 
 // Handles reports whether gameID has a ruleset.
@@ -148,7 +155,7 @@ func (p *Processor) SnapshotCompleted(_ context.Context, s storage.GameSnapshot)
 		return
 	}
 	select {
-	case p.queue <- s.ID:
+	case p.queue <- pushed{s.ID, s.GameID}:
 	default:
 		p.log.Debug("snapshot queue full; left for the sweep", "snapshot", s.ID)
 	}
@@ -172,25 +179,19 @@ func (p *Processor) Run(ctx context.Context) error {
 				p.log.Error("persist sync failed", "game_id", id, "err", err.Error())
 			}
 		}
-		// Drain each game's backlog oldest first before taking pushed snapshots.
 		for id := range p.opts.Rulesets {
-			for ctx.Err() == nil {
-				n, err := p.ProcessPending(ctx, id)
-				if err != nil && ctx.Err() == nil {
-					p.log.Error("snapshot processing failed", "game_id", id, "err", err.Error())
-				}
-				if err != nil || n < p.opts.Batch {
-					break
-				}
-			}
+			p.drain(ctx, id)
 		}
 	wait:
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case id := <-p.queue:
-			if err := p.ProcessSnapshot(ctx, id); err != nil && ctx.Err() == nil {
-				p.log.Error("snapshot processing failed", "snapshot", id, "err", err.Error())
+		case s := <-p.queue:
+			// Older snapshots of the game (a retry, an overflow) go first, so
+			// results are applied in the order they were played.
+			p.drain(ctx, s.gameID)
+			if err := p.ProcessSnapshot(ctx, s.id); err != nil && ctx.Err() == nil {
+				p.log.Error("snapshot processing failed", "snapshot", s.id, "err", err.Error())
 			}
 			goto wait
 		case <-t.C:
@@ -210,21 +211,41 @@ func (p *Processor) ProcessSnapshot(ctx context.Context, id int64) error {
 	return p.handle(ctx, s)
 }
 
+// drain applies a game's backlog oldest first, batch after batch, until a
+// batch makes no more progress (only young unfinished snapshots remain).
+func (p *Processor) drain(ctx context.Context, gameID int) {
+	for ctx.Err() == nil {
+		_, handled, err := p.pending(ctx, gameID)
+		if err != nil && ctx.Err() == nil {
+			p.log.Error("snapshot processing failed", "game_id", gameID, "err", err.Error())
+		}
+		if err != nil || handled < p.opts.Batch {
+			return
+		}
+	}
+}
+
 // ProcessPending handles one batch of a game's unprocessed snapshots and
 // returns how many it applied.
 func (p *Processor) ProcessPending(ctx context.Context, gameID int) (int, error) {
+	n, _, err := p.pending(ctx, gameID)
+	return n, err
+}
+
+// pending is ProcessPending that also counts the abandoned snapshots it
+// marked, so a drain keeps going past them.
+func (p *Processor) pending(ctx context.Context, gameID int) (applied, handled int, err error) {
 	if !p.Handles(gameID) {
-		return 0, nil
+		return 0, 0, nil
 	}
 	unprocessed := false
 	// A wider window: young unfinished snapshots are skipped, not counted.
 	snaps, err := p.deps.Snapshots.GameSnapshots(ctx, storage.GameSnapshotFilter{GameID: &gameID, Processed: &unprocessed, Limit: 4 * p.opts.Batch})
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
-	n := 0
 	for _, s := range snaps {
-		if n == p.opts.Batch {
+		if applied == p.opts.Batch {
 			break
 		}
 		if _, ok := ParseRound(s); !ok {
@@ -233,16 +254,18 @@ func (p *Processor) ProcessPending(ctx context.Context, gameID int) (int, error)
 			}
 			p.log.Debug("unfinished snapshot dropped", "snapshot", s.ID, "game_id", gameID)
 			if err := p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true); err != nil {
-				return n, err
+				return applied, handled, err
 			}
+			handled++
 			continue
 		}
 		if err := p.handle(ctx, s); err != nil {
-			return n, err
+			return applied, handled, err
 		}
-		n++
+		applied++
+		handled++
 	}
-	return n, nil
+	return applied, handled, nil
 }
 
 // handle applies a completed snapshot, then marks it processed.
@@ -255,11 +278,20 @@ func (p *Processor) handle(ctx context.Context, s storage.GameSnapshot) error {
 		if err != nil {
 			return err
 		}
-		r.Verified = verdict == Verified
 		if verdict == Rejected {
-			p.log.Info("snapshot not counted", "snapshot", s.ID, "game_id", s.GameID, "reason", "proof rejected")
-			return p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true)
+			// A retry after a partial apply passed before (a password may have
+			// changed since), so it is finished rather than half counted.
+			started, err := p.partlyApplied(ctx, rules, r)
+			if err != nil {
+				return err
+			}
+			if !started {
+				p.log.Info("snapshot not counted", "snapshot", s.ID, "game_id", s.GameID, "reason", "proof rejected")
+				return p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true)
+			}
+			verdict = Verified
 		}
+		r.Verified = verdict == Verified
 	}
 	if accepted {
 		if err := p.apply(ctx, rules, r); err != nil {
@@ -269,6 +301,35 @@ func (p *Processor) handle(ctx context.Context, s storage.GameSnapshot) error {
 		p.log.Debug("snapshot not counted", "snapshot", s.ID, "game_id", s.GameID)
 	}
 	return p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true)
+}
+
+// partlyApplied reports whether any page of the round's players already
+// lists the round, which only happens once it passed its checks.
+func (p *Processor) partlyApplied(ctx context.Context, rules Ruleset, r Round) (bool, error) {
+	players := r.Players
+	if l, ok := rules.(PlayerLister); ok {
+		players = l.Players(r)
+	}
+	for _, pl := range players {
+		if pl.ProfileID == 0 {
+			continue
+		}
+		pg, err := p.deps.Pages.PlayerProgress(ctx, r.GameID, pl.ProfileID, rules.PageKey())
+		if errors.Is(err, storage.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+		ids, err := applied(pg.Data)
+		if err != nil {
+			return false, err
+		}
+		if slices.Contains(ids, r.SnapshotID) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func (p *Processor) apply(ctx context.Context, rules Ruleset, r Round) error {

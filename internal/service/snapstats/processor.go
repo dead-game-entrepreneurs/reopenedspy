@@ -41,6 +41,23 @@ type PlayerLister interface {
 	Players(r Round) []Player
 }
 
+// Verifier is an optional Ruleset hook checking the sender's proof in a round
+// before it counts (docs/services/snapstats.md#proofs).
+type Verifier interface {
+	Verify(ctx context.Context, r Round) (Verdict, error)
+}
+
+// Verdict is a Verifier's answer.
+type Verdict int
+
+const (
+	// Unchecked rounds carry nothing to check (older snapshots) and count unverified.
+	Unchecked Verdict = iota
+	Verified
+	// Rejected rounds are marked processed without counting.
+	Rejected
+)
+
 // Slot is one server-written gstats persist slot of the page's profile.
 type Slot struct {
 	Type, Index int
@@ -232,7 +249,19 @@ func (p *Processor) ProcessPending(ctx context.Context, gameID int) (int, error)
 func (p *Processor) handle(ctx context.Context, s storage.GameSnapshot) error {
 	rules := p.opts.Rulesets[s.GameID]
 	r, _ := ParseRound(s)
-	if rules != nil && rules.Accept(r) {
+	accepted := rules != nil && rules.Accept(r)
+	if v, ok := rules.(Verifier); ok && accepted {
+		verdict, err := v.Verify(ctx, r)
+		if err != nil {
+			return err
+		}
+		r.Verified = verdict == Verified
+		if verdict == Rejected {
+			p.log.Info("snapshot not counted", "snapshot", s.ID, "game_id", s.GameID, "reason", "proof rejected")
+			return p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true)
+		}
+	}
+	if accepted {
 		if err := p.apply(ctx, rules, r); err != nil {
 			return err
 		}

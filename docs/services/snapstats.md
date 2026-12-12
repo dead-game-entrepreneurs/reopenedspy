@@ -92,6 +92,25 @@ type Ruleset interface {
 BF2142 keeps its own processor (`internal/games/bf2142/stats`) for its
 Stella stats site.
 
+### Proofs
+
+A ruleset that also implements `Verifier`
+(`Verify(ctx, Round) (Verdict, error)`) checks the sender's proof before a
+round counts:
+- `Rejected` rounds are marked processed and logged (`snapshot not counted`,
+  reason `proof rejected`).
+- `Verified` rounds set `Round.Verified`.
+- `Unchecked` rounds, with nothing to check, count unverified.
+- An error leaves the snapshot for the next sweep.
+
+`Round.Challenge` is the gstats session challenge the snapshot was sent
+under (empty for snapshots stored before migration `0009`). Games make
+their players' proofs with it (the SDK's `GetChallenge`).
+
+Mortal Kombat: Armageddon checks `aut_0`
+([proofs](../games/mkarmps2/README.md#proofs)). Black Hawk Down's `auth_<n>`
+keys are presumably the same kind of proof, but nothing checks them yet.
+
 ### Adding a game
 
 1. Read the snapshot builder in the client: its game and player keys, when
@@ -116,5 +135,7 @@ Error: processing and persist sync failures. Snapshot contents are not logged.
   the players already added and the snapshot unprocessed. The retry finishes
   it without adding anyone twice (above), as long as fewer than 32 other
   snapshots reached those pages in between.
-- The `auth_<n>` proofs hosts send with each player are not checked, so a
+- Only Mortal Kombat: Armageddon checks its proofs ([above](#proofs)). For
+  other games the `auth_<n>` proofs hosts send with each player are not
+  checked, so a
   modified host could report rounds for any profile.

@@ -128,7 +128,8 @@ key* signs in as `Options.CDKeyFallbackProfile` when set (upstream
 ### Game snapshots
 
 `\newgame\` creates a snapshot (game, current profile if proved with
-`\authp\` or 0, client
+`\authp\` or 0, the session challenge `SessionChallenge(sesskey)` that games
+make players' proofs with, client
 `ip:port`) when the game is authenticated, and maps the client's `sesskey`
 to it. `\updgame\` `gamedata` is `\x01`-separated text read by upstream's
 `KeyStringToMap` (positions alternate key/value; empty tokens count); each

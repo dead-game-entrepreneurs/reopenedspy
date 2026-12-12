@@ -187,7 +187,8 @@ func (g *Service) newgame(ctx context.Context, s *service.Session, p *peer, m kv
 	var id int64
 	if p.game != nil {
 		// Only a proved profile is recorded: getpid makes one current unproved.
-		gameID, profileID, ip := p.game.ID, 0, s.PeerAddr.String()
+		// The challenge is what the SDK's GetChallenge gives games for proofs.
+		gameID, profileID, ip, challenge := p.game.ID, 0, s.PeerAddr.String(), gstats.SessionChallenge(p.sesskey)
 		if p.authed[p.profile.ID] {
 			profileID = p.profile.ID
 		}
@@ -196,7 +197,7 @@ func (g *Service) newgame(ctx context.Context, s *service.Session, p *peer, m kv
 				return errNoStore
 			}
 			var err error
-			id, err = g.deps.Store.CreateGameSnapshot(ctx, gameID, profileID, ip)
+			id, err = g.deps.Store.CreateGameSnapshot(ctx, gameID, profileID, ip, challenge)
 			return err
 		})
 		if s.Closed() || g.peers[s] != p {

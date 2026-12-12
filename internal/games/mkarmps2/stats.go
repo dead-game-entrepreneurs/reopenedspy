@@ -5,6 +5,7 @@ package mkarmps2
 
 import (
 	"cmp"
+	"context"
 	"encoding/json"
 	"slices"
 	"strconv"
@@ -261,17 +262,64 @@ func profile(r snapstats.Round) (int64, bool) {
 	return pid, pid != 0
 }
 
-// Rules is both games' snapstats.Ruleset.
-type Rules struct{}
+// ProofChecker checks a player's gstats proof: the hex MD5 of their password
+// followed by the challenge, as the SDK's GenerateAuth makes it (0x38d050).
+type ProofChecker interface {
+	CheckProof(ctx context.Context, profileID int64, challenge, proof string) (bool, error)
+}
+
+// Rules is both games' snapstats.Ruleset. Proofs checks each report's aut_0
+// against its sender (docs/games/mkarmps2/README.md#proofs); nil skips it.
+type Rules struct{ Proofs ProofChecker }
 
 var (
 	_ snapstats.Ruleset      = Rules{}
 	_ snapstats.PlayerLister = Rules{}
+	_ snapstats.Verifier     = Rules{}
 )
 
-// Rulesets maps both games to Rules.
-func Rulesets() map[int]snapstats.Ruleset {
-	return map[int]snapstats.Ruleset{GameID: Rules{}, PALGameID: Rules{}}
+// Rulesets maps both games to Rules with proofs checked by proofs.
+func Rulesets(proofs ProofChecker) map[int]snapstats.Ruleset {
+	r := Rules{Proofs: proofs}
+	return map[int]snapstats.Ruleset{GameID: r, PALGameID: r}
+}
+
+// sender is the profile a round says it comes from and that player's proof:
+// a profile snapshot's pi, or a match report's player 0, with aut_0.
+func sender(r snapstats.Round) (int64, string) {
+	var proof string
+	for _, p := range r.Players {
+		if p.Index == 0 {
+			proof = strings.TrimSpace(p.Keys["aut"])
+		}
+	}
+	if pid, ok := profile(r); ok {
+		return pid, proof
+	}
+	if m, ok := readMatch(r); ok {
+		return m.players[0].ProfileID, proof
+	}
+	return 0, ""
+}
+
+// Verify checks aut_0 against the sender's password and the snapshot's
+// session challenge; older snapshots without a challenge stay unchecked.
+func (rl Rules) Verify(ctx context.Context, r snapstats.Round) (snapstats.Verdict, error) {
+	if rl.Proofs == nil || r.Challenge == "" {
+		return snapstats.Unchecked, nil
+	}
+	pid, proof := sender(r)
+	if pid == 0 || proof == "" {
+		return snapstats.Rejected, nil
+	}
+	ok, err := rl.Proofs.CheckProof(ctx, pid, r.Challenge, proof)
+	switch {
+	case err != nil:
+		return snapstats.Unchecked, err
+	case ok:
+		return snapstats.Verified, nil
+	}
+	return snapstats.Rejected, nil
 }
 
 // PageKey is the stats page.
@@ -302,9 +350,10 @@ func (Rules) Add(old json.RawMessage, r snapstats.Round, p snapstats.Player) (js
 	if err != nil {
 		return nil, err
 	}
-	// MK's gstats sessions prove no profile (HostProfileID 0), so an unverified
-	// report may fill a profile but not change it (docs/games/mkarmps2/README.md#stats-rules).
-	verified := r.HostProfileID != 0 && int64(r.HostProfileID) == p.ProfileID
+	// Only the sender is proved, by aut_0 or a proved session; an unproved
+	// report may fill a profile but not change it (docs/games/mkarmps2/README.md#proofs).
+	sid, _ := sender(r)
+	verified := (r.Verified || r.HostProfileID != 0) && p.ProfileID == sid
 	if _, ok := profile(r); ok {
 		if page.ProfileSet && !verified {
 			return json.Marshal(page)

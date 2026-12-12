@@ -85,7 +85,7 @@ PostgreSQL and memory implementations and one migration:
 | Domain | Migration | Tables |
 | --- | --- | --- |
 | accounts | `0001_accounts.sql` | users, profiles, buddies, blocks, buddy requests, offline messages |
-| persist | `0002_persist.sql` | gstats persistent data, keyed data, game snapshots |
+| persist | `0002_persist.sql`, `0009_snapshot_challenge.sql` | gstats persistent data, keyed data, game snapshots (with their session challenge) |
 | cdkeys | `0003_cdkeys.sql` | CD keys, their profiles, per-game rules |
 | peerchat | `0004_peerchat.sql` | usermodes, chanprops, operators |
 | fesl | `0005_fesl.sql` | entitlements, object inventory |

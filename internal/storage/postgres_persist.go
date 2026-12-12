@@ -106,10 +106,10 @@ func (p *Postgres) ImportPersistValue(ctx context.Context, k PersistKey, v Persi
 	return err == nil && tag.RowsAffected() > 0, err
 }
 
-func (p *Postgres) CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip string) (int64, error) {
+func (p *Postgres) CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip, challenge string) (int64, error) {
 	var id int64
-	err := p.pool.QueryRow(ctx, `INSERT INTO game_snapshots (gameid, profileid, ip, created)
-		VALUES ($1, $2, $3, $4) RETURNING id`, gameID, profileID, ip, persistNow()).Scan(&id)
+	err := p.pool.QueryRow(ctx, `INSERT INTO game_snapshots (gameid, profileid, ip, challenge, created)
+		VALUES ($1, $2, $3, $4, $5) RETURNING id`, gameID, profileID, ip, challenge, persistNow()).Scan(&id)
 	return id, err
 }
 
@@ -129,12 +129,12 @@ func (p *Postgres) AppendGameSnapshot(ctx context.Context, id int64, u GameSnaps
 	return err
 }
 
-const persistSnapshotColumns = `id, gameid, profileid, ip, created, processed, updates`
+const persistSnapshotColumns = `id, gameid, profileid, ip, challenge, created, processed, updates`
 
 func persistScanSnapshot(row pgx.CollectableRow) (GameSnapshot, error) {
 	var s GameSnapshot
 	var updates []byte
-	if err := row.Scan(&s.ID, &s.GameID, &s.ProfileID, &s.IP, &s.Created, &s.Processed, &updates); err != nil {
+	if err := row.Scan(&s.ID, &s.GameID, &s.ProfileID, &s.IP, &s.Challenge, &s.Created, &s.Processed, &updates); err != nil {
 		return s, err
 	}
 	s.Created = s.Created.UTC()

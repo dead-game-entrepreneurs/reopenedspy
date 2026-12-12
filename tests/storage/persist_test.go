@@ -125,9 +125,9 @@ func TestGameSnapshots(t *testing.T) {
 	for name, s := range persistStores(t) {
 		t.Run(name, func(t *testing.T) {
 			ctx := context.Background()
-			id, err := s.CreateGameSnapshot(ctx, 7, 100, "192.0.2.10:6500")
+			id, err := s.CreateGameSnapshot(ctx, 7, 100, "192.0.2.10:6500", "challenge")
 			require.NoError(t, err)
-			other, err := s.CreateGameSnapshot(ctx, 8, 0, "198.51.100.4:6500")
+			other, err := s.CreateGameSnapshot(ctx, 8, 0, "198.51.100.4:6500", "")
 			require.NoError(t, err)
 			require.NotEqual(t, id, other)
 
@@ -142,6 +142,7 @@ func TestGameSnapshots(t *testing.T) {
 			require.Equal(t, 7, snap.GameID)
 			require.Equal(t, 100, snap.ProfileID)
 			require.Equal(t, "192.0.2.10:6500", snap.IP)
+			require.Equal(t, "challenge", snap.Challenge)
 			require.False(t, snap.Processed)
 			require.Len(t, snap.Updates, 2)
 			require.Equal(t, map[string]string{"map": "dm1"}, snap.Updates[0].Data)

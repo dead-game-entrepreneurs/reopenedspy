@@ -20,6 +20,11 @@ type Round struct {
 	Time    time.Time
 	Game    map[string]string
 	Players []Player
+	// Challenge is the gstats session challenge players' proofs are made
+	// with (empty for older snapshots); Verified is set when a Verifier
+	// accepted the round's proof.
+	Challenge string
+	Verified  bool
 }
 
 // Player is one player's keys of a round, with the "_<n>" suffix removed.
@@ -40,7 +45,8 @@ func ParseRound(s storage.GameSnapshot) (r Round, ok bool) {
 		return Round{}, false
 	}
 	last := s.Updates[len(s.Updates)-1]
-	r = Round{SnapshotID: s.ID, GameID: s.GameID, HostProfileID: s.ProfileID, Time: last.Created, Game: map[string]string{}}
+	r = Round{SnapshotID: s.ID, GameID: s.GameID, HostProfileID: s.ProfileID, Time: last.Created, Game: map[string]string{},
+		Challenge: s.Challenge}
 	if r.Time.IsZero() {
 		r.Time = s.Created
 	}

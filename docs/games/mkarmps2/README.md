@@ -74,19 +74,8 @@ game type:
 - **Only the sender's own report counts.** A report counts only if player 0
   is its sender (`pid_0` = `pi_0`). Aborted matches (`gab`), unknown game
   types and draws are marked processed and not counted.
-- **Who sent it.** When the gstats session proved a profile (`\authp\`; the
-  snapshot records only a proved one, never one `\getpid\` looked up),
-  player 0 and a profile snapshot's `pi` must be that profile. MK never proves one: all 36 production snapshots had host
-  profile 0 (observed). So reports are unverified, as for every snapstats
-  game. To limit what a forged report can change:
-  - A profile snapshot fills a page's profile once. After that only a
-    verified sender can change it. Players send one when they set up their
-    profile (observed: one per profile).
-  - A match report's names only fill an empty name.
-  - Forged results remain possible until `aut_0` is checked. `aut_0` is the
-    hex MD5 of a secret from the player's profile (offset `0x65`) followed by
-    the gstats challenge (`0x38d050`, format `%s%s`). Which secret, and which
-    challenge, is still a **candidate**.
+- **Who sent it.** Every report must carry its sender's proof (below). A
+  report whose proof fails is marked processed and not counted.
 - **Versus:** the player who won more rounds wins the match. A fatality
   (`ft` 1) adds to the winner's fatalities.
 - **Motor Kombat:** the single best place wins and everyone else loses; a
@@ -111,6 +100,60 @@ game type:
 
 Snapshots already stored when the processor first runs are applied by its
 sweep, oldest first.
+
+## Proofs
+
+**Client:** MK never proves a profile on its gstats connection. Its copy of
+the stats SDK has only three commands, decrypted from their `ProjectAphex`
+XOR: `\auth\` (game sign-in, `0x5e8e20`), `\newgame\` (`0x5e8dc0`) and
+`\updgame\` (`0x5e8de0`). `\authp\`, `\getpid\` and the persist commands
+are not in the game, so a host profile of 0 is normal (observed: all 36
+production snapshots).
+
+Instead, each snapshot proves its sender in `aut_0`, the SDK's
+`GenerateAuth(GetChallenge(game), password)`:
+
+- **The formula** (`0x38d050`): `aut_0` is the hex MD5 of the secret
+  followed by the challenge (`%s%s`).
+- **The secret** is the player's GameSpy password. It sits at profile offset
+  `0x65` (up to 9 characters, set by `0x368130`), and the account
+  constructor (`0x366ee0`) fills it with the password, beside the nick and
+  an email like `<nick>@midwaysportsnet.com`.
+- **The challenge** (`0x38d7f0`) is the one `\newgame\` derives from the
+  connection's session key (`0x38d870` -> `0x38e360`). That's the server's
+  `SessionChallenge(sesskey)`, the same value `\authp\` proofs use.
+
+The SDK computes this for the stats backend to check. OpenSpy never checked
+it (snapshots are stored as sent), and that is the only reason MK reports
+looked unverified.
+
+ReOpenedSpy checks it:
+- gstats stores each snapshot's session challenge (`challenge` column,
+  migration `0009`).
+- `Rules.Verify` (a snapstats `Verifier`) recomputes the proof with the
+  sender's stored password, using the same check as `\authp\` by profile
+  ID (`PersistProfileAuthChallenge`).
+  - The sender is a match report's player 0 or a profile snapshot's `pi`.
+  - The password comes from the encrypted copy kept with
+    `REOPENEDSPY_PASSWORD_KEY_FILE`, which MK accounts get when they are
+    created.
+- **Outcomes:**
+  - **Verified:** the report counts, and its sender may change their own
+    profile and name.
+  - **Rejected:** the proof is wrong or missing, or the sender's account has
+    no stored password. The report is marked processed, not counted, and
+    logged (`snapshot not counted`, reason `proof rejected`).
+  - **Unchecked:** snapshots stored before the challenge was kept have
+    nothing to check against. They count once, unverified.
+- **What a verified report proves:** only its sender. The opponent named in
+  a verified match report is updated as the report says, and the first
+  processed report of a match still decides it. Disagreeing reports are
+  limited to players cheating against themselves or each other.
+- **Unverified reports** (older snapshots, or with the check off) may fill a
+  profile but not change one, and only fill an empty name.
+
+`REOPENEDSPY_MKA_PROOFS=false` turns the check off; every report then counts
+unverified, as before.
 
 ## Stats site
 
@@ -231,5 +274,6 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   finished race reports them.
 - **Candidate:** what the six-field `page_type` 2 record is for.
 - **Candidate:** the PAL disc matches the US one.
-- **Candidate:** the profile secret (offset `0x65`) and challenge behind
-  `aut_0`, so match and profile reports can be verified.
+- **Read from client code, not yet seen verified:** a real console's
+  `aut_0` matches the password and session challenge (a new profile's first
+  snapshot is the quickest check).

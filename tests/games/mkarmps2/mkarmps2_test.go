@@ -2,6 +2,8 @@ package mkarmps2_test
 
 import (
 	"context"
+	"crypto/md5"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"net/http"
@@ -20,16 +22,46 @@ import (
 )
 
 type fixture struct {
-	store   *storage.Memory
-	proc    *snapstats.Processor
-	site    *mkarmps2.Site
-	a, b, c int64
-	now     time.Time
+	store     *storage.Memory
+	proc      *snapstats.Processor
+	site      *mkarmps2.Site
+	a, b, c   int64
+	now       time.Time
+	challenge string // the gstats session challenge new snapshots are sent under
+}
+
+// passwords checks proofs as the server does: hex MD5 of the profile's
+// password followed by the challenge (GenerateAuth).
+type passwords map[int64]string
+
+func (pw passwords) CheckProof(_ context.Context, pid int64, challenge, proof string) (bool, error) {
+	p, ok := pw[pid]
+	return ok && md5hex(p+challenge) == strings.ToLower(proof), nil
+}
+
+func md5hex(s string) string {
+	sum := md5.Sum([]byte(s))
+	return hex.EncodeToString(sum[:])
+}
+
+// pw is a synthetic player's password; profiles without one cannot be proved.
+func pw(pid int64) string { return "pw" + id(pid) }
+
+// sign adds aut_0 for the snapshot's sender, as the game does.
+func (f *fixture) sign(data map[string]string) {
+	if _, ok := data["aut_0"]; ok || f.challenge == "" {
+		return
+	}
+	sender := data["pid_0"]
+	if data["sst"] == "2" {
+		sender = data["pi"]
+	}
+	data["aut_0"] = md5hex("pw" + sender + f.challenge)
 }
 
 func setup(t *testing.T) *fixture {
 	ctx := context.Background()
-	f := &fixture{store: storage.NewMemory(), now: time.Date(2026, 12, 12, 1, 2, 3, 0, time.UTC)}
+	f := &fixture{store: storage.NewMemory(), now: time.Date(2026, 12, 12, 1, 2, 3, 0, time.UTC), challenge: "ghijk"}
 	for i, p := range []*int64{&f.a, &f.b, &f.c} {
 		u, err := f.store.CreateUser(ctx, storage.User{Email: "synth-" + strconv.Itoa(i) + "@mail", PasswordMD5: "aa"})
 		require.NoError(t, err)
@@ -37,8 +69,9 @@ func setup(t *testing.T) *fixture {
 		require.NoError(t, err)
 		*p = pr.ID
 	}
+	known := passwords{f.a: pw(f.a), f.b: pw(f.b), f.c: pw(f.c)}
 	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store, Persist: f.store},
-		snapstats.Options{Rulesets: mkarmps2.Rulesets(), Now: func() time.Time { return f.now }})
+		snapstats.Options{Rulesets: mkarmps2.Rulesets(known), Now: func() time.Time { return f.now }})
 	f.site = mkarmps2.NewSite(nil, f.store, func() time.Time { return f.now })
 	return f
 }
@@ -51,7 +84,7 @@ func (f *fixture) report(t *testing.T, game int, ugi string, me, them int64, myR
 	t.Helper()
 	d := map[string]string{
 		"sst": "1", "gty": "0", "gvr": "84", "ugi": ugi, "gab": "0", "dsc": "0", "dct": "0", "dto": "1", "vio": "0",
-		"pro": id(me), "pid_0": id(me), "aut_0": "0123456789abcdef0123456789abcdef", "player_0": "P" + id(me), "player_1": "P" + id(them),
+		"pro": id(me), "pid_0": id(me), "player_0": "P" + id(me), "player_1": "P" + id(them),
 		"pi_0": id(me), "pi_1": id(them), "pn_0": "P" + id(me), "pn_1": "P" + id(them), "pc_0": "TOWN", "pc_1": "CITY",
 		"ps_0": "AA", "ps_1": "BB", "ch_0": "9", "ch_1": "48", "ft_0": "1", "ft_1": "1", "ctime_0": "0", "ctime_1": "0",
 	}
@@ -72,7 +105,8 @@ func (f *fixture) report(t *testing.T, game int, ugi string, me, them int64, myR
 func (f *fixture) snapshot(t *testing.T, game int, data map[string]string) int64 {
 	t.Helper()
 	ctx := context.Background()
-	sid, err := f.store.CreateGameSnapshot(ctx, game, 0, "192.0.2.30:6500")
+	f.sign(data)
+	sid, err := f.store.CreateGameSnapshot(ctx, game, 0, "192.0.2.30:6500", f.challenge)
 	require.NoError(t, err)
 	require.NoError(t, f.store.AppendGameSnapshot(ctx, sid, storage.GameSnapshotUpdate{GameID: game, Data: data, Completed: true}))
 	require.NoError(t, f.proc.ProcessSnapshot(ctx, sid))
@@ -164,7 +198,7 @@ func TestMotorKombat(t *testing.T) {
 func TestProfileSnapshot(t *testing.T) {
 	f := setup(t)
 	f.snapshot(t, mkarmps2.GameID, map[string]string{"sst": "2", "gvr": "84", "pi": id(f.a), "pn": "SCORPION", "pc": "OUTWORLD",
-		"ps": "NY", "pdm": "2", "pdd": "7", "pdy": "1990", "dui": "00", "aut_0": "x", "player_0": "SCORPION"})
+		"ps": "NY", "pdm": "2", "pdd": "7", "pdy": "1990", "dui": "00", "player_0": "SCORPION"})
 	p := f.page(t, mkarmps2.GameID, f.a)
 	require.Equal(t, "SCORPION", p.Name)
 	require.Equal(t, "OUTWORLD", p.City)
@@ -242,7 +276,7 @@ func TestPlayerStats(t *testing.T) {
 	require.Equal(t, "1", own[0].attr("page_type"))
 	rows := own[0].all("ENTRY")
 	require.Len(t, rows, 1, "the player's own ranking row")
-	require.Equal(t, []string{"1", "SCORPION", "2", "1", "L 1", "0"}, // the profile's name; reports only fill an empty one
+	require.Equal(t, []string{"1", "P" + id(f.a), "2", "1", "L 1", "0"}, // a's own proved report may rename a
 		[]string{rows[0].attr("column_1"), rows[0].attr("column_2"), rows[0].attr("column_3"), rows[0].attr("column_4"), rows[0].attr("column_5"), rows[0].attr("column_6")})
 	require.Empty(t, own[1].all("ENTRY"))
 
@@ -438,4 +472,57 @@ func TestClipKeepsUTF8(t *testing.T) {
 			return json.Marshal(mkarmps2.Page{})
 		}))
 	}
+}
+
+func TestProofs(t *testing.T) {
+	f := setup(t)
+	signedBy := func(pid int64) string { return md5hex(pw(pid) + f.challenge) }
+
+	f.report(t, mkarmps2.GameID, "40", f.a, f.b, "110", "000", map[string]string{"aut_0": signedBy(f.b)})
+	f.report(t, mkarmps2.GameID, "41", f.a, f.b, "110", "000", map[string]string{"aut_0": " "})
+	f.report(t, mkarmps2.GameID, "42", f.a, f.b, "110", "000", map[string]string{"aut_0": strings.ToUpper(md5hex("wrong" + f.challenge))})
+	require.Zero(t, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Games(), "a's report signed by b, unsigned, or with the wrong password")
+
+	f.report(t, mkarmps2.GameID, "43", f.a, f.b, "110", "000", map[string]string{"aut_0": strings.ToUpper(signedBy(f.a))})
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Losses, "a's own proof, in any case, counts for both")
+
+	// A profile without a stored password cannot be proved.
+	u, err := f.store.CreateUser(context.Background(), storage.User{Email: "synth-x@mail", PasswordMD5: "aa"})
+	require.NoError(t, err)
+	stranger, err := f.store.CreateProfile(context.Background(), storage.Profile{UserID: u.ID, Nick: "STRANGER", NamespaceID: 1})
+	require.NoError(t, err)
+	f.report(t, mkarmps2.GameID, "44", stranger.ID, f.b, "110", "000", nil)
+	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Games())
+
+	// A proved profile snapshot changes an established profile; a forged one cannot.
+	prof := func(city string, extra map[string]string) map[string]string {
+		d := map[string]string{"sst": "2", "pi": id(f.c), "pn": "P" + id(f.c), "pc": city, "ps": "NY", "pdm": "1", "pdd": "2", "pdy": "1990"}
+		for k, v := range extra {
+			d[k] = v
+		}
+		return d
+	}
+	f.snapshot(t, mkarmps2.GameID, prof("FIRST", nil))
+	f.snapshot(t, mkarmps2.GameID, prof("FORGED", map[string]string{"aut_0": signedBy(f.a)}))
+	require.Equal(t, "FIRST", f.page(t, mkarmps2.GameID, f.c).City)
+	f.snapshot(t, mkarmps2.GameID, prof("MOVED", nil))
+	require.Equal(t, "MOVED", f.page(t, mkarmps2.GameID, f.c).City, "the owner's proved snapshot")
+
+	// Snapshots stored before challenges were kept count, unverified.
+	f.challenge = ""
+	f.report(t, mkarmps2.GameID, "45", f.a, f.b, "110", "000", map[string]string{"aut_0": "0123"})
+	require.Equal(t, 2, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Losses)
+	f.snapshot(t, mkarmps2.GameID, prof("LEGACY", nil))
+	require.Equal(t, "MOVED", f.page(t, mkarmps2.GameID, f.c).City, "an unverified snapshot cannot change a set profile")
+}
+
+func TestProofsOff(t *testing.T) {
+	r := round(time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), 0, 1, 2, "110", "000")
+	r.Challenge = "ghijk"
+	v, err := (mkarmps2.Rules{}).Verify(context.Background(), r)
+	require.NoError(t, err)
+	require.Equal(t, snapstats.Unchecked, v, "no checker (REOPENEDSPY_MKA_PROOFS=false): unverified, counted")
+	v, err = (mkarmps2.Rules{Proofs: passwords{}}).Verify(context.Background(), r)
+	require.NoError(t, err)
+	require.Equal(t, snapstats.Rejected, v)
 }

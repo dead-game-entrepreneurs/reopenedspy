@@ -60,7 +60,7 @@ func setup(t *testing.T) *fixture {
 // snapshot stores a snapshot of game with one update (gstats KeyMap output).
 func (f *fixture) snapshot(t *testing.T, game int, data map[string]string, done bool) int64 {
 	ctx := context.Background()
-	id, err := f.store.CreateGameSnapshot(ctx, game, int(f.a), "192.0.2.10:3658")
+	id, err := f.store.CreateGameSnapshot(ctx, game, int(f.a), "192.0.2.10:3658", "")
 	require.NoError(t, err)
 	require.NoError(t, f.store.AppendGameSnapshot(ctx, id, storage.GameSnapshotUpdate{ProfileID: int(f.a), GameID: game, Data: data, Completed: done}))
 	return id

@@ -378,6 +378,7 @@ func TestGameSnapshots(t *testing.T) {
 	snap := <-h.proc
 	require.Equal(t, gameID, snap.GameID)
 	require.Equal(t, 100, snap.ProfileID)
+	require.Equal(t, proto.SessionChallenge(c.sesskey), snap.Challenge, "the challenge the SDK's GetChallenge gives the game")
 	require.Equal(t, "127.0.0.1", net.ParseIP(hostOf(snap.IP)).String())
 	require.Len(t, snap.Updates, 2)
 	require.Equal(t, map[string]string{"map": "dm1"}, snap.Updates[0].Data)

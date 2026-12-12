@@ -102,7 +102,7 @@ func setup(t *testing.T, rules snapstats.Ruleset) *fixture {
 
 func (f *fixture) snapshot(t *testing.T, data map[string]string, done bool) int64 {
 	ctx := context.Background()
-	id, err := f.store.CreateGameSnapshot(ctx, gameID, int(f.a), "192.0.2.20:6500")
+	id, err := f.store.CreateGameSnapshot(ctx, gameID, int(f.a), "192.0.2.20:6500", "")
 	require.NoError(t, err)
 	require.NoError(t, f.store.AppendGameSnapshot(ctx, id, storage.GameSnapshotUpdate{GameID: gameID, Data: data, Completed: done}))
 	return id

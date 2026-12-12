@@ -426,7 +426,11 @@ func (p *process) wireSnapStats(w *wiring) {
 		maps.Copy(rules, blkhwkdnps2.Rulesets())
 	}
 	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
-		maps.Copy(rules, mkarmps2.Rulesets())
+		var proofs mkarmps2.ProofChecker
+		if w.set.boolean("REOPENEDSPY_MKA_PROOFS", true) {
+			proofs = mkaProofs{w.accounts}
+		}
+		maps.Copy(rules, mkarmps2.Rulesets(proofs))
 	}
 	if len(rules) == 0 {
 		return

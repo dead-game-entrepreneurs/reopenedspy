@@ -188,8 +188,10 @@ func (p *Processor) Run(ctx context.Context) error {
 			return ctx.Err()
 		case s := <-p.queue:
 			// Older snapshots of the game (a retry, an overflow) go first, so
-			// results are applied in the order they were played.
-			p.drain(ctx, s.gameID)
+			// results apply in play order; while one fails, newer ones wait too.
+			if !p.drain(ctx, s.gameID) {
+				goto wait
+			}
 			if err := p.ProcessSnapshot(ctx, s.id); err != nil && ctx.Err() == nil {
 				p.log.Error("snapshot processing failed", "snapshot", s.id, "err", err.Error())
 			}
@@ -212,17 +214,22 @@ func (p *Processor) ProcessSnapshot(ctx context.Context, id int64) error {
 }
 
 // drain applies a game's backlog oldest first, batch after batch, until a
-// batch makes no more progress (only young unfinished snapshots remain).
-func (p *Processor) drain(ctx context.Context, gameID int) {
+// batch makes no more progress (only young unfinished snapshots remain). It
+// reports false when a snapshot failed and stays ahead of newer ones.
+func (p *Processor) drain(ctx context.Context, gameID int) bool {
 	for ctx.Err() == nil {
 		_, handled, err := p.pending(ctx, gameID)
-		if err != nil && ctx.Err() == nil {
-			p.log.Error("snapshot processing failed", "game_id", gameID, "err", err.Error())
+		if err != nil {
+			if ctx.Err() == nil {
+				p.log.Error("snapshot processing failed", "game_id", gameID, "err", err.Error())
+			}
+			return false
 		}
-		if err != nil || handled < p.opts.Batch {
-			return
+		if handled < p.opts.Batch {
+			return true
 		}
 	}
+	return false
 }
 
 // ProcessPending handles one batch of a game's unprocessed snapshots and

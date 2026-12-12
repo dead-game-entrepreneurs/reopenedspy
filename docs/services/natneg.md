@@ -168,7 +168,7 @@ session first sends CONNECTs; the session's `signal` is logged.
 | Signal | Failure evidence | Status |
 | --- | --- | --- |
 | `report-failure` | A REPORT with result 3 for a cookie that got direct endpoints in the last 10 min | Candidate. The REPORT layout is read from upstream `structs.h`, but upstream only logs the result and never says what it means. Value 3 is `nr_pingtimeout` if the SDK sends its `NegotiateResult` enum (success 0); if it sends 1/0 for success/failure, 3 never occurs and the signal never fires. No false positive under either reading |
-| `retry` | The same pair negotiates again within 10 min of an earlier handoff | Candidate: a failed join is typically retried by the player. A game that negotiates twice by design gets its second negotiation relayed, which costs bandwidth but still connects |
+| `retry` | The same pair negotiates again within 10 min of an earlier handoff, unless a game report proved it connected (below) | Candidate: a failed join is typically retried by the player. A game that negotiates twice by design gets its second negotiation relayed, which costs bandwidth but still connects |
 | `symmetric-nat` | Direct predicted to fail: both clients map each destination to a new port, or one does and the other's filtering is port-restricted or unknown (below) | Mapping: upstream's symmetric verdict, or (candidate) NN1/NN2/NN3 INITs from one client reaching two different server sockets from different source ports; needs natneg1/2 on different addresses. Prediction: candidate, from the client behavior below |
 
 **Prediction.** A client whose NAT maps each destination to a new port
@@ -216,10 +216,25 @@ code `0x284c8`-`0x295f8`, read from client code):
 - No REPORT is sent, so `report-failure` never fires for it; `retry` and the
   prediction are its signals.
 
-Success signal: the pair's memory expires 10 min after its last handoff or
-failure report (`AdaptiveMemory`); nothing else clears it. A
-working-direct and a blocked-direct case are covered by
-`TestAdaptiveRelaysARetry` and `TestAdaptiveRelaysSymmetricMapping`.
+**Success signal.** A game report proves a direct introduction worked:
+- **What counts:** a completed gstats snapshot from one of the pair's
+  addresses, for the same game, within 10 min of that pair's direct
+  introduction (`MatchReported`, fed by gstats).
+- **Effect:** the pair is marked connected for 10 min. Its next
+  negotiations are direct, with no `retry` or `symmetric-nat` relay, and an
+  earlier failure report is cleared.
+- **Why:** players who desync re-match within minutes, and a desync is not
+  a failed connection. Relaying it only adds a hop.
+  - **Observed** on 2026-12-12: Mortal Kombat: Armageddon between a US
+    emulator and a console in Chile connected directly, desynced about a
+    minute into the fight, and every re-match was relayed and desynced the
+    same way.
+- **Otherwise:** the pair's memory expires 10 min after its last handoff
+  or failure report (`AdaptiveMemory`).
+
+Tests: a working-direct and a blocked-direct case
+(`TestAdaptiveRelaysARetry`, `TestAdaptiveRelaysSymmetricMapping`), and a
+reported game keeping a pair direct (`TestAdaptiveDesyncStaysDirect`).
 
 **Observed** on 2026-12-11, Black Hawk Down (PS2, `SLUS_211.24`) in two
 PCSX2 instances (Sockets network mode) on one LAN, against a local

@@ -306,3 +306,18 @@ func (s *Service) Report(r *stats.Report) {
 func (s *Service) Sessions() int { return len(s.sessions) }
 
 func pairID(cookie uint32) string { return fmt.Sprintf("natneg:%d", cookie) }
+
+// MatchReported tells adaptive mode that the player at ip reported a finished
+// (or dropped) game of game: every pair it was recently introduced to directly
+// connected, so its next negotiation stays direct instead of counting as a
+// retry. It takes the runtime lock; callers must not hold it.
+func (s *Service) MatchReported(ip netip.Addr, game string) {
+	if s.opts.Mode != relay.ModeAdaptive || !ip.IsValid() {
+		return
+	}
+	s.rt.Mu.Lock()
+	defer s.rt.Mu.Unlock()
+	for _, key := range s.adaptive.played(s.rt.Now(), ip.Unmap(), game) {
+		s.log.Info("natneg pair connected", "ip", ip.String(), "game", game, "pair", key[0].String()+","+key[1].String())
+	}
+}

@@ -31,7 +31,7 @@ default.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `REOPENEDSPY_SB_PREFER_NATNEG` | `true` | List servers that report `natneg=1` for NAT negotiation even when probed reachable ([sb.md](services/sb.md#reachability)); `false` is upstream's behavior |
+| `REOPENEDSPY_SB_PREFER_NATNEG` | `true` when natneg is enabled here, else `false` | List servers that report `natneg=1` for NAT negotiation even when probed reachable ([sb.md](services/sb.md#reachability)); `false` is upstream's behavior |
 | `REOPENEDSPY_QR_PROBER_IP` | `REOPENEDSPY_NATNEG_SECOND_IP`, else `REOPENEDSPY_BIND_IP` | Address the QR prober sends from; must differ from the master's ([qr.md](services/qr.md#prober)) |
 | `REOPENEDSPY_QR_EXPIRE_SCAN`, `REOPENEDSPY_QR_EXPIRE_IDLE`, `REOPENEDSPY_QR_TTL` | `60s`, `420s`, `600s` | How often idle servers are checked, when one is delisted, when it is forgotten |
 | `REOPENEDSPY_SB_PUSH_KEYS` | `false` | Send the catalog's default keys after the first list (upstream never did) |

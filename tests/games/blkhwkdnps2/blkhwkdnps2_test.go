@@ -156,6 +156,30 @@ func TestRankSlot(t *testing.T) {
 	require.ErrorIs(t, err, storage.ErrNotFound)
 }
 
+func TestSyncSavesMigratedMedalsOnce(t *testing.T) {
+	ctx := context.Background()
+	f := setup(t)
+	id := f.snapshot(t, blkhwkdnps2.TeamSabreGameID, f.round(), true)
+	require.NoError(t, f.processor.ProcessSnapshot(ctx, id))
+	// A page from before medals: the same totals, none awarded.
+	old := f.totals(t, blkhwkdnps2.TeamSabreGameID, f.a)
+	old.Medals = nil
+	require.NoError(t, f.store.UpdatePlayerProgress(ctx, blkhwkdnps2.TeamSabreGameID, f.a, blkhwkdnps2.PageKey, func(json.RawMessage) (json.RawMessage, error) {
+		return json.Marshal(old)
+	}))
+
+	require.NoError(t, f.processor.SyncPersist(ctx, blkhwkdnps2.TeamSabreGameID))
+	ib := f.totals(t, blkhwkdnps2.TeamSabreGameID, f.a).Medals["ib"]
+	require.NotNil(t, ib, "saved to the page")
+	require.Equal(t, f.afterHours.Unix(), ib.Time)
+	slot := f.rankSlot(t, blkhwkdnps2.TeamSabreGameID, f.a)
+
+	f.afterHours = f.afterHours.Add(time.Hour)
+	require.NoError(t, f.processor.SyncPersist(ctx, blkhwkdnps2.TeamSabreGameID))
+	require.Equal(t, ib.Time, f.totals(t, blkhwkdnps2.TeamSabreGameID, f.a).Medals["ib"].Time, "a restart keeps the award date")
+	require.Equal(t, slot, f.rankSlot(t, blkhwkdnps2.TeamSabreGameID, f.a))
+}
+
 // parseSlot reads the rank slot as the client's parser (0x38a160) does:
 // strstr for the key, then strtol past it; medal counts search "<key>\\"
 // and skip just that, the others skip one byte more.

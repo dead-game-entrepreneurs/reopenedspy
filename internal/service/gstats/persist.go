@@ -63,6 +63,12 @@ func (g *Service) getpd(ctx context.Context, s *service.Session, p *peer, m kv.M
 			if !allKeys {
 				return nil
 			}
+			// A blob older than mod is unchanged, not missing: no keyed fallback.
+			if !since.IsZero() {
+				if _, err := g.deps.Store.PersistData(ctx, key, time.Time{}); !errors.Is(err, storage.ErrNotFound) {
+					return err
+				}
+			}
 			values, err := g.deps.Store.PersistValues(ctx, key, nil, since)
 			data, modified = keyedData(values, nil)
 			return err

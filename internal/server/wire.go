@@ -178,8 +178,9 @@ func (p *process) wireMaster(w *wiring) error {
 		}
 	}
 	if cfg.Enabled[app.ServiceSB] {
+		// Listing for negotiation needs a negotiator: on by default only with natneg here.
 		s := sb.New(rt, reg, sb.Deps{Messages: q}, sb.Options{PushKeys: w.set.boolean("REOPENEDSPY_SB_PUSH_KEYS", false),
-			PreferNatNeg: w.set.boolean("REOPENEDSPY_SB_PREFER_NATNEG", true)})
+			PreferNatNeg: w.set.boolean("REOPENEDSPY_SB_PREFER_NATNEG", cfg.Enabled[app.ServiceNatNeg])})
 		if err := p.serveTCP(rt, s.V1(), cfg.PortOf["REOPENEDSPY_SB_V1_PORT"]); err != nil {
 			return err
 		}

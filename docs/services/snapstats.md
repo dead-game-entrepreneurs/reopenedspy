@@ -27,8 +27,16 @@ host ──\updgame\ done──▶ gstats ──push──▶ snapstats.Processo
   6 hours (`Options.Abandon`) and then marked processed without being
   applied. Games call `NewGame` at every round start but send the final
   update only for rounds that count, so these are normal.
-- **Startup.** `Run` first rewrites every page's persist slots, so a rule
-  change (a merit formula, a medal) reaches players without new rounds.
+- **Startup.** `Run` first brings every page up to the current rules
+  (`Ruleset.Refresh`: a medal added since is awarded, dated then, and saved)
+  and rewrites its persist slots, so a rule change (a merit formula, a medal)
+  reaches players without new rounds. A game whose rewrite fails (the
+  database is down) is retried at every sweep.
+- **Retries never count a round twice.** Each page (a JSON object) keeps the
+  last 32 snapshot IDs added to it under `snapstats_applied`, written in the
+  same update as the totals. A snapshot retried after a later step failed
+  (another player's page, a persist slot, marking it processed) skips the
+  pages it already reached and only rewrites their slots.
 
 ## Rounds
 
@@ -53,14 +61,17 @@ type Ruleset interface {
 	PageKey() string                                          // player progress page of the totals
 	Accept(r Round) bool                                      // whether a round counts
 	Add(old json.RawMessage, r Round, p Player) (json.RawMessage, error)
+	Refresh(page json.RawMessage, now time.Time) (json.RawMessage, error) // current rules; nil when unchanged
 	Persist(page json.RawMessage) ([]Slot, error)             // server-written persist slots
 }
 ```
 
-- Totals are JSON in the `sake` player progress table, keyed by game, profile
-  and `PageKey`. A game's web page reads them back with
+- Totals are a JSON object in the `sake` player progress table, keyed by
+  game, profile and `PageKey`; the key `snapstats_applied` is the processor's. A game's web page reads them back with
   `PlayerProgressPages`.
-- `Persist` slots are written with `storage.Persist.SetPersistData` for the
+- `Persist` derives slots from the page alone (no clock), so rewriting them
+  is repeatable; anything dated belongs in the page, through `Add` or
+  `Refresh`. Slots are written with `storage.Persist.SetPersistData` for the
   page's profile and game, typically public read-only (type 2), which clients
   read with `\getpd\`.
 - Rules decide what a round means. Keep formulas that are not in the client
@@ -86,16 +97,17 @@ Stella stats site.
 
 ## Logging
 
-Info: `game snapshot applied` (snapshot, gameid, host_profileid, players).
+Info: `game snapshot applied` (snapshot, game_id, host_profile_id, players).
 Debug: `player stats added`, `snapshot player has no profile`,
 `snapshot not counted`, `unfinished snapshot dropped`, `persist slots
-synced`, `snapshot queue full; left for the sweep`. Warn: processing and
-persist sync failures. Snapshot contents are not logged.
+synced` (profiles, refreshed), `snapshot queue full; left for the sweep`.
+Error: processing and persist sync failures. Snapshot contents are not logged.
 
 ## Not done
 
 - Applying a round is not one transaction: a storage failure partway leaves
-  the players already added. The snapshot stays unprocessed and the retry
-  adds them again.
+  the players already added and the snapshot unprocessed. The retry finishes
+  it without adding anyone twice (above), as long as fewer than 32 other
+  snapshots reached those pages in between.
 - The `auth_<n>` proofs hosts send with each player are not checked, so a
   modified host could report rounds for any profile.

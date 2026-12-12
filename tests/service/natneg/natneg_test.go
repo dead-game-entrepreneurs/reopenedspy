@@ -35,8 +35,10 @@ type config struct {
 	relayPorts int
 	probes     bool
 	secondMain bool
-	skipERT    bool
-	edit       func(*natneg.Options)
+	// sharedIPProbe takes natneg2 on the IP probe socket, as production does.
+	sharedIPProbe bool
+	skipERT       bool
+	edit          func(*natneg.Options)
 }
 
 func addrOf(c *net.UDPConn) netip.AddrPort { return c.LocalAddr().(*net.UDPAddr).AddrPort() }
@@ -90,7 +92,9 @@ func start(t *testing.T, cfg config) *server {
 	main := listen(t, "127.0.0.1")
 	s.main = addrOf(main)
 	s.serve(t, main)
-	if cfg.secondMain {
+	if cfg.sharedIPProbe {
+		s.main2 = addrOf(opts.IPProbe)
+	} else if cfg.secondMain {
 		main2 := listen(t, "127.0.0.9")
 		s.main2 = addrOf(main2)
 		s.serve(t, main2)
@@ -420,6 +424,18 @@ func TestAdaptivePredictsFromFiltering(t *testing.T) {
 
 	c := newClient(t, nattest.New(t, "127.0.0.5", nattest.Symmetric, nattest.PortDependent), 0, 61)
 	d := newClient(t, nattest.New(t, "127.0.0.6", nattest.EndpointIndependent, nattest.PortDependent), 1, 61)
+	cc, cd := negotiateTogether(t, s, c, d)
+	require.True(t, s.isRelay(cc.Connect.Remote), "predicted to fail: relayed in the first CONNECT")
+	require.True(t, pings(c, d, cc, cd))
+}
+
+// TestAdaptiveSharedIPProbe: with natneg2 on the IP probe socket (production),
+// a port-restricted client answers that probe from a contacted endpoint, which
+// must not read as open filtering.
+func TestAdaptiveSharedIPProbe(t *testing.T) {
+	s := start(t, config{mode: relay.ModeAdaptive, probes: true, sharedIPProbe: true})
+	c := newClient(t, nattest.New(t, "127.0.0.5", nattest.Symmetric, nattest.PortDependent), 0, 62)
+	d := newClient(t, nattest.New(t, "127.0.0.6", nattest.EndpointIndependent, nattest.PortDependent), 1, 62)
 	cc, cd := negotiateTogether(t, s, c, d)
 	require.True(t, s.isRelay(cc.Connect.Remote), "predicted to fail: relayed in the first CONNECT")
 	require.True(t, pings(c, d, cc, cd))

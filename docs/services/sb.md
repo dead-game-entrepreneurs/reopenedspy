@@ -118,7 +118,9 @@ Flag 1 tells the client it may query and join the server directly; without
 it, a server reporting `natneg` = 1 gets flag 4 and the client negotiates
 through [natneg](natneg.md). Upstream set flag 1 whenever the [QR
 prober](qr.md#prober) got a reply. **ReOpenedSpy deviates**: with
-`Options.PreferNatNeg` (`REOPENEDSPY_SB_PREFER_NATNEG`, default on) a server
+`Options.PreferNatNeg` (`REOPENEDSPY_SB_PREFER_NATNEG`, default on when the
+natneg service runs in the same process, since a listing for negotiation
+needs a negotiator; set it for a natneg instance elsewhere) a server
 reporting `natneg` = 1 never gets flag 1, so every pair of a game that can
 negotiate does, and natneg chooses the direct path or the
 [relay](relay.md) for them. Servers without `natneg` keep upstream's

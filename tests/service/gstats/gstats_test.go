@@ -274,6 +274,17 @@ func TestPersistData(t *testing.T) {
 	c.send("\\getpd\\\\pid\\100\\ptype\\3\\dindex\\0\\keys\\\\lid\\14")
 	require.Equal(t, "\x01name\x01Ana\x01rank\x017", c.recv().Value("data"), "an empty key list reads every key")
 
+	// Keyed values written after the blob in the same slot: an empty key list
+	// with mod after the blob reads the blob as unchanged, not the keyed values.
+	time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second)))
+	c.send(`\setpd\\pid\100\ptype\1\dindex\2\kv\1\lid\30\length\` + strconv.Itoa(len(kvs)) + `\data\` + kvs)
+	later := c.recv().Value("mod")
+	require.Greater(t, later, mod)
+	c.send(`\getpd\\pid\100\ptype\1\dindex\2\keys\\lid\31\mod\` + later)
+	m = c.recv()
+	require.Equal(t, "31", m.Value("lid"))
+	require.Equal(t, "0", m.Value("length"), "the blob is unchanged since mod")
+
 	// Read-only types cannot be set; unknown profiles fail the read.
 	c.send(`\getpd\\pid\777\ptype\3\dindex\0\lid\15`)
 	require.Equal(t, "0", c.recv().Value("getpdr"))

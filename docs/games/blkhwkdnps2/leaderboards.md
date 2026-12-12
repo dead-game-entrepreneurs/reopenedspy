@@ -371,9 +371,9 @@ points) is above the client's 3; the client's table is used.
 ## Not done
 
 - Team Sabre's renegade and bomb columns: its snapshots carry no such keys.
-- A rank slot written at startup for totals from before medals were kept
-  stamps newly reached medals with the startup time until the player's next
-  round records them.
+- Medals for totals from before medals were kept are awarded at the first
+  startup that sees them (`Rules.Refresh`), dated then, not when they were
+  earned.
 
 ## Retail tests
 

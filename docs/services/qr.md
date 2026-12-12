@@ -105,9 +105,14 @@ the master's address therefore gets through, and the server is listed as
 directly reachable. Clients then query it cold, skip NAT negotiation, and
 cannot join. ReOpenedSpy binds the prober to `REOPENEDSPY_QR_PROBER_IP` (default
 `REOPENEDSPY_NATNEG_SECOND_IP`, else the bind address), and warns at startup
-when that is the master's address. With a single address, set
-`REOPENEDSPY_QR_PROBER_PORT=0`: every server is then listed for NAT
-negotiation, which games that support it complete directly, without a relay.
+when that is the master's address. With a single address, games that
+negotiate are still listed correctly: server browsing never lists a server
+reporting `natneg` = 1 as directly reachable
+([`REOPENEDSPY_SB_PREFER_NATNEG`](sb.md#reachability), default on with
+natneg), so its clients negotiate and connect directly without a relay. Keep
+the prober on for games without NAT negotiation (Dead Heat 2005, MOH Pacific
+Assault): a probed reply is the only way their servers are listed as
+joinable. `REOPENEDSPY_QR_PROBER_PORT=0` turns it off for every game.
 
 Observed in a local test on 2026-12-11: Black Hawk Down (PS2) hosted in
 PCSX2's Sockets network mode, which puts the PS2 behind PCSX2's own

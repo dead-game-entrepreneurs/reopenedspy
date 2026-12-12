@@ -94,8 +94,10 @@ func (m MedalRule) level(t *Totals) int {
 	return n
 }
 
-// award raises medals t now reaches, stamped with when.
-func (t *Totals) award(when time.Time) {
+// award raises medals t now reaches, stamped with when, and reports
+// whether any was raised.
+func (t *Totals) award(when time.Time) bool {
+	raised := false
 	for _, m := range Medals {
 		lvl := m.level(t)
 		cur := t.Medals[m.Key]
@@ -106,7 +108,9 @@ func (t *Totals) award(when time.Time) {
 			t.Medals = map[string]*Medal{}
 		}
 		t.Medals[m.Key] = &Medal{Level: lvl, Time: when.Unix()}
+		raised = true
 	}
+	return raised
 }
 
 // RankSlotData is the rank slot's text: \key\value pairs read by strstr and
@@ -166,12 +170,24 @@ func (Rules) Add(old json.RawMessage, r snapstats.Round, p snapstats.Player) (js
 	return json.Marshal(t)
 }
 
+// Refresh awards medals a stored page reaches but never got (a page from
+// before medals, or a lowered threshold), dated now; nil when none.
+func (Rules) Refresh(page json.RawMessage, now time.Time) (json.RawMessage, error) {
+	var t Totals
+	if err := json.Unmarshal(page, &t); err != nil {
+		return nil, err
+	}
+	if !t.award(now) {
+		return nil, nil
+	}
+	return json.Marshal(t)
+}
+
 // Persist is the rank slot.
 func (Rules) Persist(page json.RawMessage) ([]snapstats.Slot, error) {
 	var t Totals
 	if err := json.Unmarshal(page, &t); err != nil {
 		return nil, err
 	}
-	t.award(time.Now())
 	return []snapstats.Slot{{Type: RankSlot.Type, Index: RankSlot.Index, Data: t.RankSlotData()}}, nil
 }

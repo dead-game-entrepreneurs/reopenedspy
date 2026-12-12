@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"maps"
+	"net/netip"
 	"strings"
 
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/catalog"
@@ -12,6 +13,7 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/fesl"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/gp"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/gstats"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/natneg"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/peerchat"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/registry"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/utmaster"
@@ -327,4 +329,29 @@ func (m mkaProofs) CheckProof(ctx context.Context, profileID int64, challenge, p
 		return false, nil
 	}
 	return err == nil, err
+}
+
+// snapshotProcessors hands each completed snapshot to every processor.
+type snapshotProcessors []gstats.SnapshotProcessor
+
+func (ps snapshotProcessors) SnapshotCompleted(ctx context.Context, s storage.GameSnapshot) {
+	for _, p := range ps {
+		p.SnapshotCompleted(ctx, s)
+	}
+}
+
+// matchReports tells NAT negotiation that a snapshot's sender played a game,
+// so its direct introductions worked (natneg.Service.MatchReported).
+type matchReports struct {
+	nn      *natneg.Service
+	catalog *catalog.Catalog
+}
+
+func (m matchReports) SnapshotCompleted(_ context.Context, s storage.GameSnapshot) {
+	g, ok := m.catalog.ByID(s.GameID)
+	addr, err := netip.ParseAddrPort(s.IP)
+	if !ok || err != nil {
+		return
+	}
+	m.nn.MatchReported(addr.Addr(), g.Name)
 }

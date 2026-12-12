@@ -87,7 +87,10 @@ when a pair cannot connect, as in their other revival servers. That is
 - The `retry` signal for everything the prediction cannot see (two players
   behind one carrier-grade address, a NAT type it misread): the next
   negotiation of the pair within 10 min is relayed. That costs the players
-  one failed attempt, about 14 s for Black Hawk Down.
+  one failed attempt, about 14 s for Black Hawk Down. A pair whose game
+  reported a match after a direct introduction is known to connect and is
+  not relayed for a retry, so a desync does not move players onto the relay
+  ([success signal](natneg.md#adaptive-signals)).
 - [`REOPENEDSPY_SB_PREFER_NATNEG`](sb.md#reachability), so games that can
   negotiate always do.
 

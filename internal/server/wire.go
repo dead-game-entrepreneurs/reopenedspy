@@ -56,6 +56,8 @@ type wiring struct {
 	registry *registry.Registry
 	// snapstats is the snapshot stats processor, nil when no game uses it.
 	snapstats *snapstats.Processor
+	// natneg is the NAT negotiation service, nil when it does not run here.
+	natneg *natneg.Service
 }
 
 // wire builds the enabled services' runtimes and binds their listeners, in
@@ -253,6 +255,7 @@ func (p *process) wireNatNeg(w *wiring) error {
 	if err != nil {
 		return err
 	}
+	w.natneg = nn
 	p.report(rt, nn)
 	p.task("natneg tick", nn.Run)
 	if _, err := p.serveUDP(rt, "natneg", cfg.BindIP, cfg.PortOf["REOPENEDSPY_NATNEG_PORT"], nn.HandleUDP); err != nil {
@@ -314,8 +317,16 @@ func (p *process) wireGStats(w *wiring) error {
 	}
 	rt := p.newRuntime("gstats")
 	deps := gstats.Deps{Accounts: gstatsAccounts{w.accounts}, Store: p.o.Store}
+	var procs snapshotProcessors
 	if w.snapstats != nil {
-		deps.Processor = w.snapstats
+		procs = append(procs, w.snapstats)
+	}
+	if w.natneg != nil {
+		// A game's report means its players connected (docs/services/natneg.md#adaptive-signals).
+		procs = append(procs, matchReports{w.natneg, p.o.Catalog})
+	}
+	if len(procs) > 0 {
+		deps.Processor = procs
 	}
 	g := gstats.New(rt, deps, gstats.Options{
 		KeepAlive:            w.set.duration("REOPENEDSPY_GSTATS_KEEPALIVE", 0),

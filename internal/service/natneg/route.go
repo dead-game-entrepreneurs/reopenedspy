@@ -36,26 +36,63 @@ type handoff struct {
 	at  time.Time
 }
 
-// adaptiveMemory remembers recent handoffs and reported failures per pair.
+// adaptiveMemory remembers recent handoffs and reported failures per pair,
+// recent direct introductions per address, and pairs a game report proved
+// connected (docs/services/natneg.md#adaptive-signals).
 type adaptiveMemory struct {
-	attempts map[pairKey]time.Time
-	cookies  map[uint32]handoff
-	failures map[pairKey]time.Time
+	attempts  map[pairKey]time.Time
+	cookies   map[uint32]handoff
+	failures  map[pairKey]time.Time
+	intros    map[netip.Addr][]intro
+	connected map[pairKey]time.Time
+}
+
+// intro is a direct introduction of a pair for a game.
+type intro struct {
+	key  pairKey
+	game string
+	at   time.Time
 }
 
 func newAdaptiveMemory() adaptiveMemory {
 	return adaptiveMemory{attempts: map[pairKey]time.Time{}, cookies: map[uint32]handoff{},
-		failures: map[pairKey]time.Time{}}
+		failures: map[pairKey]time.Time{}, intros: map[netip.Addr][]intro{}, connected: map[pairKey]time.Time{}}
 }
 
+// signal is why a pair should be relayed: a reported failure, else a retry,
+// unless the pair connected directly since (a desync is not a failed connection).
 func (m adaptiveMemory) signal(key pairKey) string {
 	if _, ok := m.failures[key]; ok {
 		return signalReport
+	}
+	if _, ok := m.connected[key]; ok {
+		return ""
 	}
 	if _, ok := m.attempts[key]; ok {
 		return signalRetry
 	}
 	return ""
+}
+
+// introduced records a direct introduction for both addresses.
+func (m adaptiveMemory) introduced(now time.Time, key pairKey, game string) {
+	for _, ip := range key {
+		m.intros[ip] = append(m.intros[ip], intro{key, game, now})
+	}
+}
+
+// played marks every pair ip was recently introduced to directly for game as
+// connected, and returns them.
+func (m adaptiveMemory) played(now time.Time, ip netip.Addr, game string) []pairKey {
+	var out []pairKey
+	for _, in := range m.intros[ip] {
+		if in.game == game {
+			m.connected[in.key] = now
+			delete(m.failures, in.key)
+			out = append(out, in.key)
+		}
+	}
+	return out
 }
 
 func (m adaptiveMemory) attempt(now time.Time, key pairKey, cookie uint32) {
@@ -83,6 +120,19 @@ func (m adaptiveMemory) expire(now time.Time, keep time.Duration) {
 	for k, at := range m.failures {
 		if now.Sub(at) >= keep {
 			delete(m.failures, k)
+		}
+	}
+	for k, at := range m.connected {
+		if now.Sub(at) >= keep {
+			delete(m.connected, k)
+		}
+	}
+	for ip, list := range m.intros {
+		list = slices.DeleteFunc(list, func(in intro) bool { return now.Sub(in.at) >= keep })
+		if len(list) == 0 {
+			delete(m.intros, ip)
+		} else {
+			m.intros[ip] = list
 		}
 	}
 }
@@ -200,7 +250,7 @@ func (s *Service) chooseRoute(sess *session, now time.Time) bool {
 		sess.signal = signalForced
 	case relay.ModeAdaptive:
 		sess.signal = s.adaptive.signal(key)
-		if sess.signal == "" && s.directFails(c0, c1) {
+		if _, proved := s.adaptive.connected[key]; sess.signal == "" && !proved && s.directFails(c0, c1) {
 			sess.signal = signalSymmetric
 		}
 		s.adaptive.attempt(now, key, sess.cookie)
@@ -222,6 +272,9 @@ func (s *Service) chooseRoute(sess *session, now time.Time) bool {
 		sess.signal += "+relay-full"
 	}
 	sess.route = "direct"
+	if s.opts.Mode == relay.ModeAdaptive {
+		s.adaptive.introduced(now, key, sess.gamename)
+	}
 	if c0.publicIP == c1.publicIP {
 		c1.connectTo, c0.connectTo = c0.private, c1.private
 	} else {

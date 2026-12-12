@@ -163,7 +163,7 @@ func (m *memPersist) GameSnapshots(_ context.Context, f GameSnapshotFilter) ([]G
 	defer m.mu.Unlock()
 	var out []GameSnapshot
 	for _, s := range m.snapshots {
-		if (f.GameID != nil && s.GameID != *f.GameID) || (f.Processed != nil && s.Processed != *f.Processed) {
+		if (f.GameID != nil && s.GameID != *f.GameID) || (f.Processed != nil && s.Processed != *f.Processed) || s.ID <= f.AfterID {
 			continue
 		}
 		if f.Limit > 0 && len(out) == f.Limit {

@@ -388,3 +388,41 @@ func TestPushedWaitsForAFailingOlder(t *testing.T) {
 	require.NoError(t, json.Unmarshal(pg.Data, &got))
 	require.Equal(t, []int64{older, live, next}, got.IDs, "once the older one succeeds, all apply in order")
 }
+
+func TestFailingOlderBehindUnfinishedWindow(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, slotRules{})
+	pid := strconv.FormatInt(f.a, 10)
+	for range 8 { // Batch 2 reads 8 at a time: a full window of young unfinished rounds
+		f.snapshot(t, map[string]string{"pid_0": pid}, false)
+	}
+	older := f.snapshot(t, map[string]string{"pid_0": pid}, true)
+	f.flaky.failPersist.Store(1 << 20)
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store, Persist: f.flaky},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: slotRules{}}, Batch: 2, PollInterval: time.Hour})
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	push := func() int64 {
+		id := f.snapshot(t, map[string]string{"pid_0": pid}, true)
+		s, err := f.store.GameSnapshot(ctx, id)
+		require.NoError(t, err)
+		f.proc.SnapshotCompleted(ctx, s)
+		return id
+	}
+	live := push()
+	require.Never(t, func() bool { return f.processed(t, live) }, 300*time.Millisecond, 20*time.Millisecond,
+		"the failing snapshot behind the unfinished window still holds newer ones back")
+	f.flaky.failPersist.Store(0)
+	next := push()
+	require.Eventually(t, func() bool { return f.processed(t, next) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, []int64{older, live, next}, got.IDs)
+}

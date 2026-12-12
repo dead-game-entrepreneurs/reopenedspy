@@ -170,6 +170,10 @@ func (p *Postgres) GameSnapshots(ctx context.Context, f GameSnapshotFilter) ([]G
 		args = append(args, *f.Processed)
 		where = append(where, fmt.Sprintf("processed = $%d", len(args)))
 	}
+	if f.AfterID > 0 {
+		args = append(args, f.AfterID)
+		where = append(where, fmt.Sprintf("id > $%d", len(args)))
+	}
 	q := `SELECT ` + persistSnapshotColumns + ` FROM game_snapshots`
 	if len(where) > 0 {
 		q += ` WHERE ` + strings.Join(where, " AND ")

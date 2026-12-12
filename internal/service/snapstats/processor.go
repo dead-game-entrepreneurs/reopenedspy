@@ -246,33 +246,41 @@ func (p *Processor) pending(ctx context.Context, gameID int) (applied, handled i
 		return 0, 0, nil
 	}
 	unprocessed := false
-	// A wider window: young unfinished snapshots are skipped, not counted.
-	snaps, err := p.deps.Snapshots.GameSnapshots(ctx, storage.GameSnapshotFilter{GameID: &gameID, Processed: &unprocessed, Limit: 4 * p.opts.Batch})
-	if err != nil {
-		return 0, 0, err
-	}
-	for _, s := range snaps {
-		if applied == p.opts.Batch {
-			break
-		}
-		if _, ok := ParseRound(s); !ok {
-			if p.opts.Now().Sub(s.Created) < p.opts.Abandon {
-				continue
-			}
-			p.log.Debug("unfinished snapshot dropped", "snapshot", s.ID, "game_id", gameID)
-			if err := p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true); err != nil {
-				return applied, handled, err
-			}
-			handled++
-			continue
-		}
-		if err := p.handle(ctx, s); err != nil {
+	// Pages past young unfinished snapshots, which are skipped, not counted, so
+	// a completed one behind a full window of them is still reached in order.
+	limit := 4 * p.opts.Batch
+	for after := int64(0); ; {
+		snaps, err := p.deps.Snapshots.GameSnapshots(ctx, storage.GameSnapshotFilter{GameID: &gameID, Processed: &unprocessed,
+			AfterID: after, Limit: limit})
+		if err != nil {
 			return applied, handled, err
 		}
-		applied++
-		handled++
+		for _, s := range snaps {
+			if applied == p.opts.Batch {
+				return applied, handled, nil
+			}
+			after = s.ID
+			if _, ok := ParseRound(s); !ok {
+				if p.opts.Now().Sub(s.Created) < p.opts.Abandon {
+					continue
+				}
+				p.log.Debug("unfinished snapshot dropped", "snapshot", s.ID, "game_id", gameID)
+				if err := p.deps.Snapshots.SetGameSnapshotProcessed(ctx, s.ID, true); err != nil {
+					return applied, handled, err
+				}
+				handled++
+				continue
+			}
+			if err := p.handle(ctx, s); err != nil {
+				return applied, handled, err
+			}
+			applied++
+			handled++
+		}
+		if len(snaps) < limit {
+			return applied, handled, nil
+		}
 	}
-	return applied, handled, nil
 }
 
 // handle applies a completed snapshot, then marks it processed.

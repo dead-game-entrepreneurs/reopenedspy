@@ -94,6 +94,8 @@ type GameSnapshotUpdate struct {
 type GameSnapshotFilter struct {
 	GameID    *int
 	Processed *bool
+	// AfterID keeps snapshots with a greater ID, for paging (0: all).
+	AfterID int64
 	// Limit bounds the result (0: no limit).
 	Limit int
 }

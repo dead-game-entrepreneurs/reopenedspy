@@ -151,6 +151,11 @@ func TestGameSnapshots(t *testing.T) {
 			_, err = s.GameSnapshot(ctx, 9999)
 			require.ErrorIs(t, err, storage.ErrNotFound)
 
+			paged, err := s.GameSnapshots(ctx, storage.GameSnapshotFilter{AfterID: id})
+			require.NoError(t, err)
+			require.Len(t, paged, 1)
+			require.Equal(t, other, paged[0].ID, "AfterID pages by ID")
+
 			require.NoError(t, s.SetGameSnapshotProcessed(ctx, id, true))
 			require.ErrorIs(t, s.SetGameSnapshotProcessed(ctx, 9999, true), storage.ErrNotFound)
 			game, unprocessed := 7, false

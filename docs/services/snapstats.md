@@ -80,7 +80,13 @@ type Ruleset interface {
 - A ruleset that also implements `PlayerLister` (`Players(r Round) []Player`)
   names the players a round updates, for games whose snapshots identify
   players by other keys than `pid_<n>`. Mortal Kombat: Armageddon's reports
-  name both players with `pi_<n>`, but only the sender has a `pid`.
+  name both players with `pi_<n>` (Deception's with `profile_id_<n>`), but
+  only the sender has a `pid`.
+- A ruleset that also implements `Matcher` (`IsMatch(r Round) bool`) tells
+  a played match, counted or not, from other snapshots, such as a profile
+  update sent at sign-in. `Processor.IsMatch` answers for NAT negotiation's
+  [success signal](natneg.md#adaptive-signals); a game without one counts
+  every snapshot.
 - Rules decide what a round means. Keep formulas that are not in the client
   (merit, ranks) computed from stored totals, so a change applies to every
   past round.
@@ -88,7 +94,8 @@ type Ruleset interface {
 | Game | Ruleset | Page | Persist slots |
 | --- | --- | --- | --- |
 | Black Hawk Down, Team Sabre (PS2) | `blkhwkdnps2.Rules` | `stats` | rank, merit and medals, type 2 index 0 ([rank slot](../games/blkhwkdnps2/leaderboards.md#rank-slot)) |
-| Mortal Kombat: Armageddon (PS2, NTSC and PAL) | `mkarmps2.Rules` | `mkstats` | none: the game reads its stats over HTTP ([stats site](../games/mkarmps2/README.md#stats-site)) |
+| Mortal Kombat: Armageddon (PS2, NTSC and PAL) | `kombat.Rules` with `mkarmps2.Game` | `mkstats` | none: the game reads its stats over HTTP ([stats site](../games/mkarmps2/README.md#stats-site)) |
+| Mortal Kombat: Deception (PS2, NTSC and PAL) | `kombat.Rules` with `mkdeceptionps2.Game` | `mkstats` | none, as Armageddon ([mkdeceptionps2](../games/mkdeceptionps2/README.md)) |
 
 BF2142 keeps its own processor (`internal/games/bf2142/stats`) for its
 Stella stats site.
@@ -109,7 +116,8 @@ under (empty for snapshots stored before migration `0009`). Games make
 their players' proofs with it (the SDK's `GetChallenge`).
 
 Mortal Kombat: Armageddon checks `aut_0`
-([proofs](../games/mkarmps2/README.md#proofs)). That Black Hawk Down's
+([proofs](../games/mkarmps2/README.md#proofs)), Deception the same proof
+as `auth_0` ([proofs](../games/mkdeceptionps2/README.md#proofs)). That Black Hawk Down's
 `auth_<n>` keys are the same kind of proof is a **candidate** (not read from
 its client yet), and nothing checks them.
 

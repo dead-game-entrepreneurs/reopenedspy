@@ -1,4 +1,4 @@
-package mkarmps2
+package kombat
 
 import (
 	"cmp"
@@ -17,18 +17,6 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
 )
 
-// Prefixes are the games' folders on gamestats.gamespy.com, by game ID.
-var Prefixes = map[string]int{"/mkarmps2/": GameID, "/mkarmpalps2/": PALGameID}
-
-// Welcome is served to a game with no stored news.
-var Welcome = storage.NewsMessage{
-	Published: time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC),
-	Body: "WELCOME, KOMBATANT\n" +
-		"Mortal Kombat: Armageddon is online again, revived by Dead Game Entrepreneurs.\n\n" +
-		"Every finished match counts toward your rank, wins and streak, in Versus Kombat and Motor Kombat. " +
-		"Disconnects are counted too.",
-}
-
 // Limits read from the client (docs/games/mkarmps2/README.md#stats-site).
 const (
 	maxNews    = 10  // <NEWS articles="10">
@@ -44,7 +32,7 @@ type SiteStore interface {
 	NewsMessage(ctx context.Context, gameID int, id int64) (storage.NewsMessage, error)
 }
 
-// Site serves both games' folders:
+// Site serves a game's folders (NTSC and PAL):
 //
 //	(the folder itself)                     an empty string table
 //	GetServerInfo.asp                       time and age limits
@@ -53,26 +41,27 @@ type SiteStore interface {
 //	/news/news.html (and //news/news.html)  the news index
 //	news/msg<id>.txt                        a news body (msg0: Welcome)
 type Site struct {
+	game  *Game
 	log   *slog.Logger
 	store SiteStore
 	now   func() time.Time
 }
 
-// NewSite returns the site; now defaults to time.Now.
-func NewSite(log *slog.Logger, store SiteStore, now func() time.Time) *Site {
+// NewSite returns the game's site; now defaults to time.Now.
+func NewSite(g *Game, log *slog.Logger, store SiteStore, now func() time.Time) *Site {
 	if log == nil {
 		log = slog.Default()
 	}
 	if now == nil {
 		now = time.Now
 	}
-	return &Site{log: log, store: store, now: now}
+	return &Site{game: g, log: log, store: store, now: now}
 }
 
-// PrefixList is Prefixes' keys, for the web route.
-func PrefixList() []string {
-	out := make([]string, 0, len(Prefixes))
-	for p := range Prefixes {
+// PrefixList is the game's folders, for the web route.
+func (g *Game) PrefixList() []string {
+	out := make([]string, 0, len(g.Prefixes))
+	for p := range g.Prefixes {
 		out = append(out, p)
 	}
 	slices.Sort(out)
@@ -81,7 +70,7 @@ func PrefixList() []string {
 
 func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	gameID, rest := 0, ""
-	for p, id := range Prefixes {
+	for p, id := range s.game.Prefixes {
 		if after, ok := strings.CutPrefix(r.URL.Path, p); ok {
 			gameID, rest = id, after
 		}
@@ -90,7 +79,7 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		notFound(w)
 		return
 	}
-	s.log.Debug("mkarmps2 request", "ip", web.ClientIP(r), "path", r.URL.Path, "game_id", gameID)
+	s.log.Debug(s.game.Name+" request", "ip", web.ClientIP(r), "path", r.URL.Path, "game_id", gameID)
 	ctx := r.Context()
 	var body []byte
 	var err error
@@ -104,7 +93,7 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		body = []byte(s.serverInfo().Document())
 	case strings.EqualFold(rest, "GetPlayerStats.asp"):
 		var doc *jsvalue.XMLElement
-		if doc, err = s.playerStats(ctx, gameID, profileID(r.URL.Query().Get("profile_id"))); err == nil {
+		if doc, err = s.playerStats(ctx, gameID, queryProfileID(r.URL.Query().Get("profile_id"))); err == nil {
 			body = []byte(doc.Document())
 		}
 	case strings.EqualFold(rest, "GetOnlineStats.asp"), strings.EqualFold(rest, "GetHOFStats.asp"):
@@ -135,7 +124,7 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		s.log.Error("mkarmps2 request failed", "ip", web.ClientIP(r), "path", r.URL.Path, "game_id", gameID, "err", err.Error())
+		s.log.Error(s.game.Name+" request failed", "ip", web.ClientIP(r), "path", r.URL.Path, "game_id", gameID, "err", err.Error())
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -143,7 +132,7 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Write(body)
 }
 
-// localization is an empty string table: the game reads STRING id/value
+// localization is an empty string table: Armageddon reads STRING id/value
 // children (0x3cac20) and fails its online login on an error or empty body.
 const localization = `<?xml version="1.0"?>` + "\n" + `<STRINGS></STRINGS>`
 
@@ -175,18 +164,19 @@ type Standing struct {
 	Place     int // from 1
 }
 
-// Rankings orders every profile with a counted match in each game type: most
-// wins, then fewest losses, then fewest disconnects, then lowest profile ID.
-func Rankings(pages []storage.PlayerProgressPage) (map[int64]Page, [GameTypes][]Standing, error) {
+// Rankings orders every profile with a counted match in each of modes game
+// types: most wins, then fewest losses, then fewest disconnects, then lowest
+// profile ID.
+func Rankings(pages []storage.PlayerProgressPage, modes int) (map[int64]Page, [][]Standing, error) {
 	byID := map[int64]Page{}
-	var out [GameTypes][]Standing
+	out := make([][]Standing, modes)
 	for _, pg := range pages {
-		p, err := DecodePage(pg.Data)
+		p, err := DecodePage(pg.Data, modes)
 		if err != nil {
-			return nil, out, err
+			return nil, nil, err
 		}
 		byID[pg.ProfileID] = p
-		for gt := range GameTypes {
+		for gt := range modes {
 			if p.Modes[gt].Games() > 0 {
 				out[gt] = append(out[gt], Standing{ProfileID: pg.ProfileID, Name: p.Name, Mode: p.Modes[gt]})
 			}
@@ -204,12 +194,12 @@ func Rankings(pages []storage.PlayerProgressPage) (map[int64]Page, [GameTypes][]
 	return byID, out, nil
 }
 
-func (s *Site) standings(ctx context.Context, gameID int) (map[int64]Page, [GameTypes][]Standing, error) {
+func (s *Site) standings(ctx context.Context, gameID int) (map[int64]Page, [][]Standing, error) {
 	pages, err := s.store.PlayerProgressPages(ctx, gameID, PageKey)
 	if err != nil {
-		return nil, [GameTypes][]Standing{}, err
+		return nil, nil, err
 	}
-	return Rankings(pages)
+	return Rankings(pages, len(s.game.Modes))
 }
 
 // clip cuts v to maxField bytes without splitting a UTF-8 character.
@@ -224,7 +214,7 @@ func clip(v string) string {
 	return v[:n]
 }
 
-// streak is how the game itself prints one (0x3d6ec0): "W 3", "L 2", "0".
+// streak is how Armageddon itself prints one (0x3d6ec0): "W 3", "L 2", "0".
 func streak(n int) string {
 	switch {
 	case n > 0:
@@ -234,8 +224,6 @@ func streak(n int) string {
 	}
 	return "0"
 }
-
-var modeNames = [GameTypes]string{"VERSUS KOMBAT", "MOTOR KOMBAT"}
 
 // rankingColumns are a ranking page's headers and one standing's row.
 var rankingColumns = []string{"Rank", "Kombatant", "Wins", "Losses", "Streak", "Discon."}
@@ -270,7 +258,7 @@ func (s *Site) rankings(ctx context.Context, gameID int, hof bool) (*jsvalue.XML
 	}
 	if !hof {
 		root := &jsvalue.XMLElement{Name: "OnlineStats"}
-		for gt := range GameTypes {
+		for gt := range s.game.Modes {
 			var rows [][]string
 			for _, st := range standings[gt][:min(len(standings[gt]), maxRanking)] {
 				rows = append(rows, rankingRow(st))
@@ -280,26 +268,24 @@ func (s *Site) rankings(ctx context.Context, gameID int, hof bool) (*jsvalue.XML
 		return root, nil
 	}
 	root := &jsvalue.XMLElement{Name: "HOFStats"}
-	leaders := func(gt int, title, header string, value func(Mode) int) {
-		list := slices.Clone(standings[gt])
-		list = slices.DeleteFunc(list, func(st Standing) bool { return value(st.Mode) <= 0 })
-		slices.SortStableFunc(list, func(a, b Standing) int { return cmp.Compare(value(b.Mode), value(a.Mode)) })
-		var rows [][]string
-		for i, st := range list[:min(len(list), maxRanking)] {
-			rows = append(rows, []string{strconv.Itoa(i + 1), st.Name, strconv.Itoa(value(st.Mode))})
+	for gt, mode := range s.game.Modes {
+		for _, l := range mode.Leaders {
+			list := slices.Clone(standings[gt])
+			list = slices.DeleteFunc(list, func(st Standing) bool { return l.Value(st.Mode) <= 0 })
+			slices.SortStableFunc(list, func(a, b Standing) int { return cmp.Compare(l.Value(b.Mode), l.Value(a.Mode)) })
+			var rows [][]string
+			for i, st := range list[:min(len(list), maxRanking)] {
+				rows = append(rows, []string{strconv.Itoa(i + 1), st.Name, strconv.Itoa(l.Value(st.Mode))})
+			}
+			statsPage(root, 0, gt, l.Title, []string{"Rank", "Kombatant", l.Header}, rows)
 		}
-		statsPage(root, 0, gt, title, []string{"Rank", "Kombatant", header}, rows)
 	}
-	leaders(Versus, "MOST WINS", "Wins", func(m Mode) int { return m.Wins })
-	leaders(Versus, "BEST STREAK", "Streak", func(m Mode) int { return m.BestStreak })
-	leaders(Versus, "MOST FATALITIES", "Fatalities", func(m Mode) int { return m.Fatalities })
-	leaders(Motor, "MOST RACE WINS", "Wins", func(m Mode) int { return m.Wins })
-	leaders(Motor, "BEST RACE STREAK", "Streak", func(m Mode) int { return m.BestStreak })
 	return root, nil
 }
 
-// GameStatsNames are GAME_STATS' attributes in the order the client reads
-// them (table 0x5e6150) and publishes them as lobby keys b_<type>_<i>.
+// GameStatsNames are GAME_STATS' attributes in the order the clients read
+// them (Armageddon table 0x5e6150, Deception 0x57fd30) and publish them as
+// lobby keys b_<type>_<i>.
 var GameStatsNames = [6]string{"rank", "position", "wins", "losses", "streak", "disconnects"}
 
 // gameStats are a standing's GAME_STATS values, in GameStatsNames order.
@@ -310,7 +296,7 @@ func gameStats(st Standing) [6]string {
 }
 
 // playerStats is GetPlayerStats: the PLAYER the game looks up by its own
-// profile_id (0x3caf60), GAME_STATS per game type (rank, position, wins,
+// profile_id (Armageddon 0x3caf60), GAME_STATS per game type (rank, position, wins,
 // losses, streak, disconnects), and its own ranking row per game type.
 // An unranked profile has rank and position -1, which the game shows as N/A.
 func (s *Site) playerStats(ctx context.Context, gameID int, pid int64) (*jsvalue.XMLElement, error) {
@@ -318,7 +304,10 @@ func (s *Site) playerStats(ctx context.Context, gameID int, pid int64) (*jsvalue
 	if err != nil {
 		return nil, err
 	}
-	page := pages[pid]
+	page, ok := pages[pid]
+	if !ok {
+		page, _ = DecodePage(nil, len(s.game.Modes))
+	}
 	root := &jsvalue.XMLElement{Name: "PLAYER"}
 	root.Attr("profile_id", strconv.FormatInt(pid, 10))
 	updated := ""
@@ -335,7 +324,7 @@ func (s *Site) playerStats(ctx context.Context, gameID int, pid int64) (*jsvalue
 		Attr("player_dob_year", strconv.Itoa(dob[2]))
 	dateAttrs(root, s.now().UTC())
 	root.Attr("online_eligible_age", eligible).Attr("voice_eligible_age", eligible)
-	for gt := range GameTypes {
+	for gt, mode := range s.game.Modes {
 		st := Standing{ProfileID: pid, Name: page.Name, Mode: page.Modes[gt], Place: -1}
 		if i := slices.IndexFunc(standings[gt], func(x Standing) bool { return x.ProfileID == pid }); i >= 0 {
 			st = standings[gt][i]
@@ -350,7 +339,7 @@ func (s *Site) playerStats(ctx context.Context, gameID int, pid int64) (*jsvalue
 		if st.Place > 0 {
 			rows = append(rows, rankingRow(st))
 		}
-		statsPage(root, 1, gt, modeNames[gt], rankingColumns, rows)
+		statsPage(root, 1, gt, mode.Title, rankingColumns, rows)
 	}
 	return root, nil
 }
@@ -361,7 +350,7 @@ func (s *Site) news(ctx context.Context, gameID int) ([]storage.NewsMessage, err
 		return nil, err
 	}
 	if len(msgs) == 0 {
-		return []storage.NewsMessage{Welcome}, nil // ID 0
+		return []storage.NewsMessage{s.game.Welcome}, nil // ID 0
 	}
 	return msgs[:min(len(msgs), maxNews)], nil
 }
@@ -375,7 +364,8 @@ func headline(body string) string {
 }
 
 // newsIndex lists the newest messages. The game finds the index by its
-// attribute articles="10" exactly (0x349aa0), whatever the count.
+// attribute articles="10" exactly (Armageddon 0x349aa0, Deception
+// 0x40e840), whatever the count.
 func (s *Site) newsIndex(ctx context.Context, gameID int) (*jsvalue.XMLElement, error) {
 	msgs, err := s.news(ctx, gameID)
 	if err != nil {
@@ -392,7 +382,7 @@ func (s *Site) newsIndex(ctx context.Context, gameID int) (*jsvalue.XMLElement, 
 
 func (s *Site) newsBody(ctx context.Context, gameID int, id int64) ([]byte, error) {
 	if id == 0 {
-		return []byte(latin1(Welcome.Body)), nil
+		return []byte(latin1(s.game.Welcome.Body)), nil
 	}
 	m, err := s.store.NewsMessage(ctx, gameID, id)
 	if err != nil {
@@ -412,4 +402,13 @@ func latin1(s string) string {
 		b = append(b, byte(r))
 	}
 	return string(b)
+}
+
+// queryProfileID reads a profile ID parameter; 0 when it is not one.
+func queryProfileID(s string) int64 {
+	n, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
+	if err != nil || n <= 0 || n > 1<<31-1 {
+		return 0
+	}
+	return n
 }

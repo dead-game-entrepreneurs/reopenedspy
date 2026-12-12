@@ -324,6 +324,14 @@ func TestServerInfoAndNews(t *testing.T) {
 	require.Equal(t, "13", info.attr("online_eligible_age"))
 	require.Empty(t, info.all("LOCAL_INFO"), "content_directory stays empty")
 
+	// After server info the game loads base URL + string_table (empty here):
+	// it needs a parseable document, or online login fails.
+	for _, folder := range []string{"/mkarmps2/", "/mkarmpalps2/"} {
+		table := f.doc(t, folder)
+		require.Equal(t, "STRINGS", table.XMLName.Local, folder)
+		require.Empty(t, table.Children)
+	}
+
 	// With an empty content_directory the game asks for "//news/news.html".
 	for _, path := range []string{"/mkarmps2//news/news.html", "/mkarmps2/news/news.html"} {
 		idx := f.doc(t, path)
@@ -359,8 +367,9 @@ func TestServerInfoAndNews(t *testing.T) {
 	require.Contains(t, raw, `subject="`+strings.Repeat("\xa3", 19)+`"`)
 
 	for _, path := range []string{"/mkarmps2/nope.asp", "/mkarmps2/news/msgx.txt", "/other/GetServerInfo.asp"} {
-		code, _ := f.get(t, path)
+		code, body := f.get(t, path)
 		require.Equal(t, http.StatusNotFound, code, path)
+		require.Empty(t, body, "an empty 404, as OpenSpy's site")
 	}
 	rec := httptest.NewRecorder()
 	f.site.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "http://gamestats.gamespy.com/mkarmps2/GetServerInfo.asp", nil))

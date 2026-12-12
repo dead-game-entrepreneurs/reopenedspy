@@ -192,6 +192,20 @@ The game reads `SERVER_INFO` attributes `time_month` (from 0), `time_day`,
 (used in the news URLs) and `string_table`. ReOpenedSpy sends the date and
 13 for both ages, and no `LOCAL_INFO`.
 
+**Client** (`0x3c6de0`): right after server info the game downloads its
+string table, `<base URL><string_table>`, and parses it as `STRING`
+elements with `id` and `value` (`0x3cac20`, "SetupLocalization"). With no
+`LOCAL_INFO`, `string_table` is empty, so it requests the folder itself
+(`/mkarmps2/`). A failed download or an empty body ends the online login
+with the "temporarily unavailable" message.
+- **Observed:** on 2026-12-12 every reconnecting client stopped there after
+  the site answered that request with Go's "404 page not found" text.
+- **Before then:** OpenSpy's stub site answered with an empty 404, and
+  players got through. How the client treats that exactly is unclear.
+
+The site now serves an empty table there (`<STRINGS></STRINGS>`), and
+every other unknown path gets an empty 404, as the stubs did.
+
 ### GetPlayerStats.asp
 
 **Client:** `%sGetPlayerStats.asp?profile_id=%d&%s` (`0x63efc0`), where the

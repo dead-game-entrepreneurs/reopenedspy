@@ -309,7 +309,8 @@ func (s *Service) sendNegotiated(sess *session) {
 		c.lastConnect = now
 		natType, _, _ := detectNAT(c)
 		s.log.Info("natneg connect", "ip", c.publicIP.String(), "cookie", sess.cookie, "client_index", i,
-			"game", sess.gamename, "to", c.connectTo.String(), "route", sess.route, "signal", sess.signal, "nat_type", natType.String())
+			"game", sess.gamename, "to", c.connectTo.String(), "route", sess.route, "signal", sess.signal, "nat_type", natType.String(),
+			"symmetric_mapping", symmetricMapping(c), "filtering", s.filtering(c).String())
 		s.sendConnect(c, c.connectTo)
 	}
 }

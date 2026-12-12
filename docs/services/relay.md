@@ -67,13 +67,29 @@ pings and game traffic go through the relay, opaquely.
 
 ### Why the server starts with the relay off
 
-The relay is implemented and tested over loopback, but no game has yet been
-shown to accept a relay endpoint in CONNECT or to fall back to one, and
-OpenSpy itself never relayed. Until a retail test shows a game working
+The relay is implemented and tested over loopback, and one game has now been
+played through it (below); OpenSpy itself never relayed. Until a retail test shows a game working
 through it, ReOpenedSpy behaves like OpenSpy (`direct`) and the relay pool is not
 bound. Set `REOPENEDSPY_RELAY_MODE=relay` to try it. The reasoning below is why
 `relay` would be the right default once a game is confirmed. (An empty
 `relay.ParseMode` value still means `relay` for callers of the package.)
+
+### Adaptive as a true fallback
+
+The operator's policy (2026-12-11) is direct when it works and the relay
+when a pair cannot connect, as in their other revival servers. That is
+`adaptive` with:
+
+- `REOPENEDSPY_NATNEG_SECOND_IP` set and `natneg2.gamespy.com` resolving to it,
+  so natneg can detect symmetric mapping and test filtering from an address
+  the client never contacted; the [prediction](natneg.md#adaptive-signals)
+  then relays a pair that cannot connect in its first CONNECT.
+- The `retry` signal for everything the prediction cannot see (two players
+  behind one carrier-grade address, a NAT type it misread): the next
+  negotiation of the pair within 10 min is relayed. That costs the players
+  one failed attempt, about 14 s for Black Hawk Down.
+- [`REOPENEDSPY_SB_PREFER_NATNEG`](sb.md#reachability), so games that can
+  negotiate always do.
 
 ### Why relay rather than adaptive
 
@@ -90,8 +106,15 @@ bound. Set `REOPENEDSPY_RELAY_MODE=relay` to try it. The reasoning below is why
 - **The cost is bounded.** Two ports per pair for the length of the game,
   at the game's own packet rate, ended by idle expiry.
 
-Evidence: everything on this page is design and loopback tests
-(`tests/support/nattest`); nothing is verified against a retail game yet.
+Evidence: the design is covered by loopback tests (`tests/support/nattest`).
+
+**Observed 2026-12-11 (local LAN):** Delta Force: Black Hawk Down (PS2), hosted
+in PCSX2 (Sockets mode) and joined from a second emulator on another LAN
+address, with `REOPENEDSPY_RELAY_MODE=relay` and the relay on a second host
+address. Natneg sent each console the relay port standing for the other;
+both paths were learned within 16 ms, the lease was confirmed, both CONNECTs
+were acknowledged, and a match was played with no dropped datagrams. The
+game accepts a relay endpoint in CONNECT and plays through it.
 
 ## Limits
 
@@ -145,7 +168,9 @@ and open, address-dependent or port-dependent filtering.
 ## Retail tests
 
 - Games accept relay endpoints in CONNECT and play through them (latency and
-  packet rate within the rate limit).
+  packet rate within the rate limit): **observed** for Black Hawk Down (PS2),
+  two players; still open for others and for more than two players (each
+  joiner negotiates with the host separately, so each pair gets its own lease).
 - No game compares the CONNECT address with its own public address or the
   peer's QR address.
 - Games that keep playing after natneg's CONNECT_ACK send traffic at least

@@ -51,6 +51,7 @@ lock, `Runtime.Mu`.
 | `fesl-bf2142` | [FESL](services/fesl.md) | sessions |
 | `utmaster` | [UT master](services/utmaster.md) | UT servers, mirrored into the registry |
 | (HTTP) | [web services](services/web.md) | none (storage only) |
+| (goroutine) | [snapshot stats](services/snapstats.md) | a queue of completed snapshot IDs (pushed by gstats without its lock) |
 
 - **When the lock is held.** Handlers, UDP handlers, background loops and
   close hooks run with their runtime's lock held.
@@ -88,6 +89,7 @@ PostgreSQL and memory implementations and one migration:
 | peerchat | `0004_peerchat.sql` | usermodes, chanprops, operators |
 | fesl | `0005_fesl.sql` | entitlements, object inventory |
 | sake | `0006_sake.sql` | web services: SAKE records, competition, stats sites |
+| news | `0008_news.sql` | operator messages games fetch (announcements, MOTDs), managed with `reopenedspy-news` |
 
 Profile and user IDs can be set on insert so an import of OpenSpy's
 database keeps the IDs games stored. Passwords are kept as their hex MD5,

@@ -31,6 +31,8 @@ default.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `REOPENEDSPY_SB_PREFER_NATNEG` | `true` when natneg is enabled here, else `false` | List servers that report `natneg=1` for NAT negotiation even when probed reachable ([sb.md](services/sb.md#reachability)); `false` is upstream's behavior |
+| `REOPENEDSPY_QR_PROBER_IP` | `REOPENEDSPY_NATNEG_SECOND_IP`, else `REOPENEDSPY_BIND_IP` | Address the QR prober sends from; must differ from the master's ([qr.md](services/qr.md#prober)) |
 | `REOPENEDSPY_QR_EXPIRE_SCAN`, `REOPENEDSPY_QR_EXPIRE_IDLE`, `REOPENEDSPY_QR_TTL` | `60s`, `420s`, `600s` | How often idle servers are checked, when one is delisted, when it is forgotten |
 | `REOPENEDSPY_SB_PUSH_KEYS` | `false` | Send the catalog's default keys after the first list (upstream never did) |
 | `REOPENEDSPY_NATNEG_SECOND_IP` | unset | Second local IPv4 for full NAT type detection |
@@ -73,6 +75,8 @@ default.
 | `REOPENEDSPY_WEB_SAKE_MAX_FILE` | 16 MiB | SAKE upload limit |
 | `REOPENEDSPY_WEB_GSA_PRODUCT_ID`, `REOPENEDSPY_WEB_GSA_STATIC_DIR` | 60, unset | GameSpy Arcade product and download files |
 | `REOPENEDSPY_BF2142_STATS`, `REOPENEDSPY_BF2142_STATS_POLL` | `true`, `30s` | BF2142 stats site and snapshot processing |
-| `REOPENEDSPY_BHD_STATS`, `REOPENEDSPY_BHD_STATS_POLL` | `true`, `30s` | Black Hawk Down leaderboards and snapshot processing ([leaderboards.md](games/blkhwkdnps2/leaderboards.md)) |
+| `REOPENEDSPY_BHD_NEWS` | `true` | Black Hawk Down ANNOUNCEMENTS, from messages stored with `reopenedspy-news` (a built-in welcome when a game has none; [announcements.md](games/blkhwkdnps2/announcements.md)) |
+| `REOPENEDSPY_BHD_STATS` | `true` | Black Hawk Down leaderboards, rank slots and snapshot processing ([leaderboards.md](games/blkhwkdnps2/leaderboards.md)) |
+| `REOPENEDSPY_SNAPSTATS_POLL` | `30s` (else `REOPENEDSPY_BHD_STATS_POLL`) | Sweep for gstats snapshots the [stats processor](services/snapstats.md) was not pushed |
 
 Ports are listed in [ports.md](ports.md).

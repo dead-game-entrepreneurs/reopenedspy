@@ -1,6 +1,7 @@
 # Retail tests
 
-Nothing in ReOpenedSpy has yet been checked against a retail game. Each service
+Little in ReOpenedSpy has yet been checked against a retail game; what has is
+labelled **observed** on its page with the game, build and date. Each service
 page ends with a **Retail tests** section listing its unverified claims,
 labelled by evidence (read from upstream code, read from client code, or a
 candidate). Record results there, with the game, disc or build, and date.
@@ -8,6 +9,9 @@ candidate). Record results there, with the game, disc or build, and date.
 - [QR](services/qr.md#retail-tests) and [server browsing](services/sb.md#retail-tests)
 - [NAT negotiation](services/natneg.md#retail-tests) and the [relay](services/relay.md#retail-tests):
   most important is whether games accept a relay endpoint in CONNECT
+  (observed for Black Hawk Down, PS2); then the adaptive prediction's
+  symmetric-mapping check, filtering classes and direct-failure prediction
+  on real symmetric and carrier-grade NATs
 - [Accounts](services/accounts.md#retail-tests), [GP](services/gp.md#retail-tests),
   [search](services/search.md#retail-tests)
 - [gstats](services/gstats.md#retail-tests) (notably which games send a
@@ -16,6 +20,8 @@ candidate). Record results there, with the game, disc or build, and date.
 - [FESL](services/fesl.md#retail-tests): which certificate unpatched BF2142 accepts
 - [UT master](services/utmaster.md#retail-tests)
 - [Web services](services/web.md#retail-tests)
+- [Black Hawk Down announcements](games/blkhwkdnps2/announcements.md#retail-tests):
+  the list and message formats on both games.
 - [Black Hawk Down leaderboards](games/blkhwkdnps2/leaderboards.md#retail-tests):
   the reply format and the server's merit and rank
 - [Server stats](services/registry.md#stats): the names behind games' numbered

@@ -43,6 +43,9 @@ type Options struct {
 	// PushKeys sends the source game's catalog keys after the first list;
 	// upstream never did (its key table was empty).
 	PushKeys bool
+	// PreferNatNeg lists servers reporting natneg=1 for NAT negotiation even
+	// when the prober reached them (docs/services/sb.md#reachability).
+	PreferNatNeg bool
 }
 
 // Service is the server-browsing service, sharing the master runtime and

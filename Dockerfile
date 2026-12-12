@@ -10,6 +10,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/... \
 FROM scratch
 COPY --from=build /out/reopenedspy /
 COPY --from=build /out/reopenedspy-import-openspy /
+COPY --from=build /out/reopenedspy-news /
 COPY --from=build /out/Go-LICENSE.txt /licenses/Go-LICENSE.txt
 COPY LICENSE THIRD_PARTY_NOTICES.md /licenses/
 USER 10001:10001

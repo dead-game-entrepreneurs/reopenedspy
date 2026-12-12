@@ -198,25 +198,30 @@ original backend computed the list from those.
   weapon `_k` and, for a headshot, `_s`; a teamkill adds to `tks` instead.
   A death adds 1 to `_d` of the weapon the victim held, and to `suicides`
   for a suicide. `_f` and `_h` add shots fired and hits, `_t` time held;
-  `zone_k`/`zone_d` count kills/deaths of players in the zone; `mheals`
-  sums healing received (a float).
-- gstats persist: the client reads public read-only slot (type 2) index 0
-  of its own profile (`0x389f90`, parser `0x38a160`) for `tdm_rank`,
-  `tdm_merit`, ... `ttag_merit`, `overallrank`, `overallmerit` and medal
-  counts and times (`dsc`, `hgm`, `sm`, ... with `_time`). That slot is
-  server-written; ReOpenedSpy does not write it yet (see below). Its own
-  writes are private read-write slots: index `0x0c50e7fe` (settings blob)
-  and `0x8e5ea2fc` (a list of 10-byte names), neither of them stats.
+  `zone_k`/`zone_d` count kills/deaths of players in the zone. A medic's
+  heal adds `amount × 0.01` to the patient's `mheals`, which is healing
+  received in full-health units (`0x36e208` → `0x389d00`). A medic save
+  (revive) adds 1 to the medic's `msaves` (`0x389cb8`).
+- `gametype` is a name, from game type IDs 2-10: `TDM`, `CTF`, `TKOTH`,
+  `SAD`, `AAD`, `FB`, `FFA`, `TAG`, `TTAG` (`0x388658`).
+- gstats persist: the client reads its own profile's public read-only slot
+  (type 2, index 0) for its rank, merit and medals ([rank slot](#rank-slot)).
+  The server writes that slot. The game's own writes are private read-write
+  blobs: index `0x0c50e7fe` (settings) and `0x8e5ea2fc` (a list of 10-byte
+  names), neither of them stats. They are read back with an empty `\keys\`
+  ([gstats](../../services/gstats.md#client-evidence)).
 
-**Server.** `blkhwkdnps2.Processor` polls each game's unprocessed snapshots
-(`storage.Persist`), takes the last update of each completed one, and adds
-every player with a positive `pid` and an existing profile to the
-`sake` player progress page `stats` of that game (`Totals`, JSON). It marks
-the snapshot processed; snapshots unfinished after 6 hours (rounds that
-were not ranked never send one) are marked without being applied. The
-leaderboard reads all of a game's `stats` pages per request. `pid` is
-trusted: `auth_<n>` is not checked (**candidate**: it is presumably the
-SDK's `GenerateAuth` proof).
+**Server.** `blkhwkdnps2.Rules` is the games' ruleset in the shared
+[snapshot stats processor](../../services/snapstats.md). For each completed
+snapshot, it adds every player with a positive `pid` and an existing profile
+to the `sake` player progress page `stats` of that game (`Totals`, JSON):
+the sums above, per-game-type merit counters (`modes`), and the medals
+awarded so far (`medals`). It then rewrites that player's
+[rank slot](#rank-slot). Snapshots still unfinished after 6 hours are dropped
+(rounds that are not ranked never send a final update). The leaderboard reads
+all of a game's `stats` pages per request. `pid` is trusted: `auth_<n>` is
+not checked (**candidate**: it is presumably the SDK's `GenerateAuth` proof,
+MD5 of the player's secret and `GetChallenge`).
 
 ### Rounds won and lost
 
@@ -226,21 +231,113 @@ without both scores different, or equal team times, count neither.
 
 ### Merit and rank
 
-The game never sends merit or rank; GameSpy's backend computed them with a
-formula nothing in the client shows (it only reads the results from the
-persist slot above, and shows rank 1-20: Recruit, Private, ..., General,
-text entries `0x4db`-`0x4ee`, icons `icon_pv2` to `icon_general1`).
-ReOpenedSpy's **candidate**, `Totals.Merit`:
+The game never sends merit or rank. GameSpy's backend computed them with a
+formula nothing in the client shows: it only reads the results from the
+persist slot above, and shows rank 1-20 (Recruit, Private, Private First
+Class, Specialist, ..., Sergeant Major of the Army, Second Lieutenant, ...,
+General; text entries `0x4db`-`0x4ee`, icons `icon_pv2` to `icon_general1`).
+No community source found describes the PS2 formula. The Xbox version
+(NovaWorld, 19 different ranks from New Recruit to 5 Star General) had a
+points ladder documented by a reader on
+[GameRevolution](https://www.gamerevolution.com/guides/37368-delta-force-black-hawk-down-xbox-cheats):
+0, 1, 101, 351, 851, 1751, 3001, 5751, 9401, 14551, 21701, 31351, 44501,
+61201, 83801, 114001, 153001, 205001, 270001. It does not say what earns a
+point, and its ranks do not line up with PS2's.
+ReOpenedSpy's **candidate**, `Mode.Merit` in `internal/games/blkhwkdnps2/stats.go`
+(10 points per kill, `MeritScale`, to fit that ladder):
 
 ```
-merit = kills + 3 × flags captured + flags saved + 2 × spawn point captures
-        + medic saves + zone kills + 5 × rounds won − 2 × teamkills − suicides   (at least 0)
+merit = 10 × ( kills + 3 × flags captured + flags saved + 2 × spawn point captures
+             + medic saves + zone kills + 5 × rounds won − 2 × teamkills − suicides )   (at least 0)
 ```
 
-and the rank index is the highest `i` with `merit >= RankMerit[i]`
-(`0 25 75 150 250 400 600 850 1150 1500 2000 2600 3300 4100 5000 6000 7500
-9500 12000 15000`). Both are computed when the page is read, so changing
-them applies to past rounds.
+The rank index is the highest `i` with `merit >= RankMerit[i]`. For ranks
+0-18 that is the Xbox ladder above, with its 44,001-44,500 gap closed. For
+General (19) it is one step further at the ladder's last ratio:
+`0 1 101 351 851 1751 3001 5751 9401 14551 21701 31351 44001 61201 83801
+114001 153001 205001 270001 355001`. So one kill makes Private, about 10
+make Private First Class, and General takes about 35,000 kills' worth.
+
+Merit and ranks are computed from stored totals whenever a page or slot is
+read, so changing the formula or `RankMerit` re-ranks every player. On the
+next restart the processor rewrites every rank slot. If players who know the
+original rules turn up, change these two in `stats.go`; nothing else needs
+to move.
+
+## Rank slot
+
+**Client** (reader `0x389f90`, parser `0x38a160`; Team Sabre has identical
+tables). After signing in, and again 10 seconds after each round, the game
+calls `GetPersistData` for its own profile, type 2, index 0, and parses the
+blob as text:
+
+- The blob must end with a NUL, otherwise the read counts as a failure. An
+  empty blob resets everything to 0.
+- Per game type (table `0x400a90`, rows by game type ID; SAD has none):
+  `tdm_rank`, `tdm_merit`, `ctf_*`, `tkoth_*`, `aad_*`, `fb_*`, `ffa_*`,
+  `tag_*`, `ttag_*`. Each key is found with `strstr`, and the value is read
+  with `strtol(.., 10)` one byte past the key.
+- Overall and medals (table `0x400af0`): `overallrank`, `overallmerit`, then
+  14 medal counts, each searched as `<key>\` and read right after it.
+  `<key>_time` is read one byte past the key.
+- `overallrank` is the rank index 0-19, shown as text `0x4db + rank`
+  ("Your rank is %d" shows it plus one). The game reports it to servers,
+  which use it for MIN RANK / MAX RANK, clamped to 0-19. The previous
+  values are kept, so a promotion shows after a round.
+- A medal count is its level 0-4: the medal screen lights the first `count`
+  of its 4 icons. `_time` is a Unix time, shown as the award date (`gmtime`).
+
+Because keys are found with `strstr`, a key contained in a longer key must
+come first: `tag_*` before `ttag_*`, `sm` before `dssm` and `msm`.
+ReOpenedSpy writes:
+
+```
+\overallrank\<r>\overallmerit\<m>\tdm_rank\<r>\tdm_merit\<m>\ ... \ttag_merit\<m>\dsc\<lvl>\dsc_time\<unix>\ ... \dc2_time\<unix>NUL
+```
+
+Every key is always present (0 when not reached). Ranks come from the
+candidate [merit](#merit-and-rank): overall from all rounds, per type from
+that type's rounds only.
+
+### Medals
+
+**Client**: names (text `0x3d1`-`0x3de`), descriptions (`0x3df`-`0x3ec`)
+and level thresholds (table `0x3fd558` / `0x41fe30`, 12 bytes per level).
+A medal's level is how many of its levels the totals reach, in order. It is
+raised and stamped with the round's time when a round reaches the next one.
+The statistic for each description is the **candidate**.
+
+| Key | Medal | Description | Levels | Server statistic |
+| --- | --- | --- | --- | --- |
+| `dsc` | Distinguished Service Cross | %i hours service | 5, 15, 70, 300 | hours connected |
+| `hgm` | Hill Giant Medal | %i minutes on the hill | 10, 60, 240 | `zone_t` / 60 |
+| `sm` | Soldiers Medal | %i spawn point captures | 3, 50, 500, 1200 | `psp_c` |
+| `ib` | Infantry Badge | making %i kills | 5, 50, 300 | kills |
+| `bs` | Bronze Star | making %i kills | 1000, 3000, 10000 | kills |
+| `ss` | Silver Star | making %i kills | 20000, 30000, 40000 | kills |
+| `hm` | Headhunters Medal | %i headshots | 5, 50, 500 | Σ weapon `_s` |
+| `cmb` | Combat Medic Badge | saving %i team mates as a medic | 3, 50, 300, 1000 | `msaves` |
+| `ph` | Purple Heart | being healed %i times | 5, 50, 500 | `mheals` |
+| `dssm` | Defense Superior Service Medal | saving %i flags | 5, 75, 200 | `flag_s` |
+| `aam` | Army Achievement Medal | capturing %i flags | 3, 75, 750 | `flag_c` |
+| `dc` | Delta Cross | making %i knife kills | 10, 100, 1000 | `knf_k` |
+| `msm` | Meritorious Service Medal | participating in %i rounds while winning at least %i in %i | (20, 1, 2), (40, 13, 20), (100, 16, 20) | rounds ≥ N and won / rounds ≥ a / b |
+| `dc2` | Delta Star | participating in %i rounds while achieving %i kills for every %i deaths | (50, 1, 1), (75, 1, 2), (100, 2, 5) | rounds ≥ N and kills / deaths ≥ a / b |
+
+Delta Star's ratios, as the description reads them, fall from level to
+level. With levels counted in order, level 1 still needs one kill per death
+over 50 rounds.
+
+**Community sources** agree with the client's first levels. The
+[GameFAQs PS2 list](https://gamefaqs.gamespot.com/ps2/561607-delta-force-black-hawk-down/cheats)
+("Service Medals (Online Mode)") gives Army Achievement 3 flags, Combat
+Medic 3 saves, Defense Superior Service 5 flags saved, Delta Cross 10 knife
+kills, Delta Star 50 rounds at one kill per death, Hill Giant 10 minutes,
+Headhunters 5 headshots, Meritorious Service "win 10 out of 20 games",
+Purple Heart "being saved 5 times by a medic", and Bronze Star 1,000 kills.
+Its Distinguished Service Cross (15 hours) and Infantry Badge (300 kills)
+are the client's second and third levels, and its Soldiers Medal (5 spawn
+points) is above the client's 3; the client's table is used.
 
 ## Client addresses
 
@@ -257,7 +354,10 @@ them applies to past rounds.
 | HTTP: `ghttpGetExA` wrapper, completion callback | `0x16a5f0`, `0x16a7a8` | |
 | Snapshot builder | `0x388db8` | `0x3a29e8` |
 | Stat hooks (spawn, death, kill, fired, hits) | `0x389940`, `0x3899b8`, `0x389e98`, `0x389da8`, `0x389e20` | |
-| Persist get/set wrappers, rank slot reader | `0x16b710`, `0x16b778`, `0x38a160` | |
+| Persist get/set wrappers, rank slot reader / parser | `0x16b710`, `0x16b778`, `0x389f90` / `0x38a160` | |
+| Rank slot key tables (per type, overall and medals) | `0x400a90`, `0x400af0` | same contents |
+| Medal levels, medal screen | `0x3fd558`, `0x2fa750` / `0x2fad78` | `0x41fe30` |
+| Game type names | `0x388658` | |
 | Tables: asc / ignorezero / weapon asc / weapon ignorezero | `0x3fd310` / `0x3fd358` / `0x3fd348` / `0x3fd390` | `0x41fb60` / `0x41fbb8` / `0x41fba8` / `0x41fc00` |
 | Tables: value type, weapon value type | `0x3fd7f8`, `0x3fd8d8` | `0x4200d0`, `0x4201d8` |
 
@@ -265,17 +365,15 @@ them applies to past rounds.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `REOPENEDSPY_BHD_STATS` | `true` | Serve both leaderboards and process their snapshots |
-| `REOPENEDSPY_BHD_STATS_POLL` | `30s` | Snapshot polling interval |
+| `REOPENEDSPY_BHD_STATS` | `true` | Serve both leaderboards, process their snapshots and write rank slots |
+| `REOPENEDSPY_SNAPSTATS_POLL` | `30s` | Sweep interval for snapshots not pushed by gstats (`REOPENEDSPY_BHD_STATS_POLL` still works) |
 
 ## Not done
 
-- The public persist slot (type 2, index 0) with per-mode ranks, merits and
-  medals is not written, so in-game "Your rank is" and server rank limits
-  read nothing from ReOpenedSpy. The totals hold what a writer would need
-  except per-mode splits (`gametype` is not kept) and medal rules (the
-  client's text gives thresholds as `%i`).
 - Team Sabre's renegade and bomb columns: its snapshots carry no such keys.
+- Medals for totals from before medals were kept are awarded at the first
+  startup that sees them (`Rules.Refresh`), dated then, not when they were
+  earned.
 
 ## Retail tests
 
@@ -292,3 +390,9 @@ them applies to past rounds.
   `\updgame\` with `done` set and the keys above (Black Hawk Down: ranked and
   at least four players).
 - **Candidate:** won/lost from team times and `score_t0`/`score_t1`.
+- **Client, unverified on hardware:** the rank slot above is accepted:
+  "Your rank is", promotions after a round, the medal screen, and MIN/MAX
+  RANK on ranked servers.
+- **Candidate:** the medal statistics, notably Purple Heart from `mheals`
+  (full-health units of healing received; the community describes it as
+  "being saved by a medic", which the snapshot does not report per patient).

@@ -169,13 +169,66 @@ session first sends CONNECTs; the session's `signal` is logged.
 | --- | --- | --- |
 | `report-failure` | A REPORT with result 3 for a cookie that got direct endpoints in the last 10 min | Candidate. The REPORT layout is read from upstream `structs.h`, but upstream only logs the result and never says what it means. Value 3 is `nr_pingtimeout` if the SDK sends its `NegotiateResult` enum (success 0); if it sends 1/0 for success/failure, 3 never occurs and the signal never fires. No false positive under either reading |
 | `retry` | The same pair negotiates again within 10 min of an earlier handoff | Candidate: a failed join is typically retried by the player. A game that negotiates twice by design gets its second negotiation relayed, which costs bandwidth but still connects |
-| `symmetric-nat` | Upstream's symmetric verdict, or (candidate) NN1/NN2/NN3 INITs from one client reaching two different server sockets from different source ports | Detection read from upstream code plus a candidate port check; fires only with natneg1/2 on different addresses |
+| `symmetric-nat` | Direct predicted to fail: both clients map each destination to a new port, or one does and the other's filtering is port-restricted or unknown (below) | Mapping: upstream's symmetric verdict, or (candidate) NN1/NN2/NN3 INITs from one client reaching two different server sockets from different source ports; needs natneg1/2 on different addresses. Prediction: candidate, from the client behavior below |
+
+**Prediction.** A client whose NAT maps each destination to a new port
+(symmetric mapping) pings its peer from a port natneg never saw. That reaches
+the peer only if the peer's NAT admits new ports of an address it contacted.
+Filtering is read from the ERT probes, which go to the game-socket INIT
+source:
+
+| Filtering | Evidence |
+| --- | --- |
+| open | No NAT, or the IP+port probe got through, or the IP probe did and the probed mapping never sent to its socket |
+| address | Only the port probe (the main address, another port) got through |
+| port | ERT finished with a port probe configured and none got through |
+| unknown | Otherwise (probes not configured or still pending) |
+
+Direct is predicted to work unless a symmetric client faces a peer whose
+filtering is `port` or `unknown`, or both are symmetric. It relies on the
+client resolving its peer to the **source of the CONNECT_PING** it receives,
+not to the CONNECT's endpoint (read from Black Hawk Down's client, below).
+Without a second address, symmetric mapping cannot be told from port-restricted
+filtering; the prediction then never fires and the `retry` signal is the
+fallback. For a game that does not use its game socket (`use_game_port` 0),
+the ERT goes to the socket that also sent NN2 to the second address, which
+is the IP probe's socket in production. That probe then comes from an
+endpoint the mapping contacted, so its reply is not counted
+(`TestAdaptiveSharedIPProbe`). With `REOPENEDSPY_NATNEG_SKIP_ERT` filtering
+stays `unknown`.
+
+Two clients behind **one public address** are sent each other's private
+addresses, which their public filtering says nothing about, so the old rule
+holds for them: either one symmetric means relay. Two consoles on one LAN
+behind a NAT that is not symmetric still go direct.
+
+**Black Hawk Down (PS2) client** (online overlay `MISC/ONLINE.ASR`, natneg
+code `0x284c8`-`0x295f8`, read from client code):
+
+- INIT from the game socket to `natneg1` (port type 0) and from its own
+  socket to `natneg1` (1) and `natneg2` (2), UDP 27901; each name is resolved
+  separately (`0x28a28`).
+- CONNECT is taken only before pinging starts; a later one is acknowledged and
+  ignored (`0x28ec0`). So the relay must be chosen before the first CONNECT.
+- CONNECT_PING every 700 ms, 20 times (about 14 s), then failure (`0x28b80`,
+  `0x28850`). A ping from **any** source with the cookie makes that source
+  the peer endpoint (`0x28f98`).
+- No REPORT is sent, so `report-failure` never fires for it; `retry` and the
+  prediction are its signals.
 
 Success signal: the pair's memory expires 10 min after its last handoff or
 failure report (`AdaptiveMemory`); nothing else clears it. A
 working-direct and a blocked-direct case are covered by
-`TestAdaptiveRelaysARetry` and `TestAdaptiveRelaysSymmetricMapping`; none
-is verified against a retail game.
+`TestAdaptiveRelaysARetry` and `TestAdaptiveRelaysSymmetricMapping`.
+
+**Observed** on 2026-12-11, Black Hawk Down (PS2, `SLUS_211.24`) in two
+PCSX2 instances (Sockets network mode) on one LAN, against a local
+ReOpenedSpy with a second address and `adaptive` mode: both clients'
+filtering read `address`, neither mapping symmetric, so no signal fired and
+the pair joined over `route: direct`. The same game also joined through
+relay endpoints in `relay` mode ([relay](relay.md)). No symmetric NAT,
+carrier-grade pair, `retry` or `report-failure` case has been seen with a
+retail game.
 
 ## Interactions
 
@@ -200,6 +253,9 @@ is verified against a retail game.
 | `TickInterval` | 1 s | `Run` period |
 | `MaxSessions` | 4096 | Sessions in progress |
 | `AdaptiveMemory` | 10 min | Adaptive signal memory |
+
+The `natneg connect` info line carries each client's `nat_type` (upstream's
+verdict), `symmetric_mapping` and `filtering`, which explain the route.
 
 ## Logging
 
@@ -277,3 +333,13 @@ Intentional differences:
 - PREINIT: which games send it and whether READY at once is enough.
 - Which games send REPORT at all, and whether they retry a failed
   negotiation with a new cookie (the adaptive `retry` signal).
+- **Candidate:** the `symmetric-nat` mapping check (INITs from one client
+  reaching natneg1 and natneg2 from different source ports) against a real
+  symmetric NAT or carrier-grade NAT.
+- **Candidate:** the direct-failure prediction from mapping and filtering:
+  a symmetric client and a port-restricted peer fail direct and connect
+  through relay; a symmetric client and an address-restricted peer connect
+  direct (read from Black Hawk Down's client: pings answered at their source).
+- **Candidate:** the filtering classification (`open`, `address`, `port`,
+  `unknown`) on real NATs, including the `use_game_port` 0 case where the IP
+  probe reply is not counted. `address` was observed in PCSX2's Sockets mode.

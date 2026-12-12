@@ -107,6 +107,8 @@ type Handlers struct {
 	// serves its game prefixes on the same hosts.
 	GSA       http.Handler
 	GameStats Prefixed
+	// Extra are game-owned sites on other hosts (Black Hawk Down's news).
+	Extra []Route
 }
 
 // Host names the games and the Arcade contact (docs/services/web.md).
@@ -139,6 +141,9 @@ func DefaultRoutes(h Handlers) []Route {
 		add("gamestats", append(append([]string{}, MOTDHosts...), GameStatsHosts...), h.GameStats.Prefixes(), h.GameStats)
 	}
 	add("stella", StellaHosts, nil, h.Stella)
+	for _, r := range h.Extra {
+		add(r.Name, r.Hosts, r.Prefixes, r.Handler)
+	}
 	return out
 }
 

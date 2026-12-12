@@ -26,6 +26,7 @@ it unchanged and the mux routes by `Host` and path.
 | Stats files | `gamestats` | Text and XML stats of Tony Hawk's and Mortal Kombat titles (os-gamestats-web); games' own pages (Black Hawk Down leaderboards) |
 | GameSpy Arcade | `gsa` | MOTD, version check, software catalog, portraits, user files, chat clubs (gsa-motd-web) |
 | BF2142 stella | `games/bf2142/stats` | Stats site (`*.aspx`) and news XML |
+| Black Hawk Down news | `games/blkhwkdnps2` | ANNOUNCEMENTS list and messages (text) |
 
 ## Host names and routes
 
@@ -44,6 +45,7 @@ comments in gsa-motd-web `index.js`). A `*.` pattern matches any subdomain
 | `gamestats.gamespy.com`, `*.gamestats.gamespy.com` | the same prefixes, `/blkhwkdnps2/bhd_score2.asp`, `/blkhwkdntsps2/bhdts_score2.asp` (on the MOTD hosts too) | `gamestats` |
 | MOTD hosts | everything else (`/motd/`, `/software/`, `/users/`, `/aunit1.asp`, `/bundle.asp`, `/`) | `gsa` |
 | `stella.prod.gamespy.com` | all | BF2142 stella |
+| `www.novalogic.com`, `novalogic.com` | `/rebellion/...` | Black Hawk Down news ([announcements](../games/blkhwkdnps2/announcements.md)), a game route added through `Handlers.Extra` |
 
 Anything else answers 404. DNS for these names must point at the proxy.
 [web-nginx.conf](web-nginx.conf) is a sample server block. The client

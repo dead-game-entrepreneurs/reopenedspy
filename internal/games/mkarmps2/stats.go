@@ -135,6 +135,7 @@ type match struct {
 	key      string
 	gameType int
 	players  []snapstats.Player // ProfileID from pi_<n>
+	sender   int64              // pid_0, one of players
 	result   map[int64]outcome
 	fatality bool
 }
@@ -152,10 +153,10 @@ func profileID(s string) int64 {
 	return n
 }
 
-// readMatch reads a match report (sst 1). Each player reports separately and
-// from their own side: player 0 is the reporter (pid_0 = pi_0), and round
-// wins are r<round>w_<player>. ok is false for anything not counted: an
-// aborted match (gab), a draw, or a report that does not name its sender first.
+// readMatch reads a match report (sst 1). Each player reports separately; the
+// sender is pid_0 and must be one of the players (pi_<n>), usually but not
+// always pi_0, and round wins are r<round>w_<n> per player n. ok is false for
+// anything not counted: an aborted match (gab), a draw, or a stranger's report.
 func readMatch(r snapstats.Round) (m match, ok bool) {
 	if sst, _ := atoi(r.Game["sst"]); sst != snapMatch || r.Game["gab"] != "0" {
 		return match{}, false
@@ -176,24 +177,35 @@ func readMatch(r snapstats.Round) (m match, ok bool) {
 		m.players = append(m.players, p)
 		ids = append(ids, strconv.FormatInt(pid, 10))
 	}
-	if len(m.players) < 2 || m.players[0].Index != 0 || profileID(m.players[0].Keys["pid"]) != m.players[0].ProfileID {
+	for _, p := range r.Players {
+		if p.Index == 0 {
+			m.sender = profileID(p.Keys["pid"])
+		}
+	}
+	isPlayer := func(pid int64) bool {
+		return slices.ContainsFunc(m.players, func(q snapstats.Player) bool { return q.ProfileID == pid })
+	}
+	if len(m.players) < 2 || m.sender == 0 || !isPlayer(m.sender) {
 		return match{}, false
 	}
 	// A session that proved a profile may only report as that profile.
-	if hostProved(r) && int64(r.HostProfileID) != m.players[0].ProfileID {
+	if hostProved(r) && int64(r.HostProfileID) != m.sender {
 		return match{}, false
 	}
 	slices.Sort(ids)
 	m.key = strconv.Itoa(gt) + ":" + strconv.Itoa(ugi) + ":" + strings.Join(ids, ",")
 	if r.Game["dsc"] == "1" || r.Game["dct"] == "1" {
-		// The report comes from the player still connected; pro names the one
-		// who dropped (observed, docs/games/mkarmps2/README.md#match-reports).
+		// pro names the player who dropped, whoever sends the report (observed,
+		// docs/games/mkarmps2/README.md#match-reports); otherwise the sender's opponent.
 		quitter := profileID(r.Game["pro"])
-		if quitter == m.players[0].ProfileID || !slices.ContainsFunc(m.players, func(q snapstats.Player) bool { return q.ProfileID == quitter }) {
+		if !isPlayer(quitter) {
 			if len(m.players) != 2 {
 				return match{}, false
 			}
-			quitter = m.players[1].ProfileID
+			quitter = m.players[0].ProfileID
+			if quitter == m.sender {
+				quitter = m.players[1].ProfileID
+			}
 		}
 		m.result[quitter] = dropped
 		return m, true
@@ -302,7 +314,7 @@ func sender(r snapstats.Round) (int64, string) {
 		return pid, proof
 	}
 	if m, ok := readMatch(r); ok {
-		return m.players[0].ProfileID, proof
+		return m.sender, proof
 	}
 	return 0, ""
 }

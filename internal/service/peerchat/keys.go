@@ -81,6 +81,33 @@ func handleGetKey(_ context.Context, so *Service, u *user, f []string) {
 	so.numeric(u, 700, "", t.nick+" "+t.nick+" "+f[2]+" :"+peerchat.Values(values), false)
 }
 
+// overlaid replaces the pairs of t's channel keys a KeyOverlay supplies.
+func (so *Service) overlaid(t *user, pairs []peerchat.Pair) []peerchat.Pair {
+	over := so.overlay(t)
+	if over == nil {
+		return pairs
+	}
+	out := make([]peerchat.Pair, len(pairs))
+	for i, p := range pairs {
+		if v, ok := over[p.Key]; ok {
+			p.Value = v
+		}
+		out[i] = p
+	}
+	return out
+}
+
+func (so *Service) overlay(t *user) map[string]string {
+	if so.deps.KeyOverlay == nil || t == nil {
+		return nil
+	}
+	pid := t.peerProfileID()
+	if pid == 0 {
+		return nil
+	}
+	return so.deps.KeyOverlay.ChannelKeys(t.gameID, pid)
+}
+
 func handleSetCKey(_ context.Context, so *Service, u *user, f []string) {
 	c := so.channel(f[1])
 	t := so.nicks[peerchat.ToLower(f[2])]
@@ -94,7 +121,7 @@ func handleSetCKey(_ context.Context, so *Service, u *user, f []string) {
 	if tm == nil {
 		return
 	}
-	pairs := peerchat.ParseKV(combinedKV(f, 3))
+	pairs := so.overlaid(t, peerchat.ParseKV(combinedKV(f, 3)))
 	for _, p := range pairs {
 		tm.keys.set(p.Key, p.Value)
 	}
@@ -179,7 +206,17 @@ func (so *Service) getCKeyReply(u *user, c *channel, name string, t *user, flags
 		if t != nil {
 			nick = t.nick
 		}
-		values, named := keyValues(keys, store.get, store.matching)
+		get, matching := store.get, store.matching
+		if over := so.overlay(t); over != nil {
+			get = func(k string) string {
+				if v, ok := over[k]; ok {
+					return v
+				}
+				return store.get(k)
+			}
+			matching = func(k string) []peerchat.Pair { return so.overlaid(t, store.matching(k)) }
+		}
+		values, named := keyValues(keys, get, matching)
 		so.numeric(u, 702, name, nick+" "+numeric+" :"+values+named, false)
 	}
 	if last {

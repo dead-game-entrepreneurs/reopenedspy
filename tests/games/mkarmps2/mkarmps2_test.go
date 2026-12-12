@@ -595,3 +595,29 @@ func TestProofsOff(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, snapstats.Rejected, v)
 }
+
+func TestLobbyKeys(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+	lobby := mkarmps2.NewLobbyKeys(nil, f.store, 0)
+	require.NoError(t, lobby.Refresh(ctx))
+	require.Nil(t, lobby.ChannelKeys(mkarmps2.GameID, int(f.a)), "no page, no overlay: the client's own keys stand")
+
+	f.report(t, mkarmps2.GameID, "50", f.a, f.b, "110", "000", nil)
+	require.NoError(t, lobby.Refresh(ctx))
+	a := lobby.ChannelKeys(mkarmps2.GameID, int(f.a))
+	require.Equal(t, map[string]string{
+		"b_0_0": "1", "b_0_1": "1", "b_0_2": "1", "b_0_3": "0", "b_0_4": "1", "b_0_5": "0", // rank, position, W, L, streak, disconnects
+		"b_1_0": "-1", "b_1_1": "-1", "b_1_2": "0", "b_1_3": "0", "b_1_4": "0", "b_1_5": "0", // unranked: N/A
+	}, a)
+	b := lobby.ChannelKeys(mkarmps2.GameID, int(f.b))
+	require.Equal(t, []string{"2", "2", "0", "1", "-1", "0"},
+		[]string{b["b_0_0"], b["b_0_1"], b["b_0_2"], b["b_0_3"], b["b_0_4"], b["b_0_5"]})
+	require.Nil(t, lobby.ChannelKeys(mkarmps2.PALGameID, int(f.a)), "PAL is its own game")
+
+	// The same numbers GetPlayerStats sends.
+	gs := f.doc(t, "/mkarmps2/GetPlayerStats.asp?profile_id="+id(f.b)).all("GAME_STATS")[0]
+	for i, name := range mkarmps2.GameStatsNames {
+		require.Equal(t, gs.attr(name), b["b_0_"+strconv.Itoa(i)], name)
+	}
+}

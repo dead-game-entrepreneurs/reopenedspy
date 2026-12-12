@@ -297,6 +297,38 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   in Latin-1, with other characters as `?`.
 - With no stored messages the game gets the built-in welcome (`msg0.txt`).
 
+## Lobby keys
+
+**Client:**
+- **Publishing:** each player's lobby panel (rank, W/L, streak,
+  disconnects) comes from peerchat channel keys the player's own console
+  publishes: `b_<type>_0`..`b_<type>_5`, set from `GAME_STATS`, plus `b_cl`
+  and `b_sl`.
+- **Where they come from:**
+  - At lobby sign-in the game copies the whole account object, key table
+    included, into the lobby layer's player object (`0x361700`, copying
+    `+0x1b4`/`+0x274` into `gp-0x51a0`).
+  - On each room join it publishes the `b_*` keys from that copy
+    (`0x364370` → `0x3653c0`, `SETCKEY`).
+- **No refresh:** later `GetPlayerStats` fetches (`0x3cc0c0` after
+  matches, `0x3cfde0` periodically) update only the account object, which
+  is why the main menu is current. The call that follows them (`0x367bb0`)
+  is empty in this build. So within a session the lobby keeps the stats it
+  had at sign-in.
+- **Observed** on 2026-12-12: a player's console fetched its new record
+  after a match and kept publishing the old one until it signed in again.
+
+**Server:** `mkarmps2.LobbyKeys` is peerchat's
+[key overlay](../../services/peerchat.md#key-overlay) for both games:
+- **Values:** each profile's `b_<type>_0..5`, with the same values as
+  `GetPlayerStats`' `GAME_STATS` (rank and position −1 when unranked).
+- **Refresh:** held in memory and rebuilt from the stats pages every 15
+  seconds.
+- **Effect:** other players see current stats when the game next reads
+  keys, at a room join or its periodic `GETCKEY` of the room.
+- **The player's own panel** may still show the sign-in values
+  (**candidate**: it may also take the server's `BCAST`).
+
 ## Retail tests
 
 - **Candidate:** the stats screens show the ladder, the hall of fame pages,
@@ -308,6 +340,8 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   finished race reports them.
 - **Candidate:** what the six-field `page_type` 2 record is for.
 - **Candidate:** the PAL disc matches the US one.
+- **Candidate:** other players' lobby panels show current stats from the
+  key overlay, and whether the player's own panel updates too.
 - **Candidate:** `pro` in a disconnect report names the player who dropped.
 - **Read from client code, not yet seen verified:** a real console's
   `aut_0` matches the password and session challenge (a new profile's first

@@ -60,6 +60,15 @@ type Deps struct {
 	Store Store
 	// Accounts may be nil: logins then fail and REGISTERNICK reports 711.
 	Accounts Accounts
+	// KeyOverlay may be nil; it replaces channel keys clients publish.
+	KeyOverlay KeyOverlay
+}
+
+// KeyOverlay supplies current values for a member's channel keys, for games
+// whose clients publish stale ones (docs/services/peerchat.md#key-overlay).
+// It runs with the runtime lock held, so it must not wait on storage.
+type KeyOverlay interface {
+	ChannelKeys(gameID, profileID int) map[string]string
 }
 
 // Options are peerchat settings; zero values take upstream's defaults.

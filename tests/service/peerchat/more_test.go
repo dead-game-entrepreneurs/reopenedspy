@@ -225,3 +225,41 @@ func TestReport(t *testing.T) {
 	assert.Zero(t, title.PlayersInLobbies, "chat rooms are not hosted games")
 	assert.Empty(t, title.Lobbies)
 }
+
+// overlay serves fixed keys for profile 42, as the Peer SDK names it in the
+// username ("X<ip>X|42").
+type overlay map[string]string
+
+func (o overlay) ChannelKeys(_, profileID int) map[string]string {
+	if profileID == 42 {
+		return o
+	}
+	return nil
+}
+
+func TestKeyOverlay(t *testing.T) {
+	s := startWith(t, pc.Options{}, func(d *pc.Deps) { d.KeyOverlay = overlay{"b_0_2": "7", "b_0_0": "1"} })
+	a, b := s.dial(t), s.dial(t)
+	a.send("NICK Alice")
+	a.send("USER XaaaaaaaaX|42 127.0.0.1 s :realname")
+	a.until(" 377 ")
+	b.register("Bob")
+	a.send("JOIN #keys")
+	a.until(" 366 ")
+	b.send("JOIN #keys")
+	b.until(" 366 ")
+	a.until(" JOIN #keys")
+
+	// The client publishes its stale sign-in copy; the server keeps current values.
+	a.send(`SETCKEY #keys Alice :\b_0_0\-1\b_0_2\0\b_cl\MKE`)
+	a.expect(`:s 702 #keys #keys Alice BCAST :\b_0_0\1\b_0_2\7\b_cl\MKE`)
+	b.expect(`:s 702 #keys #keys Alice BCAST :\b_0_0\1\b_0_2\7\b_cl\MKE`)
+	b.send(`GETCKEY #keys * 3 000 :\b_0_0\b_0_2\b_cl\b_1_0`)
+	b.expect(`:s 702 Bob #keys Alice 3 :\1\7\MKE\`, `:s 702 Bob #keys Bob 3 :\\\\`, ":s 703 Bob #keys 3 :End of GETCKEY")
+	b.send(`GETCKEY #keys Alice 4 000 :\b_0_*`)
+	b.expect(`:s 702 Bob #keys Alice 4 :\b_0_0\1\b_0_2\7`, ":s 703 Bob #keys 4 :End of GETCKEY")
+
+	// Bob has no profile in his username, so his keys are his own.
+	b.send(`SETCKEY #keys Bob :\b_0_2\3`)
+	b.expect(`:s 702 #keys #keys Bob BCAST :\b_0_2\3`)
+}

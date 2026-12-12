@@ -34,9 +34,12 @@ candidate). Record results there, with the game, disc or build, and date.
   who dropped
 - [Mortal Kombat: Deception](games/mkdeceptionps2/README.md#retail-tests):
   the match report keys and results read from client code (round winners,
-  puzzle survivors, the chess score), which player `profile_aborted` names,
-  that a console's `auth_0` verifies, the stats screens and news, and the PAL
-  disc (`mkdeceppalps2`)
+  puzzle survivors, the chess score); that a finished match sends two
+  reports with the same `unique_game_id`; which player `profile_aborted`
+  names; that `fatality` is a fatality finish; whether the game publishes lobby keys only from a sign-in copy
+  and the lobby shows the overlay's current stats; that every sign-in sends
+  a profile snapshot; the stats screens and news; and the PAL disc
+  (`mkdeceppalps2`)
 - [Server stats](services/registry.md#stats): the names behind games' numbered
   settings, such as Midnight Club 3's `city` and `type` (observed in a retail
   heartbeat on 2026-12-11: `gamemode` `openstaging`, `city` 3, `type` 4)

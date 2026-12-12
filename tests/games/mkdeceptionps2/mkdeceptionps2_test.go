@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/md5"
 	"encoding/hex"
+	"encoding/json"
 	"encoding/xml"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/kombat"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/mkarmps2"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/mkdeceptionps2"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/snapstats"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/storage"
@@ -275,10 +277,18 @@ func TestSite(t *testing.T) {
 func TestLobbyKeysServeEveryGame(t *testing.T) {
 	f := setup(t)
 	f.send(t, mkdeceptionps2.GameID, report("7300", mkdeceptionps2.Puzzle, f.a, f.b, "alive", "110", "001", nil))
-	lobby := kombat.NewLobbyKeys(nil, f.store, 0, mkdeceptionps2.Game)
-	require.NoError(t, lobby.Refresh(context.Background()))
+	// An Armageddon record for the same profile: one overlay serves both games.
+	ctx := context.Background()
+	require.NoError(t, f.store.PutPlayerProgress(ctx, storage.PlayerProgressPage{GameID: mkarmps2.GameID, ProfileID: f.a,
+		PageKey: kombat.PageKey, Data: json.RawMessage(`{"modes":[{"wins":0,"losses":2,"streak":-2,"recent":[{"t":1,"o":"l"},{"t":2,"o":"l"}]},{}]}`)}))
+	lobby := kombat.NewLobbyKeys(nil, f.store, 0, mkarmps2.Game, mkdeceptionps2.Game)
+	require.NoError(t, lobby.Refresh(ctx))
 	keys := lobby.ChannelKeys(mkdeceptionps2.GameID, int(f.a))
 	require.Equal(t, "1", keys["b_1_2"], "puzzle wins")
 	require.Equal(t, "-1", keys["b_2_0"], "unranked in chess")
 	require.Len(t, keys, 18)
+	mka := lobby.ChannelKeys(mkarmps2.GameID, int(f.a))
+	require.Len(t, mka, 12, "Armageddon has two modes")
+	require.Equal(t, []string{"1", "1", "0", "2", "-2"}, []string{mka["b_0_0"], mka["b_0_1"], mka["b_0_2"], mka["b_0_3"], mka["b_0_4"]})
+	require.Equal(t, "0", keys["b_0_3"], "each game keeps its own record")
 }

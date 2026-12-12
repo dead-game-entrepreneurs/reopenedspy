@@ -220,9 +220,11 @@ code `0x284c8`-`0x295f8`, read from client code):
 - **What counts:** a completed gstats snapshot from one of the pair's
   addresses, for the same game, within 10 min of that pair's direct
   introduction (`MatchReported`, fed by gstats). Games with stats rules
-  count only match reports, finished or not: Mortal Kombat: Deception
-  sends a profile snapshot at every sign-in, which proves nothing about a
-  pair (`snapstats.Matcher`).
+  count only match reports, finished or not (`snapstats.Matcher`). A
+  profile snapshot proves nothing about a pair. **Observed** on 2026-12-12:
+  Mortal Kombat: Deception sent one right after sign-in (client: built from
+  the signed-in account, `0x40a090`). That it sends one at every sign-in is
+  a **candidate**.
 - **Effect:** the pair is marked connected for 10 min. Its next
   negotiations are direct, with no `retry` or `symmetric-nat` relay, and an
   earlier failure report is cleared.
@@ -358,6 +360,9 @@ Intentional differences:
   a symmetric client and a port-restricted peer fail direct and connect
   through relay; a symmetric client and an address-restricted peer connect
   direct (read from Black Hawk Down's client: pings answered at their source).
+- **Candidate:** Mortal Kombat: Deception's match reports, finished or
+  not, mark its pair connected, and its sign-in profile snapshots do not
+  ([mkdeceptionps2](../games/mkdeceptionps2/README.md#relay)).
 - **Candidate:** the filtering classification (`open`, `address`, `port`,
   `unknown`) on real NATs, including the `use_game_port` 0 case where the IP
   probe reply is not counted. `address` was observed in PCSX2's Sockets mode.

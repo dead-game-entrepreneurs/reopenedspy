@@ -79,23 +79,31 @@ sign-in.
 The [shared rules](../mkarmps2/README.md#stats-rules) apply (a match counts
 once, by its key: game type, `unique_game_id` and the sorted profile IDs;
 only the sender's own report counts; streaks; rankings). What Deception
-reads:
+reads. Each rule follows the client code cited under
+[match reports](#match-reports); no Deception match has been seen yet, so
+every result below is a **candidate** until one is.
 
 - **Players:** a report counts only with two distinct `profile_id_<n>`
-  players, one of them the sender (`pid_0`).
-- **Versus:** the player with more `round_winner` rounds wins. A fatality
-  (`fatality` 1) adds to the winner's fatalities, as Armageddon's `ft`
-  (**candidate:** the code only shows it is result field 0).
-- **Puzzle:** the player with more `alive` rounds wins.
-- **Chess:** the player whose `round_0_chess_score` is 1 wins.
-- **Equal rounds:** not counted.
+  players, one of them the sender (`pid_0`). Client: `profile_id_0` is the
+  console's own account, `profile_id_1` the opponent's (`0x40ad90`).
+- **Versus:** the player with more `round_winner` rounds wins (client:
+  `0x40aa50`). A fatality (`fatality` 1) adds to the winner's fatalities, as
+  Armageddon's `ft` (**candidate:** the code only shows it is result field
+  0, `0x40a9e0`).
+- **Puzzle:** the player with more `alive` rounds wins (client: `0x2d6dd0`
+  decides the match the same way).
+- **Chess:** the player whose `round_0_chess_score` is 1 wins (client:
+  `0x371270`).
+- **Equal rounds:** not counted. This is our rule.
 - **A player left** (`game_aborted` 1): the player `profile_aborted` names
-  gets a disconnect and their streak goes to 0. Nobody gets a win or a loss.
-  A report whose `profile_aborted` names neither player is not counted.
-- **A lost connection** (`disconnect` 1 alone) names nobody, so it counts
-  for no one. Armageddon blames the player in `pro` instead, because its
-  reports always name one. This is our rule, not the game's, so the
-  community can change it.
+  gets a disconnect and their streak goes to 0 (client: `0x409ee0` sets
+  both). Nobody gets a win or a loss, and a report whose `profile_aborted`
+  names neither player is not counted. These are our rules, the same as
+  Armageddon's.
+- **A lost connection** (`disconnect` 1 alone) names nobody (client:
+  `0x409f30`), so it counts for no one. Armageddon blames the player in
+  `pro` instead, because its reports always name one. This is our rule,
+  not the game's, so the community can change it.
 
 Each report must carry its sender's proof, as below.
 
@@ -112,8 +120,9 @@ into the profile snapshot's builder (`0x408e00`).
 `Rules.Verify` checks it as for Armageddon, with the sender's stored
 password. `REOPENEDSPY_MKD_PROOFS=false` turns the check off.
 
-**Observed:** the first production profile snapshot carries a challenge and
-`auth_0`, and its player's account has a stored password.
+**Observed** on 2026-12-12: the first production profile snapshot
+carried a challenge and `auth_0`. When the check was deployed, it
+verified against the player's stored password, and the snapshot was applied.
 
 ## Stats site
 
@@ -164,8 +173,14 @@ The overlay is right either way.
 
 NAT negotiation and the relay are shared by every game. Deception's match
 reports, finished or not, count as the
-[success signal](../../services/natneg.md#adaptive-signals). The profile
-snapshot sent at sign-in does not (`snapstats.Matcher`).
+[success signal](../../services/natneg.md#adaptive-signals); its profile
+snapshots do not (`snapstats.Matcher`). Evidence:
+- **Observed:** the one profile snapshot so far came right after sign-in
+  (2026-12-12).
+- **Client:** it is built from the signed-in account (`0x40a090`, data from
+  `0x408e00`).
+- **Candidate:** that every sign-in sends one, and that match reports
+  arrive only after a match was played.
 
 ## Retail tests
 
@@ -175,11 +190,11 @@ snapshot sent at sign-in does not (`snapstats.Matcher`).
 - **Candidate:** which player `profile_aborted` names for errors −8 and
   −13, and that a player quitting from the pause menu is one of them.
 - **Candidate:** `fatality` is a fatality finish.
-- **Read from client code, not yet seen verified:** a console's `auth_0`
-  matches the password and session challenge. The first profile snapshot
-  after deploy is the quickest check (`snapshot not counted` with reason
-  `proof rejected` would mean it does not).
 - **Candidate:** the stats screens show the ladders, the hall of fame and
   the player's own row, and the news appears.
-- **Candidate:** whether the lobby shows current stats from the overlay.
+- **Candidate:** whether Deception publishes its lobby keys only from a
+  sign-in copy, as Armageddon does, and whether the lobby shows current
+  stats from the overlay.
+- **Candidate:** every sign-in sends a profile snapshot, which must not
+  mark a NAT negotiation pair as connected.
 - **Candidate:** the PAL disc matches the US one.

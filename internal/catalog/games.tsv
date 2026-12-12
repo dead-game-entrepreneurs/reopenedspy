@@ -764,7 +764,7 @@
 844	bfield1942ps2	HpWx9z	6500	0	0	Battlefield Modern Combat (PS2)	\country\gamemode\gametype\gamever\hostname\mapname\maxplayers\numplayers\password	\0\0\0\0\0\0\1\1\1
 845	dsiege2	tE42u7	6500	0	0	Dungeon Siege 2 The Azunite Prophecies	\char_level\char_num\cid\game_mode\gamever\goldshare\haddr\hostname\mapname\max_chars\max_party\maxplayers\numplayers\party_level\password\playerpause\world	\1\1\0\0\0\1\0\0\0\1\1\1\1\1\1\1\0
 846	judgedredddi	t3D7Bz	6500	0	0	Judge Dredd (disabled)	\country\gamemode\gametype\gamever\hostname\mapname\maxplayers\numplayers\password	\0\0\0\0\0\0\1\1\1
-847	coldwinter	W9f5Cb1	6500	0	2	Cold Winter		
+847	coldwinter	W9f5Cb1	6500	0	0	Cold Winter		
 848	haegemoniaxp	LiQwZF	6500	0	0	Hegemonia Expansion	\country\gamemode\gametype\gamever\hostname\mapname\maxplayers\numplayers\password	\0\0\0\0\0\0\1\1\1
 849	asbball2005ps2	Y3pG1m	6500	0	0	All-star Baseball 2005	\country\gamemode\gametype\gamever\hostname\mapname\maxplayers\numplayers\password	\0\0\0\0\0\0\1\1\1
 850	castlestrike	GPcglz	6500	0	0	Castle Strike	\country\gamemode\gametype\gamever\hostname\mapname\maxplayers\numplayers\password	\0\0\0\0\0\0\1\1\1

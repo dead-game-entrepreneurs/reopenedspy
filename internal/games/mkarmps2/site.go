@@ -46,6 +46,7 @@ type SiteStore interface {
 
 // Site serves both games' folders:
 //
+//	(the folder itself)                     an empty string table
 //	GetServerInfo.asp                       time and age limits
 //	GetPlayerStats.asp?profile_id=N         a profile's stats and own ranking rows
 //	GetOnlineStats.asp, GetHOFStats.asp     ranking and hall of fame pages
@@ -86,7 +87,7 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if gameID == 0 || r.Method != http.MethodGet {
-		http.NotFound(w, r)
+		notFound(w)
 		return
 	}
 	s.log.Debug("mkarmps2 request", "ip", web.ClientIP(r), "path", r.URL.Path, "game_id", gameID)
@@ -95,6 +96,10 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var err error
 	ctype := "application/xml; charset=utf-8"
 	switch {
+	case rest == "":
+		// The game's string table: base URL plus LOCAL_INFO string_table, which
+		// we leave empty, so the folder itself (README.md#getserverinfoasp).
+		body = []byte(localization)
 	case strings.EqualFold(rest, "GetServerInfo.asp"):
 		body = []byte(s.serverInfo().Document())
 	case strings.EqualFold(rest, "GetPlayerStats.asp"):
@@ -116,17 +121,17 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(rest, "news/msg") && strings.HasSuffix(rest, ".txt"):
 		id, convErr := strconv.ParseInt(strings.TrimSuffix(strings.TrimPrefix(rest, "news/msg"), ".txt"), 10, 64)
 		if convErr != nil || id < 0 {
-			http.NotFound(w, r)
+			notFound(w)
 			return
 		}
 		body, err = s.newsBody(ctx, gameID, id)
 		ctype = "text/plain; charset=iso-8859-1"
 	default:
-		http.NotFound(w, r)
+		notFound(w)
 		return
 	}
 	if errors.Is(err, storage.ErrNotFound) {
-		http.NotFound(w, r)
+		notFound(w)
 		return
 	}
 	if err != nil {
@@ -137,6 +142,13 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", ctype)
 	w.Write(body)
 }
+
+// localization is an empty string table: the game reads STRING id/value
+// children (0x3cac20) and fails its online login on an error or empty body.
+const localization = `<?xml version="1.0"?>` + "\n" + `<STRINGS></STRINGS>`
+
+// notFound answers 404 with no body, as OpenSpy's stub site did.
+func notFound(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) }
 
 // dateAttrs are the server date as the game reads it: month from 0, year
 // minus 1900 (GetServerInfo.js upstream).

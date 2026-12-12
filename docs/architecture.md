@@ -18,7 +18,8 @@ share, and keeps the games themselves as data: the embedded
 [catalog](../internal/catalog) of 2,816 games and 1,766 lobby groups,
 converted from OpenSpy's Gamemaster database ([list by platform](games.md)). Code under
 `internal/games/<slug>` exists only for games with their own listeners or
-quirks: Battlefield 2142 (FESL) and UT2003/UT2004 (master server clients).
+quirks: Battlefield 2142 (FESL), UT2003/UT2004 (master server clients), and
+the stats and news of Black Hawk Down and Mortal Kombat: Armageddon (PS2).
 
 ## Process
 
@@ -84,7 +85,7 @@ PostgreSQL and memory implementations and one migration:
 | Domain | Migration | Tables |
 | --- | --- | --- |
 | accounts | `0001_accounts.sql` | users, profiles, buddies, blocks, buddy requests, offline messages |
-| persist | `0002_persist.sql` | gstats persistent data, keyed data, game snapshots |
+| persist | `0002_persist.sql`, `0009_snapshot_challenge.sql` | gstats persistent data, keyed data, game snapshots (with their session challenge) |
 | cdkeys | `0003_cdkeys.sql` | CD keys, their profiles, per-game rules |
 | peerchat | `0004_peerchat.sql` | usermodes, chanprops, operators |
 | fesl | `0005_fesl.sql` | entitlements, object inventory |

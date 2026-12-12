@@ -127,7 +127,9 @@ key* signs in as `Options.CDKeyFallbackProfile` when set (upstream
 
 ### Game snapshots
 
-`\newgame\` creates a snapshot (game, current profile or 0, client
+`\newgame\` creates a snapshot (game, current profile if proved with
+`\authp\` or 0, the session challenge `SessionChallenge(sesskey)` that games
+make players' proofs with, client
 `ip:port`) when the game is authenticated, and maps the client's `sesskey`
 to it. `\updgame\` `gamedata` is `\x01`-separated text read by upstream's
 `KeyStringToMap` (positions alternate key/value; empty tokens count); each
@@ -241,6 +243,9 @@ Intentional differences:
 - A failed CD key `authp` without a fallback profile answers bad credentials;
   upstream failed on the missing profile (database error text).
 - `\newgame\` before `\auth\` creates no snapshot (upstream looked up game 0).
+- A snapshot records the session's profile only when `\authp\` proved it.
+  Upstream stored the current profile, which `\getpid\` sets without proof,
+  so processors could not tell a proved sender from a looked-up one.
 - Snapshot updates store `completed` and read it back; upstream wrote
   `completed` but read `complete`.
 - Completed snapshots go to `Deps.Processor` (the [snapshot stats

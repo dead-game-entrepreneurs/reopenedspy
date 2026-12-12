@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strconv"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -62,24 +63,24 @@ type fixture struct {
 // flaky fails the next failPersist slot writes and failPages page listings.
 type flaky struct {
 	*storage.Memory
-	failPersist, failPages int
+	failPersist, failPages atomic.Int32
 }
 
 var errFlaky = errors.New("synthetic storage failure")
 
 func (f *flaky) SetPersistData(ctx context.Context, k storage.PersistKey, data []byte) (time.Time, error) {
-	if f.failPersist > 0 {
-		f.failPersist--
+	if f.failPersist.Add(-1) >= 0 {
 		return time.Time{}, errFlaky
 	}
+	f.failPersist.Store(0)
 	return f.Memory.SetPersistData(ctx, k, data)
 }
 
 func (f *flaky) PlayerProgressPages(ctx context.Context, gameID int, pageKey string) ([]storage.PlayerProgressPage, error) {
-	if f.failPages > 0 {
-		f.failPages--
+	if f.failPages.Add(-1) >= 0 {
 		return nil, errFlaky
 	}
+	f.failPages.Store(0)
 	return f.Memory.PlayerProgressPages(ctx, gameID, pageKey)
 }
 
@@ -102,7 +103,7 @@ func setup(t *testing.T, rules snapstats.Ruleset) *fixture {
 
 func (f *fixture) snapshot(t *testing.T, data map[string]string, done bool) int64 {
 	ctx := context.Background()
-	id, err := f.store.CreateGameSnapshot(ctx, gameID, int(f.a), "192.0.2.20:6500")
+	id, err := f.store.CreateGameSnapshot(ctx, gameID, int(f.a), "192.0.2.20:6500", "")
 	require.NoError(t, err)
 	require.NoError(t, f.store.AppendGameSnapshot(ctx, id, storage.GameSnapshotUpdate{GameID: gameID, Data: data, Completed: done}))
 	return id
@@ -188,7 +189,7 @@ func TestRetryAfterSlotWriteFails(t *testing.T) {
 	ctx := context.Background()
 	f := setup(t, countRules{})
 	id := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10), "k_0": "5"}, true)
-	f.flaky.failPersist = 1
+	f.flaky.failPersist.Store(1)
 	require.ErrorIs(t, f.proc.ProcessSnapshot(ctx, id), errFlaky)
 	require.False(t, f.processed(t, id))
 	require.Equal(t, page{K: 5, Rounds: 1}, f.page(t, f.a), "the page committed before the slot write")
@@ -205,7 +206,7 @@ func TestRunAppliesPushedSnapshots(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	f := setup(t, countRules{})
-	f.flaky.failPages = 1 // the startup rewrite is retried at the next sweep
+	f.flaky.failPages.Store(1) // the startup rewrite is retried at the next sweep
 	// A page from before the processor ran gets its persist slot on start.
 	require.NoError(t, f.store.UpdatePlayerProgress(ctx, gameID, f.b, "count", func(json.RawMessage) (json.RawMessage, error) {
 		return json.Marshal(page{K: 8, Rounds: 2})
@@ -230,4 +231,198 @@ func TestRunAppliesPushedSnapshots(t *testing.T) {
 	cancel()
 	require.ErrorIs(t, <-errc, context.Canceled)
 	require.Equal(t, page{K: 4, Rounds: 1}, f.page(t, f.a), "applied once, whether pushed or swept")
+}
+
+// orderRules records the order snapshots reach a page.
+type orderRules struct{ countRules }
+
+func (orderRules) PageKey() string { return "order" }
+
+func (orderRules) Add(old json.RawMessage, r snapstats.Round, _ snapstats.Player) (json.RawMessage, error) {
+	var pg struct {
+		IDs []int64 `json:"ids"`
+	}
+	if old != nil {
+		if err := json.Unmarshal(old, &pg); err != nil {
+			return nil, err
+		}
+	}
+	pg.IDs = append(pg.IDs, r.SnapshotID)
+	return json.Marshal(pg)
+}
+
+func (orderRules) Persist(json.RawMessage) ([]snapstats.Slot, error) { return nil, nil }
+
+func TestBacklogBeforePushed(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, orderRules{})
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: orderRules{}}, Batch: 2, PollInterval: time.Hour})
+	var want []int64
+	for range 5 {
+		want = append(want, f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true))
+	}
+	// A newer completion is pushed before the processor starts on the backlog.
+	live := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true)
+	s, err := f.store.GameSnapshot(ctx, live)
+	require.NoError(t, err)
+	f.proc.SnapshotCompleted(ctx, s)
+	want = append(want, live)
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	require.Eventually(t, func() bool { return f.processed(t, live) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, want, got.IDs, "oldest first, the pushed one last")
+}
+
+// verifyRules answers Verify with whatever *verdict holds.
+type verifyRules struct {
+	countRules
+	verdict *snapstats.Verdict
+}
+
+func (v verifyRules) Verify(context.Context, snapstats.Round) (snapstats.Verdict, error) {
+	return *v.verdict, nil
+}
+
+func TestRetryKeepsAnEarlierVerdict(t *testing.T) {
+	ctx := context.Background()
+	verdict := snapstats.Verified
+	f := setup(t, verifyRules{verdict: &verdict})
+	id := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10), "k_0": "2",
+		"pid_1": strconv.FormatInt(f.b, 10), "k_1": "1"}, true)
+	f.flaky.failPersist.Store(1) // a's page is written, then its slot write fails
+	require.ErrorIs(t, f.proc.ProcessSnapshot(ctx, id), errFlaky)
+	require.False(t, f.processed(t, id))
+
+	verdict = snapstats.Rejected // say a's password changed before the retry
+	require.NoError(t, f.proc.ProcessSnapshot(ctx, id))
+	require.True(t, f.processed(t, id))
+	require.Equal(t, page{K: 2, Rounds: 1}, f.page(t, f.a))
+	require.Equal(t, page{K: 1, Rounds: 1}, f.page(t, f.b), "the retry finishes b instead of dropping it")
+
+	other := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10), "k_0": "5"}, true)
+	require.NoError(t, f.proc.ProcessSnapshot(ctx, other))
+	require.True(t, f.processed(t, other))
+	require.Equal(t, page{K: 2, Rounds: 1}, f.page(t, f.a), "a fresh rejected round still does not count")
+}
+
+func TestDrainPastAbandoned(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, orderRules{})
+	for range 8 {
+		f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, false) // never finished
+	}
+	older := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true)
+	live := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true)
+	later := time.Now().Add(7 * time.Hour) // every unfinished snapshot is past Abandon
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: orderRules{}}, Batch: 2, PollInterval: time.Hour,
+			Now: func() time.Time { return later }})
+	s, err := f.store.GameSnapshot(ctx, live)
+	require.NoError(t, err)
+	f.proc.SnapshotCompleted(ctx, s)
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	require.Eventually(t, func() bool { return f.processed(t, live) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, []int64{older, live}, got.IDs, "the drain gets past a window of abandoned snapshots")
+}
+
+// slotRules records order like orderRules and writes a persist slot, so a
+// failing slot write fails the round.
+type slotRules struct{ orderRules }
+
+func (slotRules) Persist(json.RawMessage) ([]snapstats.Slot, error) {
+	return []snapstats.Slot{{Type: storage.PersistPublicRO, Index: 3, Data: []byte("x\x00")}}, nil
+}
+
+func TestPushedWaitsForAFailingOlder(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, slotRules{})
+	pid := strconv.FormatInt(f.a, 10)
+	older := f.snapshot(t, map[string]string{"pid_0": pid}, true)
+	f.flaky.failPersist.Store(1 << 20) // older keeps failing
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store, Persist: f.flaky},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: slotRules{}}, Batch: 2, PollInterval: time.Hour})
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	push := func(data map[string]string) int64 {
+		id := f.snapshot(t, data, true)
+		s, err := f.store.GameSnapshot(ctx, id)
+		require.NoError(t, err)
+		f.proc.SnapshotCompleted(ctx, s)
+		return id
+	}
+	live := push(map[string]string{"pid_0": pid})
+	require.Never(t, func() bool { return f.processed(t, live) }, 300*time.Millisecond, 20*time.Millisecond,
+		"a newer snapshot does not pass an older one that keeps failing")
+
+	f.flaky.failPersist.Store(0)
+	next := push(map[string]string{"pid_0": pid})
+	require.Eventually(t, func() bool { return f.processed(t, next) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, []int64{older, live, next}, got.IDs, "once the older one succeeds, all apply in order")
+}
+
+func TestFailingOlderBehindUnfinishedWindow(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, slotRules{})
+	pid := strconv.FormatInt(f.a, 10)
+	for range 8 { // Batch 2 reads 8 at a time: a full window of young unfinished rounds
+		f.snapshot(t, map[string]string{"pid_0": pid}, false)
+	}
+	older := f.snapshot(t, map[string]string{"pid_0": pid}, true)
+	f.flaky.failPersist.Store(1 << 20)
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store, Persist: f.flaky},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: slotRules{}}, Batch: 2, PollInterval: time.Hour})
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	push := func() int64 {
+		id := f.snapshot(t, map[string]string{"pid_0": pid}, true)
+		s, err := f.store.GameSnapshot(ctx, id)
+		require.NoError(t, err)
+		f.proc.SnapshotCompleted(ctx, s)
+		return id
+	}
+	live := push()
+	require.Never(t, func() bool { return f.processed(t, live) }, 300*time.Millisecond, 20*time.Millisecond,
+		"the failing snapshot behind the unfinished window still holds newer ones back")
+	f.flaky.failPersist.Store(0)
+	next := push()
+	require.Eventually(t, func() bool { return f.processed(t, next) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, []int64{older, live, next}, got.IDs)
 }

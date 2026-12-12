@@ -316,3 +316,15 @@ func (u utPublisher) ServerRemoved(l utmaster.Listing) {
 		u.reg.Publish(registry.DeleteServer, srv)
 	}
 }
+
+// mkaProofs checks Mortal Kombat: Armageddon's aut_0 proofs with the same
+// check as gstats' \authp\ by profile ID (docs/games/mkarmps2/README.md#proofs).
+type mkaProofs struct{ a *accounts.Service }
+
+func (m mkaProofs) CheckProof(ctx context.Context, profileID int64, challenge, proof string) (bool, error) {
+	_, _, err := m.a.PersistProfileAuthChallenge(ctx, profileID, challenge, proof)
+	if errors.Is(err, accounts.ErrInvalidCredentials) || errors.Is(err, accounts.ErrNoSuchUser) || errors.Is(err, storage.ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
+}

@@ -336,6 +336,26 @@ func TestCDKeyLogin(t *testing.T) {
 	requireError(t, c.recv(), "1")
 }
 
+// A profile made current by getpid is not proved, so snapshots record none.
+func TestSnapshotRecordsOnlyAProvedProfile(t *testing.T) {
+	ctx := context.Background()
+	h := setup(t, gstats.Options{})
+	const key = "SYNTH-KEY-0002"
+	require.NoError(t, h.store.AssociateCDKey(ctx, gameID, key, 100))
+	c := h.dial(t)
+	c.login()
+	c.send(`\getpid\\nick\Ana\keyhash\` + storage.CDKeyHash(key) + `\lid\1`)
+	require.Equal(t, "100", c.recv().Value("getpidr"))
+	c.send(`\newgame\\sesskey\1`)
+	c.send("\\updgame\\\\sesskey\\1\\done\\1\\gamedata\\\x01pi\x01100")
+	require.Zero(t, (<-h.proc).ProfileID, "looked up, not proved")
+
+	require.Equal(t, "100", c.authPID(100, "pass-ana", 2).Value("pauthr"))
+	c.send(`\newgame\\sesskey\2`)
+	c.send("\\updgame\\\\sesskey\\2\\done\\1\\gamedata\\\x01pi\x01100")
+	require.Equal(t, 100, (<-h.proc).ProfileID, "proved with authp")
+}
+
 func TestCDKeyFallbackProfile(t *testing.T) {
 	h := setup(t, gstats.Options{CDKeyFallbackProfile: 900})
 	c := h.dial(t)
@@ -358,6 +378,7 @@ func TestGameSnapshots(t *testing.T) {
 	snap := <-h.proc
 	require.Equal(t, gameID, snap.GameID)
 	require.Equal(t, 100, snap.ProfileID)
+	require.Equal(t, proto.SessionChallenge(c.sesskey), snap.Challenge, "the challenge the SDK's GetChallenge gives the game")
 	require.Equal(t, "127.0.0.1", net.ParseIP(hostOf(snap.IP)).String())
 	require.Len(t, snap.Updates, 2)
 	require.Equal(t, map[string]string{"map": "dm1"}, snap.Updates[0].Data)

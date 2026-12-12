@@ -77,6 +77,8 @@ default.
 | `REOPENEDSPY_BF2142_STATS`, `REOPENEDSPY_BF2142_STATS_POLL` | `true`, `30s` | BF2142 stats site and snapshot processing |
 | `REOPENEDSPY_BHD_NEWS` | `true` | Black Hawk Down ANNOUNCEMENTS, from messages stored with `reopenedspy-news` (a built-in welcome when a game has none; [announcements.md](games/blkhwkdnps2/announcements.md)) |
 | `REOPENEDSPY_BHD_STATS` | `true` | Black Hawk Down leaderboards, rank slots and snapshot processing ([leaderboards.md](games/blkhwkdnps2/leaderboards.md)) |
+| `REOPENEDSPY_MKA_STATS` | `true` | Mortal Kombat: Armageddon match stats and its stats site (rankings, player stats, news from `reopenedspy-news`); `false` serves OpenSpy's stub pages ([mkarmps2](games/mkarmps2/README.md)) |
+| `REOPENEDSPY_MKA_PROOFS` | `true` | Count a Mortal Kombat: Armageddon report only when its `aut_0` proves its sender (needs `REOPENEDSPY_PASSWORD_KEY_FILE`; [proofs](games/mkarmps2/README.md#proofs)) |
 | `REOPENEDSPY_SNAPSTATS_POLL` | `30s` (else `REOPENEDSPY_BHD_STATS_POLL`) | Sweep for gstats snapshots the [stats processor](services/snapstats.md) was not pushed |
 
 Ports are listed in [ports.md](ports.md).

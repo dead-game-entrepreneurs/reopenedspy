@@ -106,11 +106,11 @@ func (m *memPersist) ImportPersistValue(_ context.Context, k PersistKey, v Persi
 	return true, nil
 }
 
-func (m *memPersist) CreateGameSnapshot(_ context.Context, gameID, profileID int, ip string) (int64, error) {
+func (m *memPersist) CreateGameSnapshot(_ context.Context, gameID, profileID int, ip, challenge string) (int64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	s := &GameSnapshot{ID: int64(len(m.snapshots) + 1), GameID: gameID, ProfileID: profileID, IP: ip,
-		Created: persistNow()}
+		Challenge: challenge, Created: persistNow()}
 	m.snapshots = append(m.snapshots, s)
 	return s.ID, nil
 }
@@ -163,7 +163,7 @@ func (m *memPersist) GameSnapshots(_ context.Context, f GameSnapshotFilter) ([]G
 	defer m.mu.Unlock()
 	var out []GameSnapshot
 	for _, s := range m.snapshots {
-		if (f.GameID != nil && s.GameID != *f.GameID) || (f.Processed != nil && s.Processed != *f.Processed) {
+		if (f.GameID != nil && s.GameID != *f.GameID) || (f.Processed != nil && s.Processed != *f.Processed) || s.ID <= f.AfterID {
 			continue
 		}
 		if f.Limit > 0 && len(out) == f.Limit {

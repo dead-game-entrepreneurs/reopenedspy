@@ -28,7 +28,7 @@ type Persist interface {
 	ImportPersistValue(ctx context.Context, k PersistKey, v PersistValue) (bool, error)
 
 	// CreateGameSnapshot starts a snapshot and returns its ID.
-	CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip string) (int64, error)
+	CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip, challenge string) (int64, error)
 	// AppendGameSnapshot adds an update (Created is set here), or ErrNotFound.
 	AppendGameSnapshot(ctx context.Context, id int64, u GameSnapshotUpdate) error
 	// GameSnapshot returns one snapshot with its updates, or ErrNotFound.
@@ -73,6 +73,9 @@ type GameSnapshot struct {
 	GameID    int
 	ProfileID int
 	IP        string
+	// Challenge is the gstats session challenge the snapshot was sent under
+	// (players' proofs are made with it); empty for older snapshots.
+	Challenge string
 	Created   time.Time
 	Processed bool
 	Updates   []GameSnapshotUpdate
@@ -91,6 +94,8 @@ type GameSnapshotUpdate struct {
 type GameSnapshotFilter struct {
 	GameID    *int
 	Processed *bool
+	// AfterID keeps snapshots with a greater ID, for paging (0: all).
+	AfterID int64
 	// Limit bounds the result (0: no limit).
 	Limit int
 }

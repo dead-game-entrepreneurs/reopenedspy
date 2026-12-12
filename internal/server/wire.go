@@ -16,6 +16,7 @@ import (
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142"
 	bfstats "github.com/dead-game-entrepreneurs/reopenedspy/internal/games/bf2142/stats"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/blkhwkdnps2"
+	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/mkarmps2"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/srow2pc"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2003"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/games/ut2004"
@@ -424,6 +425,13 @@ func (p *process) wireSnapStats(w *wiring) {
 	if w.set.boolean("REOPENEDSPY_BHD_STATS", true) {
 		maps.Copy(rules, blkhwkdnps2.Rulesets())
 	}
+	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
+		var proofs mkarmps2.ProofChecker
+		if w.set.boolean("REOPENEDSPY_MKA_PROOFS", true) {
+			proofs = mkaProofs{w.accounts}
+		}
+		maps.Copy(rules, mkarmps2.Rulesets(proofs))
+	}
 	if len(rules) == 0 {
 		return
 	}
@@ -469,6 +477,18 @@ func (p *process) wireWeb(w *wiring) error {
 			statsPages[site.Path] = blkhwkdnps2.NewLeaderboard(rt.Log, p.o.Store, site)
 		}
 	}
+	statsOpts := gamestats.Options{Pages: statsPages}
+	if w.set.boolean("REOPENEDSPY_MKA_STATS", true) {
+		// Armageddon's folders move from OpenSpy's stubs to the game's own site.
+		statsOpts.THPS = gamestats.UpstreamTHPS
+		for _, site := range gamestats.UpstreamMK {
+			if _, own := mkarmps2.Prefixes["/"+site.Prefix+"/"]; !own {
+				statsOpts.MK = append(statsOpts.MK, site)
+			}
+		}
+		extra = append(extra, web.Route{Name: "mkarmps2", Hosts: web.GameStatsHosts, Prefixes: mkarmps2.PrefixList(),
+			Handler: mkarmps2.NewSite(rt.Log, p.o.Store, nil)})
+	}
 	authSvc := auth.New(rt, auth.Deps{Accounts: acct}, auth.Options{
 		SigningKey: signing, PeerKey: peer,
 		AuthTokenExpiry: w.set.duration("REOPENEDSPY_WEB_AUTH_TOKEN_EXPIRY", 0),
@@ -486,7 +506,7 @@ func (p *process) wireWeb(w *wiring) error {
 			ProductID: w.set.integer("REOPENEDSPY_WEB_GSA_PRODUCT_ID", 0, 0, 1<<31-1),
 			StaticDir: w.set.str("REOPENEDSPY_WEB_GSA_STATIC_DIR", ""),
 		}),
-		GameStats: gamestats.New(rt, p.o.Store, gamestats.Options{Pages: statsPages}),
+		GameStats: gamestats.New(rt, p.o.Store, statsOpts),
 		Extra:     extra,
 	}
 	if w.set.boolean("REOPENEDSPY_BF2142_STATS", true) {

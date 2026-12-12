@@ -59,7 +59,7 @@ type Store interface {
 	SetPersistData(ctx context.Context, k storage.PersistKey, data []byte) (time.Time, error)
 	PersistValues(ctx context.Context, k storage.PersistKey, keys []string, since time.Time) ([]storage.PersistValue, error)
 	SetPersistValues(ctx context.Context, k storage.PersistKey, values []storage.PersistValue) (time.Time, error)
-	CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip string) (int64, error)
+	CreateGameSnapshot(ctx context.Context, gameID, profileID int, ip, challenge string) (int64, error)
 	AppendGameSnapshot(ctx context.Context, id int64, u storage.GameSnapshotUpdate) error
 	GameSnapshot(ctx context.Context, id int64) (storage.GameSnapshot, error)
 	CDKeyByHash(ctx context.Context, gameID int, hash string) (storage.CDKey, error)

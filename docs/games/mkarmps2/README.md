@@ -74,9 +74,9 @@ game type:
 - **Only the sender's own report counts.** A report counts only if player 0
   is its sender (`pid_0` = `pi_0`). Aborted matches (`gab`), unknown game
   types and draws are marked processed and not counted.
-- **Who sent it.** When the gstats session proved a profile (`\authp\`, the
-  snapshot's host profile), player 0 and a profile snapshot's `pi` must be
-  that profile. MK never proves one: all 36 production snapshots had host
+- **Who sent it.** When the gstats session proved a profile (`\authp\`; the
+  snapshot records only a proved one, never one `\getpid\` looked up),
+  player 0 and a profile snapshot's `pi` must be that profile. MK never proves one: all 36 production snapshots had host
   profile 0 (observed). So reports are unverified, as for every snapstats
   game. To limit what a forged report can change:
   - A profile snapshot fills a page's profile once. After that only a

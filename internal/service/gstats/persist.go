@@ -186,7 +186,11 @@ func (g *Service) newgame(ctx context.Context, s *service.Session, p *peer, m kv
 	sk := gstats.Atoi(m.Value("sesskey"))
 	var id int64
 	if p.game != nil {
-		gameID, profileID, ip := p.game.ID, p.profile.ID, s.PeerAddr.String()
+		// Only a proved profile is recorded: getpid makes one current unproved.
+		gameID, profileID, ip := p.game.ID, 0, s.PeerAddr.String()
+		if p.authed[p.profile.ID] {
+			profileID = p.profile.ID
+		}
 		err := s.Unlocked(ctx, func(ctx context.Context) error {
 			if g.deps.Store == nil {
 				return errNoStore

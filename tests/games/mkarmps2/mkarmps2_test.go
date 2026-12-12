@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/stretchr/testify/require"
 
@@ -81,6 +82,11 @@ func (f *fixture) snapshot(t *testing.T, game int, data map[string]string) int64
 	return sid
 }
 
+// rec is a mode's counters and streaks without its result history.
+func rec(m mkarmps2.Mode) mkarmps2.Mode {
+	return mkarmps2.Mode{Wins: m.Wins, Losses: m.Losses, Streak: m.Streak, BestStreak: m.BestStreak, Disconnects: m.Disconnects, Fatalities: m.Fatalities}
+}
+
 func (f *fixture) page(t *testing.T, game int, pid int64) mkarmps2.Page {
 	t.Helper()
 	pg, err := f.store.PlayerProgress(context.Background(), game, pid, mkarmps2.PageKey)
@@ -99,15 +105,15 @@ func TestMatchReportsCountOnce(t *testing.T) {
 	f.report(t, mkarmps2.GameID, "-1350082946", f.a, f.b, "101", "010", nil)
 	f.report(t, mkarmps2.GameID, "-1350082946", f.b, f.a, "010", "101", map[string]string{"pro": id(f.b)})
 	a, b := f.page(t, mkarmps2.GameID, f.a), f.page(t, mkarmps2.GameID, f.b)
-	require.Equal(t, mkarmps2.Mode{Wins: 1, Streak: 1, BestStreak: 1, Fatalities: 1}, a.Modes[mkarmps2.Versus])
-	require.Equal(t, mkarmps2.Mode{Losses: 1, Streak: -1}, b.Modes[mkarmps2.Versus])
+	require.Equal(t, mkarmps2.Mode{Wins: 1, Streak: 1, BestStreak: 1, Fatalities: 1}, rec(a.Modes[mkarmps2.Versus]))
+	require.Equal(t, mkarmps2.Mode{Losses: 1, Streak: -1}, rec(b.Modes[mkarmps2.Versus]))
 	require.Equal(t, "P"+id(f.a), a.Name)
 
 	// The next match (the host's counter moves on): b wins without a fatality.
 	f.report(t, mkarmps2.GameID, "-1350082945", f.b, f.a, "110", "000", map[string]string{"ft_0": "0", "ft_1": "0"})
 	a, b = f.page(t, mkarmps2.GameID, f.a), f.page(t, mkarmps2.GameID, f.b)
-	require.Equal(t, mkarmps2.Mode{Wins: 1, Losses: 1, Streak: -1, BestStreak: 1, Fatalities: 1}, a.Modes[mkarmps2.Versus])
-	require.Equal(t, mkarmps2.Mode{Wins: 1, Losses: 1, Streak: 1, BestStreak: 1}, b.Modes[mkarmps2.Versus])
+	require.Equal(t, mkarmps2.Mode{Wins: 1, Losses: 1, Streak: -1, BestStreak: 1, Fatalities: 1}, rec(a.Modes[mkarmps2.Versus]))
+	require.Equal(t, mkarmps2.Mode{Wins: 1, Losses: 1, Streak: 1, BestStreak: 1}, rec(b.Modes[mkarmps2.Versus]))
 
 	// The same counter between another pair is another match.
 	f.report(t, mkarmps2.GameID, "-1350082945", f.c, f.a, "110", "000", nil)
@@ -119,8 +125,8 @@ func TestDisconnect(t *testing.T) {
 	f := setup(t)
 	// Only the player still connected reports; pro names the one who dropped.
 	f.report(t, mkarmps2.GameID, "-1352004783", f.a, f.b, "000", "100", map[string]string{"dsc": "1", "dct": "1", "pro": id(f.b), "ft_0": "0", "ft_1": "0"})
-	require.Equal(t, mkarmps2.Mode{Disconnects: 1}, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus])
-	require.Equal(t, mkarmps2.Mode{}, f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus], "no win for the player left")
+	require.Equal(t, mkarmps2.Mode{Disconnects: 1}, rec(f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus]))
+	require.Equal(t, mkarmps2.Mode{}, rec(f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus]), "no win for the player left")
 	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus].Games())
 
 	// pro naming the reporter falls back to the opponent.
@@ -135,7 +141,7 @@ func TestReportsNotCounted(t *testing.T) {
 	f.report(t, mkarmps2.GameID, "3", f.a, f.b, "110", "000", map[string]string{"pid_0": id(f.c)}) // sent by someone else
 	f.report(t, mkarmps2.GameID, "4", f.a, f.b, "110", "000", map[string]string{"gty": "7"})       // unknown game type
 	f.report(t, mkarmps2.GameID, "5", f.a, f.b, "110", "000", map[string]string{"pi_1": "999999"}) // opponent without a profile
-	require.Equal(t, mkarmps2.Mode{}, f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus])
+	require.Equal(t, mkarmps2.Mode{}, rec(f.page(t, mkarmps2.GameID, f.b).Modes[mkarmps2.Versus]))
 	require.Equal(t, 1, f.page(t, mkarmps2.GameID, f.a).Modes[mkarmps2.Versus].Wins, "only the last, against a missing profile, counts for a")
 }
 
@@ -236,7 +242,7 @@ func TestPlayerStats(t *testing.T) {
 	require.Equal(t, "1", own[0].attr("page_type"))
 	rows := own[0].all("ENTRY")
 	require.Len(t, rows, 1, "the player's own ranking row")
-	require.Equal(t, []string{"1", "P" + id(f.a), "2", "1", "L 1", "0"}, // the latest report's name
+	require.Equal(t, []string{"1", "SCORPION", "2", "1", "L 1", "0"}, // the profile's name; reports only fill an empty one
 		[]string{rows[0].attr("column_1"), rows[0].attr("column_2"), rows[0].attr("column_3"), rows[0].attr("column_4"), rows[0].attr("column_5"), rows[0].attr("column_6")})
 	require.Empty(t, own[1].all("ENTRY"))
 
@@ -330,4 +336,106 @@ func TestPageJSONKeepsProcessorKeys(t *testing.T) {
 	require.NoError(t, json.Unmarshal(pg.Data, &raw))
 	require.Contains(t, raw, "snapstats_applied")
 	require.Contains(t, raw, "matches")
+}
+
+// round is a match report as Rules sees it, at an explicit time.
+func round(at time.Time, host int, me, them int64, mine, theirs string) snapstats.Round {
+	r := snapstats.Round{GameID: mkarmps2.GameID, HostProfileID: host, Time: at, Game: map[string]string{
+		"sst": "1", "gty": "0", "ugi": strconv.FormatInt(at.Unix(), 10), "gab": "0", "dsc": "0", "dct": "0", "pro": id(me)}}
+	p0 := snapstats.Player{Index: 0, Keys: map[string]string{"pid": id(me), "pi": id(me), "pn": "P" + id(me), "ft": "0"}}
+	p1 := snapstats.Player{Index: 1, Keys: map[string]string{"pi": id(them), "pn": "P" + id(them), "ft": "0"}}
+	for k := range 3 {
+		p0.Keys["r"+strconv.Itoa(k)+"w"] = mine[k : k+1]
+		p1.Keys["r"+strconv.Itoa(k)+"w"] = theirs[k : k+1]
+	}
+	r.Players = []snapstats.Player{p0, p1}
+	return r
+}
+
+func apply(t *testing.T, page json.RawMessage, r snapstats.Round, pid int64) json.RawMessage {
+	t.Helper()
+	for _, p := range (mkarmps2.Rules{}).Players(r) {
+		if p.ProfileID == pid {
+			out, err := (mkarmps2.Rules{}).Add(page, r, p)
+			require.NoError(t, err)
+			return out
+		}
+	}
+	return page
+}
+
+func TestStreaksFollowMatchTime(t *testing.T) {
+	base := time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)
+	// Two wins then a loss, applied loss first, then the wins in reverse.
+	var page json.RawMessage
+	page = apply(t, page, round(base.Add(3*time.Minute), 0, 1, 2, "000", "110"), 1)
+	page = apply(t, page, round(base.Add(2*time.Minute), 0, 1, 2, "110", "000"), 1)
+	page = apply(t, page, round(base.Add(1*time.Minute), 0, 1, 2, "110", "000"), 1)
+	p, err := mkarmps2.DecodePage(page)
+	require.NoError(t, err)
+	require.Equal(t, mkarmps2.Mode{Wins: 2, Losses: 1, Streak: -1, BestStreak: 2}, rec(p.Modes[mkarmps2.Versus]), "as if played in order")
+	require.Equal(t, base.Add(3*time.Minute).Unix(), p.Updated, "the newest match, not the last processed")
+
+	// Past the history window the oldest results fold into the base streaks.
+	page = nil
+	for i := range 70 {
+		page = apply(t, page, round(base.Add(time.Duration(i)*time.Minute), 0, 1, 2, "110", "000"), 1)
+	}
+	p, _ = mkarmps2.DecodePage(page)
+	m := p.Modes[mkarmps2.Versus]
+	require.Len(t, m.Recent, 64)
+	require.Equal(t, 70, m.Streak)
+	require.Equal(t, 70, m.BestStreak)
+}
+
+func TestVerifiedSender(t *testing.T) {
+	at := time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)
+	require.True(t, (mkarmps2.Rules{}).Accept(round(at, 1, 1, 2, "110", "000")), "the session's own profile")
+	require.False(t, (mkarmps2.Rules{}).Accept(round(at, 3, 1, 2, "110", "000")), "a session proving profile 3 cannot report for 1")
+	require.True(t, (mkarmps2.Rules{}).Accept(round(at, 0, 1, 2, "110", "000")), "no proved profile: unverified, accepted")
+
+	prof := func(host int, city string) snapstats.Round {
+		return snapstats.Round{GameID: mkarmps2.GameID, HostProfileID: host, Time: at,
+			Game: map[string]string{"sst": "2", "pi": "1", "pn": "P1", "pc": city, "ps": "NY", "pdm": "2", "pdd": "7", "pdy": "1990"}}
+	}
+	require.False(t, (mkarmps2.Rules{}).Accept(prof(3, "X")), "another profile's snapshot from a proved session")
+	page := apply(t, nil, prof(0, "FIRST"), 1)
+	page = apply(t, page, prof(0, "FORGED"), 1)
+	p, _ := mkarmps2.DecodePage(page)
+	require.Equal(t, "FIRST", p.City, "an unverified snapshot cannot change a set profile")
+	page = apply(t, page, prof(1, "MOVED"), 1)
+	p, _ = mkarmps2.DecodePage(page)
+	require.Equal(t, "MOVED", p.City, "the verified owner can")
+
+	// An unverified match report only fills an empty name.
+	r := round(at, 0, 2, 1, "110", "000")
+	r.Players[1].Keys["pn"] = "RENAMED"
+	page = apply(t, page, r, 1)
+	p, _ = mkarmps2.DecodePage(page)
+	require.Equal(t, "P1", p.Name)
+}
+
+func TestClipKeepsUTF8(t *testing.T) {
+	f := setup(t)
+	for name, want := range map[string]string{
+		"123456789012345678\u00e9": "123456789012345678",  // 20 bytes: the 2-byte character is dropped whole
+		"1234567890123456789":      "1234567890123456789", // exactly 19 bytes
+		"12345678901234567890":     "1234567890123456789", // 20 ASCII bytes
+	} {
+		f.snapshot(t, mkarmps2.GameID, map[string]string{"sst": "2", "pi": id(f.c), "pn": name})
+		f.report(t, mkarmps2.GameID, "9"+strconv.Itoa(len(name)), f.c, f.a, "110", "000", map[string]string{"pn_0": name})
+		online := f.doc(t, "/mkarmps2/GetOnlineStats.asp?lang=eng")
+		var got string
+		for _, e := range online.all("STATS")[0].all("ENTRY") {
+			if e.attr("column_1") == "1" {
+				got = e.attr("column_2")
+			}
+		}
+		require.Equal(t, want, got, name)
+		require.True(t, utf8.ValidString(got))
+		ctx := context.Background()
+		require.NoError(t, f.store.UpdatePlayerProgress(ctx, mkarmps2.GameID, f.c, mkarmps2.PageKey, func(json.RawMessage) (json.RawMessage, error) {
+			return json.Marshal(mkarmps2.Page{})
+		}))
+	}
 }

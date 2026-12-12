@@ -67,10 +67,26 @@ game type:
   updates both pages. Each page keeps the last 64 match keys (game type,
   `ugi` and the sorted profile IDs), so the other player's report of the same
   match changes nothing. If the two reports disagree, the first one processed
-  wins.
+  wins. Known gap: if a storage failure stops a report after the first page
+  is written, and the other player's report names the other winner and is
+  processed before the retry, both players keep a win for that match.
+  Closing it needs one stored result per match or an atomic two-page update.
 - **Only the sender's own report counts.** A report counts only if player 0
   is its sender (`pid_0` = `pi_0`). Aborted matches (`gab`), unknown game
   types and draws are marked processed and not counted.
+- **Who sent it.** When the gstats session proved a profile (`\authp\`, the
+  snapshot's host profile), player 0 and a profile snapshot's `pi` must be
+  that profile. MK never proves one: all 36 production snapshots had host
+  profile 0 (observed). So reports are unverified, as for every snapstats
+  game. To limit what a forged report can change:
+  - A profile snapshot fills a page's profile once. After that only a
+    verified sender can change it. Players send one when they set up their
+    profile (observed: one per profile).
+  - A match report's names only fill an empty name.
+  - Forged results remain possible until `aut_0` is checked. `aut_0` is the
+    hex MD5 of a secret from the player's profile (offset `0x65`) followed by
+    the gstats challenge (`0x38d050`, format `%s%s`). Which secret, and which
+    challenge, is still a **candidate**.
 - **Versus:** the player who won more rounds wins the match. A fatality
   (`ft` 1) adds to the winner's fatalities.
 - **Motor Kombat:** the single best place wins and everyone else loses; a
@@ -84,15 +100,17 @@ game type:
   - A sender could claim the opponent dropped. That costs the opponent a
     disconnect but gains the sender nothing.
 - **Streak:** positive for wins in a row, negative for losses. `best_streak`
-  is the longest winning run.
+  is the longest winning run. Each game type keeps its last 64 results in
+  match time order (the round's completion time) and derives both from them,
+  plus the streaks before that window. Reports processed out of order, after
+  a retry or a full queue, still give the chronological streaks.
 - **Ranking per game type:** most wins, then fewest losses, then fewest
   disconnects, then lowest profile ID. Only profiles with a counted match are
   ranked. These rules are ours, not the game's or GameSpy's, so the community
   can change them.
 
-The `auth_<n>`/`aut_0` proofs are not checked (as for every snapstats game).
 Snapshots already stored when the processor first runs are applied by its
-sweep.
+sweep, oldest first.
 
 ## Stats site
 
@@ -213,3 +231,5 @@ managed with `reopenedspy-news -game mkarmps2` (or `mkarmpalps2`):
   finished race reports them.
 - **Candidate:** what the six-field `page_type` 2 record is for.
 - **Candidate:** the PAL disc matches the US one.
+- **Candidate:** the profile secret (offset `0x65`) and challenge behind
+  `aut_0`, so match and profile reports can be verified.

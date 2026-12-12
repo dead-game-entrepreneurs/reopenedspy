@@ -26,7 +26,8 @@ candidate). Record results there, with the game, disc or build, and date.
   the reply format and the server's merit and rank
 - [Mortal Kombat: Armageddon](games/mkarmps2/README.md#retail-tests): the
   stats screens and news with the served XML, and what `ft`, `dto` and Motor
-  Kombat places mean
+  Kombat places mean; the secret and challenge behind `aut_0`, so reports can
+  be verified
 - [Server stats](services/registry.md#stats): the names behind games' numbered
   settings, such as Midnight Club 3's `city` and `type` (observed in a retail
   heartbeat on 2026-12-11: `gamemode` `openstaging`, `city` 3, `type` 4)

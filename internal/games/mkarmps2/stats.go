@@ -4,6 +4,7 @@
 package mkarmps2
 
 import (
+	"cmp"
 	"encoding/json"
 	"slices"
 	"strconv"
@@ -34,18 +35,61 @@ const (
 )
 
 // recentMatches is how many match keys a page keeps, so the second report
-// of a match (each player sends one) is not counted again.
-const recentMatches = 64
+// of a match (each player sends one) is not counted again; recentResults is
+// how many results per game type stay in time order for the streaks.
+const (
+	recentMatches = 64
+	recentResults = 64
+)
 
 // Mode is a profile's record in one game type. A disconnect is neither a
 // win nor a loss: the game shows disconnects out of wins+losses+disconnects.
+// Streak and BestStreak are derived from Recent, kept in match time order, so
+// reports processed out of order still give the chronological streaks.
 type Mode struct {
-	Wins        int `json:"wins"`
-	Losses      int `json:"losses"`
-	Streak      int `json:"streak"` // positive: wins in a row; negative: losses
-	BestStreak  int `json:"best_streak"`
-	Disconnects int `json:"disconnects"`
-	Fatalities  int `json:"fatalities"`
+	Wins        int      `json:"wins"`
+	Losses      int      `json:"losses"`
+	Streak      int      `json:"streak"` // positive: wins in a row; negative: losses
+	BestStreak  int      `json:"best_streak"`
+	Disconnects int      `json:"disconnects"`
+	Fatalities  int      `json:"fatalities"`
+	Recent      []Result `json:"recent,omitempty"`
+	// BaseStreak and BaseBest are the streaks before Recent's first result.
+	BaseStreak int `json:"base_streak,omitempty"`
+	BaseBest   int `json:"base_best,omitempty"`
+}
+
+// Result is one counted match: its time and outcome ("w", "l" or "d").
+type Result struct {
+	Time    int64  `json:"t"`
+	Outcome string `json:"o"`
+}
+
+func step(streak, best int, outcome string) (int, int) {
+	switch outcome {
+	case "w":
+		streak = max(streak, 0) + 1
+		best = max(best, streak)
+	case "l":
+		streak = min(streak, 0) - 1
+	case "d":
+		streak = 0
+	}
+	return streak, best
+}
+
+// record inserts a result in time order and recomputes the streaks.
+func (m *Mode) record(t int64, outcome string) {
+	i, _ := slices.BinarySearchFunc(m.Recent, t+1, func(r Result, t int64) int { return cmp.Compare(r.Time, t) })
+	m.Recent = slices.Insert(m.Recent, i, Result{Time: t, Outcome: outcome})
+	for len(m.Recent) > recentResults {
+		m.BaseStreak, m.BaseBest = step(m.BaseStreak, m.BaseBest, m.Recent[0].Outcome)
+		m.Recent = m.Recent[1:]
+	}
+	m.Streak, m.BestStreak = m.BaseStreak, m.BaseBest
+	for _, r := range m.Recent {
+		m.Streak, m.BestStreak = step(m.Streak, m.BestStreak, r.Outcome)
+	}
 }
 
 // Games is every counted match, as the game totals them.
@@ -60,7 +104,10 @@ type Page struct {
 	DOB     [3]int          `json:"dob"` // month, day, year
 	Modes   [GameTypes]Mode `json:"modes"`
 	Matches []string        `json:"matches,omitempty"`
-	Updated int64           `json:"updated,omitempty"` // Unix time of the last change
+	Updated int64           `json:"updated,omitempty"` // Unix time of the newest round
+	// ProfileSet is true once a profile snapshot filled the profile; only a
+	// verified sender may change it after that.
+	ProfileSet bool `json:"profile_set,omitempty"`
 }
 
 // DecodePage reads a stored page; nil is an empty page.
@@ -129,6 +176,10 @@ func readMatch(r snapstats.Round) (m match, ok bool) {
 		ids = append(ids, strconv.FormatInt(pid, 10))
 	}
 	if len(m.players) < 2 || m.players[0].Index != 0 || profileID(m.players[0].Keys["pid"]) != m.players[0].ProfileID {
+		return match{}, false
+	}
+	// A session that proved a profile may only report as that profile.
+	if r.HostProfileID != 0 && int64(r.HostProfileID) != m.players[0].ProfileID {
 		return match{}, false
 	}
 	slices.Sort(ids)
@@ -204,6 +255,9 @@ func profile(r snapstats.Round) (int64, bool) {
 		return 0, false
 	}
 	pid := profileID(r.Game["pi"])
+	if r.HostProfileID != 0 && int64(r.HostProfileID) != pid {
+		return 0, false
+	}
 	return pid, pid != 0
 }
 
@@ -248,37 +302,44 @@ func (Rules) Add(old json.RawMessage, r snapstats.Round, p snapstats.Player) (js
 	if err != nil {
 		return nil, err
 	}
+	// MK's gstats sessions prove no profile (HostProfileID 0), so an unverified
+	// report may fill a profile but not change it (docs/games/mkarmps2/README.md#stats-rules).
+	verified := r.HostProfileID != 0 && int64(r.HostProfileID) == p.ProfileID
 	if _, ok := profile(r); ok {
+		if page.ProfileSet && !verified {
+			return json.Marshal(page)
+		}
 		page.setProfile(p.Keys)
-		page.Updated = r.Time.Unix()
+		page.ProfileSet = true
+		page.Updated = max(page.Updated, r.Time.Unix())
 		return json.Marshal(page)
 	}
 	m, ok := readMatch(r)
 	if !ok || slices.Contains(page.Matches, m.key) {
 		return json.Marshal(page)
 	}
-	if name := strings.TrimSpace(p.Keys["pn"]); name != "" {
+	if name := strings.TrimSpace(p.Keys["pn"]); name != "" && (page.Name == "" || verified) {
 		page.Name = name
 	}
 	mode := &page.Modes[m.gameType]
+	t := r.Time.Unix()
 	switch m.result[p.ProfileID] {
 	case won:
 		mode.Wins++
-		mode.Streak = max(mode.Streak, 0) + 1
-		mode.BestStreak = max(mode.BestStreak, mode.Streak)
 		if m.fatality {
 			mode.Fatalities++
 		}
+		mode.record(t, "w")
 	case lost:
 		mode.Losses++
-		mode.Streak = min(mode.Streak, 0) - 1
+		mode.record(t, "l")
 	case dropped:
 		mode.Disconnects++
-		mode.Streak = 0
+		mode.record(t, "d")
 	}
 	page.Matches = append(page.Matches, m.key)
 	page.Matches = page.Matches[max(0, len(page.Matches)-recentMatches):]
-	page.Updated = r.Time.Unix()
+	page.Updated = max(page.Updated, t)
 	return json.Marshal(page)
 }
 

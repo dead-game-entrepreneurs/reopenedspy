@@ -231,3 +231,53 @@ func TestRunAppliesPushedSnapshots(t *testing.T) {
 	require.ErrorIs(t, <-errc, context.Canceled)
 	require.Equal(t, page{K: 4, Rounds: 1}, f.page(t, f.a), "applied once, whether pushed or swept")
 }
+
+// orderRules records the order snapshots reach a page.
+type orderRules struct{ countRules }
+
+func (orderRules) PageKey() string { return "order" }
+
+func (orderRules) Add(old json.RawMessage, r snapstats.Round, _ snapstats.Player) (json.RawMessage, error) {
+	var pg struct {
+		IDs []int64 `json:"ids"`
+	}
+	if old != nil {
+		if err := json.Unmarshal(old, &pg); err != nil {
+			return nil, err
+		}
+	}
+	pg.IDs = append(pg.IDs, r.SnapshotID)
+	return json.Marshal(pg)
+}
+
+func (orderRules) Persist(json.RawMessage) ([]snapstats.Slot, error) { return nil, nil }
+
+func TestBacklogBeforePushed(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := setup(t, orderRules{})
+	f.proc = snapstats.New(nil, snapstats.Deps{Snapshots: f.store, Pages: f.store, Profiles: f.store},
+		snapstats.Options{Rulesets: map[int]snapstats.Ruleset{gameID: orderRules{}}, Batch: 2, PollInterval: time.Hour})
+	var want []int64
+	for range 5 {
+		want = append(want, f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true))
+	}
+	// A newer completion is pushed before the processor starts on the backlog.
+	live := f.snapshot(t, map[string]string{"pid_0": strconv.FormatInt(f.a, 10)}, true)
+	s, err := f.store.GameSnapshot(ctx, live)
+	require.NoError(t, err)
+	f.proc.SnapshotCompleted(ctx, s)
+	want = append(want, live)
+	errc := make(chan error, 1)
+	go func() { errc <- f.proc.Run(ctx) }()
+	require.Eventually(t, func() bool { return f.processed(t, live) }, 5*time.Second, 5*time.Millisecond)
+	cancel()
+	require.ErrorIs(t, <-errc, context.Canceled)
+	pg, err := f.store.PlayerProgress(context.Background(), gameID, f.a, "order")
+	require.NoError(t, err)
+	var got struct {
+		IDs []int64 `json:"ids"`
+	}
+	require.NoError(t, json.Unmarshal(pg.Data, &got))
+	require.Equal(t, want, got.IDs, "oldest first, the pushed one last")
+}

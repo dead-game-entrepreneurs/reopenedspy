@@ -22,7 +22,9 @@ host ──\updgame\ done──▶ gstats ──push──▶ snapstats.Processo
   host's connection; a sweep every `REOPENEDSPY_SNAPSTATS_POLL` picks up
   anything dropped or left from before a restart. Both run on the
   processor's one goroutine, and a snapshot is applied only while
-  unprocessed, then marked processed.
+  unprocessed, then marked processed. Each sweep drains a game's backlog,
+  oldest first, batch after batch, before the processor takes pushed
+  snapshots, so a backlog is applied in order.
 - **Unfinished snapshots.** A snapshot without a `done` update is kept for
   6 hours (`Options.Abandon`) and then marked processed without being
   applied. Games call `NewGame` at every round start but send the final

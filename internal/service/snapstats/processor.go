@@ -155,9 +155,16 @@ func (p *Processor) Run(ctx context.Context) error {
 				p.log.Error("persist sync failed", "game_id", id, "err", err.Error())
 			}
 		}
+		// Drain each game's backlog oldest first before taking pushed snapshots.
 		for id := range p.opts.Rulesets {
-			if _, err := p.ProcessPending(ctx, id); err != nil && ctx.Err() == nil {
-				p.log.Error("snapshot processing failed", "game_id", id, "err", err.Error())
+			for ctx.Err() == nil {
+				n, err := p.ProcessPending(ctx, id)
+				if err != nil && ctx.Err() == nil {
+					p.log.Error("snapshot processing failed", "game_id", id, "err", err.Error())
+				}
+				if err != nil || n < p.opts.Batch {
+					break
+				}
 			}
 		}
 	wait:

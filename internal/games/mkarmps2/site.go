@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web"
 	"github.com/dead-game-entrepreneurs/reopenedspy/internal/service/web/jsvalue"
@@ -199,11 +200,16 @@ func (s *Site) standings(ctx context.Context, gameID int) (map[int64]Page, [Game
 	return Rankings(pages)
 }
 
+// clip cuts v to maxField bytes without splitting a UTF-8 character.
 func clip(v string) string {
-	if len(v) > maxField {
-		return v[:maxField]
+	if len(v) <= maxField {
+		return v
 	}
-	return v
+	n := maxField
+	for n > 0 && !utf8.RuneStart(v[n]) {
+		n--
+	}
+	return v[:n]
 }
 
 // streak is how the game itself prints one (0x3d6ec0): "W 3", "L 2", "0".
